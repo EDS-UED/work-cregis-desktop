@@ -98,7 +98,7 @@ function defaultDraft(direction: 'inflow' | 'outflow'): RiskControlAutoRuleFormD
     riskAlertInAppRecipientIds: [],
     riskAlertEmailTeamMemberIds: [],
     riskAlertOtherEmails: [],
-    serviceProvider: '',
+    serviceProvider: 'Elliptic',
     waasProject: '',
   };
 }
@@ -123,6 +123,13 @@ function draftFromRow(row: PaymentEngineRecordRow): RiskControlAutoRuleFormDraft
     scopeWalletIds: isManualOutflow ? outflowWalletIdsFromScopeText(scopeText) : [],
     waasProject: scopeText,
     serviceProvider: row.autoRuleServiceProvider?.trim() ?? 'Elliptic',
+    riskScoreThreshold: (() => {
+      const fromRow = row.autoRuleRiskRatingThreshold?.trim() ?? '';
+      if (fromRow) return fromRow;
+      const provider = row.autoRuleServiceProvider?.trim() ?? 'Elliptic';
+      if (provider === 'Chainalysis') return '';
+      return direction === 'outflow' ? '7.0' : '0.1';
+    })(),
   };
 }
 
@@ -321,6 +328,7 @@ export function useRiskControlAutoRuleFlow() {
       scopeLabel: resolveOutflowScopeLabel(draft),
       waasProject: draft.waasProject,
       serviceProvider: draft.serviceProvider,
+      riskRatingThreshold: draft.riskScoreThreshold,
       existingId: existing?.id,
       existingNumber: existing?.ruleNumber,
       createdAt: existing?.createdAt,

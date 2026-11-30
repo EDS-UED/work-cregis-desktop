@@ -8,11 +8,51 @@ import {
   RISK_CONTROL_CURRENCY_CONDITION_SHOWCASE,
 } from './riskControlCurrencyConditionDemoData';
 import { maskDisplayEmail } from '@/utils/maskDisplayEmail';
+import {
+  CHAINALYSIS_RISK_LEVEL_OPTIONS,
+  validateAutoRuleChainalysisRiskLevel,
+} from './auto-rule/riskControlAutoRuleFormValidation';
+
+const AUTO_RULE_SERVICE_PROVIDER_CHAINALYSIS = 'Chainalysis';
+const AUTO_RULE_SERVICE_PROVIDER_ELLIPTIC = 'Elliptic';
+
+export function formatAutoRuleRiskRatingCriteria(
+  row: PaymentEngineRecordRow,
+  translate: (key: string) => string,
+): string {
+  const provider =
+    row.autoRuleServiceProvider?.trim() || AUTO_RULE_SERVICE_PROVIDER_ELLIPTIC;
+  const threshold = row.autoRuleRiskRatingThreshold?.trim() ?? '';
+  const direction = row.autoRuleDirection ?? 'inflow';
+  const ruleName = row.ruleName?.trim() || '';
+
+  if (provider === AUTO_RULE_SERVICE_PROVIDER_CHAINALYSIS) {
+    const level = validateAutoRuleChainalysisRiskLevel(threshold)
+      ? threshold
+      : CHAINALYSIS_RISK_LEVEL_OPTIONS[0];
+    return translate('Auto rule detail chainalysis risk criteria').replace(
+      '{level}',
+      level,
+    );
+  }
+
+  if (direction === 'outflow') {
+    const score = threshold || '7.0';
+    return translate('Auto rule detail elliptic outflow risk criteria')
+      .replace('{threshold}', score)
+      .replace('{ruleName}', ruleName);
+  }
+
+  const score = threshold || '0.1';
+  return translate('Auto rule detail elliptic inflow risk criteria').replace(
+    '{threshold}',
+    score,
+  );
+}
 
 function buildAutoRuleDetailRecord(row: PaymentEngineRecordRow): RiskControlAutoRuleDetailRecord {
   const direction = row.autoRuleDirection ?? 'inflow';
   const isOutflow = direction === 'outflow';
-  const ruleName = row.ruleName?.trim() || 'Test_FAT';
 
   return {
     creatorName: 'Alex Mah.',
@@ -24,9 +64,7 @@ function buildAutoRuleDetailRecord(row: PaymentEngineRecordRow): RiskControlAuto
     serviceProvider: row.autoRuleServiceProvider?.trim() || 'Elliptic',
     currencyConditions: RISK_CONTROL_CURRENCY_CONDITION_SHOWCASE.map((entry) => ({ ...entry })),
     hiddenCurrencyConditionCount: RISK_CONTROL_CURRENCY_CONDITION_HIDDEN.length,
-    riskRatingCriteria: isOutflow
-      ? `当收款地址风险评分大于等于 7.0 时，Cregis AML将执行风险控制措施（${ruleName}）`
-      : '大于等于“0.1”为危险交易，并禁用API收款地址',
+    riskRatingCriteria: '',
     alertRecipientName: isOutflow ? 'Withdrawal initiator' : 'Ed Stark.',
     alertRecipientAvatarName: isOutflow ? undefined : 'Ed Stark.',
     alertRecipientEmailMasked: isOutflow ? undefined : maskDisplayEmail('emilyk@gmail.com'),

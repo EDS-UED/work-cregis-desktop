@@ -8,7 +8,10 @@ import {
   buildRiskControlCurrencyConditionsItem,
   buildRiskControlExpandedCurrencyValueEntries,
 } from './buildRiskControlCurrencyDetailItem';
-import { resolveRiskControlAutoRuleRecordDetail } from './riskControlAutoRuleDetailData';
+import {
+  formatAutoRuleRiskRatingCriteria,
+  resolveRiskControlAutoRuleRecordDetail,
+} from './riskControlAutoRuleDetailData';
 import { autoRuleTeamMemberById } from './auto-rule/riskControlAutoRuleMemberOptions';
 
 export const AUTO_RULE_CREATOR_ITEM_KEY = 'auto-rule-creator';
@@ -38,6 +41,7 @@ export function buildAutoRuleExpandedCurrencyValueEntries(
 function buildOutflowTriggerItems(
   detail: ReturnType<typeof resolveRiskControlAutoRuleRecordDetail>,
   translate: (key: string) => string,
+  riskRatingCriteria: string,
 ): DetailItemData[] {
   const walletOrProjectTitle = detail.withdrawalTypeKey === 'API Payout'
     ? translate('WaaS Project')
@@ -109,7 +113,7 @@ function buildOutflowTriggerItems(
       ...createDetailApplyItemRow('text', {
         key: 'auto-rule-risk-rating-criteria',
         title: translate('Risk Rating Criteria'),
-        value: detail.riskRatingCriteria,
+        value: riskRatingCriteria,
       }),
       titleIcon: 'eds-triangle-flag',
     },
@@ -171,6 +175,7 @@ export function buildRiskControlAutoRuleDetailSections(
   translate: (key: string) => string,
 ): DetailSectionData[] {
   const detail = resolveRiskControlAutoRuleRecordDetail(row);
+  const riskRatingCriteria = formatAutoRuleRiskRatingCriteria(row, translate);
   const currencyItem = buildRiskControlCurrencyConditionsItem({
     itemKey: AUTO_RULE_CURRENCIES_ITEM_KEY,
     title: translate('Currency'),
@@ -203,7 +208,7 @@ export function buildRiskControlAutoRuleDetailSections(
   ];
 
   const triggerItems: DetailItemData[] = detail.direction === 'outflow'
-    ? buildOutflowTriggerItems(detail, translate)
+    ? buildOutflowTriggerItems(detail, translate, riskRatingCriteria)
     : (() => {
       const inflowItems: DetailItemData[] = [
         {
@@ -229,7 +234,7 @@ export function buildRiskControlAutoRuleDetailSections(
           ...createDetailApplyItemRow('text', {
             key: 'auto-rule-risk-rating-criteria',
             title: translate('Risk Rating Criteria'),
-            value: detail.riskRatingCriteria,
+            value: riskRatingCriteria,
           }),
           titleIcon: 'eds-triangle-flag',
         },

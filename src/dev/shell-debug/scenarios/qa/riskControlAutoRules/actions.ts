@@ -39,7 +39,7 @@ function findAutoRuleRow(
 }
 
 async function ensureAutoRulesListPage() {
-  navigateToRiskControlAmlSubmenu('Auto Rules');
+  await navigateToRiskControlAmlSubmenu('Auto Rules');
   await waitForPaymentEngineDetailFlow();
 }
 

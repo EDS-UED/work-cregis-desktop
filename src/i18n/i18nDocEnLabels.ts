@@ -384,6 +384,30 @@ export const I18N_DOC_EN_LABELS: Record<string, string> = {
   'AML Error': 'AML Error',
   'AML Querying': 'AML Querying',
   'AML Query Fee': 'AML Query Fee',
+  'AML manual query submit confirm message':
+    'Each AML query requires a payment of {fee}. Continue?',
+  'AML manual query result safe title': 'Safe',
+  'AML manual query result suspicious title': 'Suspicious',
+  'AML manual query result dangerous title': 'Dangerous',
+  'AML manual query result safe hint':
+    'This address is not marked as risky. Check Query Records under Manage → AML.',
+  'AML manual query result suspicious hint':
+    'This address is marked suspicious. For your funds’ safety, we recommend not proceeding. Check Query Records under Manage → AML.',
+  'AML manual query result dangerous hint':
+    'This address is marked dangerous. For your funds’ safety, we recommend not proceeding. Check Query Records under Manage → AML.',
+  'AML manual query timeout message':
+    'This query was not charged. You may submit again.',
+  'AML manual query subscription required message':
+    'Subscribed teams can use this feature; each query costs an extra {fee}. Upgrade your team account to enable it.',
+  'AML manual query subscription required title': 'Enable AML queries?',
+  'AML manual query subscription expired message':
+    'This feature is for subscribed teams; each query costs an extra {fee}. Renew your team subscription to enable it.',
+  'AML manual query subscription expired title': 'Feature expired',
+  'AML manual query still in progress title': 'Query still in progress',
+  'AML manual query still in progress message':
+    'The system is waiting for the query result. Once complete, the result will appear in Query Records automatically. You may leave this page; the query will not be affected.',
+  'AML manual query insufficient balance message':
+    'Insufficient team balance. Please top up.',
   'AML query exception summary': 'Results unavailable due to a query exception',
   'Results unavailable due to a query exception':
     'Results unavailable due to a query exception',

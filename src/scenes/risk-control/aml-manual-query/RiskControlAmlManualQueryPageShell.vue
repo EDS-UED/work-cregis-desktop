@@ -6,6 +6,7 @@ defineProps<{
   confirmLabel: string;
   canSubmit: boolean;
   contentRevision?: string;
+  confirmPopoverMessage: string;
 }>();
 
 const emit = defineEmits<{
@@ -21,6 +22,7 @@ const emit = defineEmits<{
     :confirm-label="confirmLabel"
     :can-submit="canSubmit"
     :content-revision="contentRevision"
+    :confirm-popover-message="confirmPopoverMessage"
     @back="emit('back')"
     @cancel="emit('cancel')"
     @confirm="emit('confirm')"

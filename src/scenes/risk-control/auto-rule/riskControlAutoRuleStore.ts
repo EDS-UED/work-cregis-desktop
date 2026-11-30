@@ -113,6 +113,7 @@ export function buildNewAutoRuleRowFromDraft(input: {
   scopeLabel: string;
   waasProject?: string;
   serviceProvider: string;
+  riskRatingThreshold: string;
   existingId?: string;
   existingNumber?: string;
   createdAt?: string;
@@ -138,5 +139,6 @@ export function buildNewAutoRuleRowFromDraft(input: {
     autoRuleScopeKey: input.withdrawalTypeKey ?? 'Manual Transfer',
     autoRuleWaasProject: input.waasProject ?? input.scopeLabel,
     autoRuleServiceProvider: input.serviceProvider,
+    autoRuleRiskRatingThreshold: input.riskRatingThreshold.trim(),
   };
 }

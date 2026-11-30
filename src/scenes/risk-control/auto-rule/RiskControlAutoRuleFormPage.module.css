@@ -83,13 +83,9 @@
   margin: var(--spacing-1) var(--spacing-2);
 }
 
+/** 仅占位 @click.stop；纵向间距由 OptionCard `bodyPanel` 的 gap-5 承担。 */
 .embeddedPanelBody {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: var(--spacing-5);
-  width: 100%;
-  min-width: 0;
+  display: contents;
 }
 
 .cardBodyChecksSection {
@@ -140,7 +136,7 @@
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: var(--spacing-2);
+  gap: var(--spacing-1);
   width: 100%;
   min-width: 0;
 }
@@ -201,6 +197,8 @@
   height: 22px;
   max-width: 140px;
   flex-shrink: 0;
+  object-fit: contain;
+  object-position: center right;
 }
 
 .scopeFlotationHost {

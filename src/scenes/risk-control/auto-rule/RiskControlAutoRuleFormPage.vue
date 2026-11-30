@@ -18,6 +18,9 @@ import {
   autoRuleNameHasInvalidCharacters,
   autoRuleNameIsValid,
   autoRuleNameLengthValid,
+  CHAINALYSIS_RISK_LEVEL_OPTIONS,
+  validateAutoRuleChainalysisRiskLevel,
+  validateAutoRuleRiskRatingCriteria,
   validateAutoRuleRiskScoreThreshold,
 } from './riskControlAutoRuleFormValidation';
 import RiskControlAutoRuleSkipCheckRows from './RiskControlAutoRuleSkipCheckRows.vue';
@@ -33,13 +36,16 @@ import {
   OUTFLOW_WAAS_PROJECT_OPTIONS,
   outflowWalletLabelForId,
 } from './riskControlAutoRuleOutflowScopeOptions';
+import ChainalysisProviderLogo from '../ChainalysisProviderLogo.vue';
 import EllipticProviderLogo from '../EllipticProviderLogo.vue';
 import styles from './RiskControlAutoRuleFormPage.module.css';
 
 const WITHDRAWAL_TYPE_MANUAL = 'Manual Transfer';
 const WITHDRAWAL_TYPE_API = 'API Payout';
 const SERVICE_PROVIDER_ELLIPTIC = 'Elliptic';
+const SERVICE_PROVIDER_CHAINALYSIS = 'Chainalysis';
 const AUTO_RULE_ELLIPTIC_UNIT_FEE_DISPLAY = '$0.5';
+const AUTO_RULE_CHAINALYSIS_UNIT_FEE_DISPLAY = '$0.6';
 const RISK_CONTROL_ACTION_ALARM = 'Alarm the reviewer(s)/signer(s)';
 const RISK_CONTROL_ACTION_REJECT = 'Reject the withdrawal request';
 const EXCEPTION_HANDLING_SKIP_QUERY = 'Skip the query';
@@ -100,6 +106,18 @@ watch(
 );
 
 const isOutflow = computed(() => localDraft.value.direction === 'outflow');
+
+const isChainalysisServiceProvider = computed(
+  () => localDraft.value.serviceProvider === SERVICE_PROVIDER_CHAINALYSIS,
+);
+
+const chainalysisRiskLevelTriggerLabel = computed(() => {
+  const selected = localDraft.value.riskScoreThreshold.trim();
+  if (selected && validateAutoRuleChainalysisRiskLevel(selected)) {
+    return selected;
+  }
+  return ui('Please Select');
+});
 
 const riskAlertRecipientsHintKey = computed(() =>
   isOutflow.value
@@ -209,6 +227,12 @@ const ruleNameSubmissionText = computed(() => {
 
 const riskScoreErrorKey = computed(() => {
   if (!riskScoreBlurred.value) return '';
+  if (isChainalysisServiceProvider.value) {
+    if (!validateAutoRuleChainalysisRiskLevel(localDraft.value.riskScoreThreshold)) {
+      return 'Auto rule chainalysis risk level required';
+    }
+    return '';
+  }
   if (!validateAutoRuleRiskScoreThreshold(localDraft.value.riskScoreThreshold)) {
     return 'Auto rule risk score invalid';
   }
@@ -226,7 +250,14 @@ const confirmLabel = computed(() =>
 const canSubmit = computed(() => {
   if (!autoRuleNameIsValid(localDraft.value.ruleName)) return false;
   if (props.nameExists(localDraft.value.ruleName.trim(), props.excludeRuleId)) return false;
-  if (!validateAutoRuleRiskScoreThreshold(localDraft.value.riskScoreThreshold)) return false;
+  if (
+    !validateAutoRuleRiskRatingCriteria(
+      localDraft.value.serviceProvider,
+      localDraft.value.riskScoreThreshold,
+    )
+  ) {
+    return false;
+  }
   if (!localDraft.value.serviceProvider.trim()) return false;
   if (isOutflow.value) {
     if (!localDraft.value.withdrawalTypeKey) return false;
@@ -288,12 +319,38 @@ function selectInflowScope(label: string, close: () => void) {
   close();
 }
 
-function onServiceProviderSelect() {
-  if (localDraft.value.serviceProvider === SERVICE_PROVIDER_ELLIPTIC) {
+function onServiceProviderSelect(provider: string) {
+  if (localDraft.value.serviceProvider === provider) {
     patchDraft({ serviceProvider: '' });
     return;
   }
-  patchDraft({ serviceProvider: SERVICE_PROVIDER_ELLIPTIC });
+  if (provider === SERVICE_PROVIDER_CHAINALYSIS) {
+    patchDraft({ serviceProvider: provider, riskScoreThreshold: '' });
+    riskScoreBlurred.value = false;
+    return;
+  }
+  if (provider === SERVICE_PROVIDER_ELLIPTIC) {
+    const previousThreshold = localDraft.value.riskScoreThreshold;
+    patchDraft({
+      serviceProvider: provider,
+      riskScoreThreshold: validateAutoRuleRiskScoreThreshold(previousThreshold)
+        ? previousThreshold
+        : '7.0',
+    });
+    riskScoreBlurred.value = false;
+    return;
+  }
+  patchDraft({ serviceProvider: provider });
+}
+
+function onChainalysisRiskLevelSelect(level: string, close: () => void) {
+  patchDraft({ riskScoreThreshold: level });
+  riskScoreBlurred.value = true;
+  close();
+}
+
+function onChainalysisRiskLevelMenuDismissed() {
+  riskScoreBlurred.value = true;
 }
 
 function toggleDraftSingleChoice(
@@ -680,7 +737,7 @@ defineExpose({
                   radio-value="elliptic"
                   :title="SERVICE_PROVIDER_ELLIPTIC"
                   :selected="localDraft.serviceProvider === SERVICE_PROVIDER_ELLIPTIC"
-                  @select="onServiceProviderSelect"
+                  @select="onServiceProviderSelect(SERVICE_PROVIDER_ELLIPTIC)"
                 >
                   <template #description>
                     <span :class="styles.serviceProviderFeeLine">
@@ -694,6 +751,28 @@ defineExpose({
                   </template>
                   <template #trailing>
                     <EllipticProviderLogo :class="styles.serviceProviderLogo" />
+                  </template>
+                </ProjectCreateModeCard>
+                <ProjectCreateModeCard
+                  v-bind="optionCardGroupedSurface"
+                  radio-name="auto-rule-service-provider"
+                  radio-value="chainalysis"
+                  :title="SERVICE_PROVIDER_CHAINALYSIS"
+                  :selected="localDraft.serviceProvider === SERVICE_PROVIDER_CHAINALYSIS"
+                  @select="onServiceProviderSelect(SERVICE_PROVIDER_CHAINALYSIS)"
+                >
+                  <template #description>
+                    <span :class="styles.serviceProviderFeeLine">
+                      <span :class="styles.serviceProviderFeeAmount">
+                        {{ AUTO_RULE_CHAINALYSIS_UNIT_FEE_DISPLAY }}
+                      </span>
+                      <span :class="styles.serviceProviderFeeSuffix">
+                        {{ ui('Auto rule service provider per query') }}
+                      </span>
+                    </span>
+                  </template>
+                  <template #trailing>
+                    <ChainalysisProviderLogo :class="styles.serviceProviderLogo" />
                   </template>
                 </ProjectCreateModeCard>
               </div>
@@ -722,12 +801,58 @@ defineExpose({
             </div>
             <div :class="styles.fieldBlockContent">
               <EgInput
+                v-if="!isChainalysisServiceProvider"
                 :model-value="localDraft.riskScoreThreshold"
                 width-mode="full"
                 :placeholder="ui('Please Enter')"
                 @update:model-value="(value) => patchDraft({ riskScoreThreshold: value })"
                 @blur="onRiskScoreBlur"
               />
+              <EgFlotation
+                v-else
+                :class="styles.scopeFlotationHost"
+                placement="bottom"
+                align="start"
+                width-mode="trigger"
+                :show-add="false"
+                :show-menu-divider="false"
+                close-on-scroll
+                @close="onChainalysisRiskLevelMenuDismissed"
+              >
+                <template #trigger="{ expanded }">
+                  <EgFlotationTrigger
+                    :key="localDraft.riskScoreThreshold || 'chainalysis-level-empty'"
+                    :class="styles.scopeFlotationTrigger"
+                    trigger-style="subtle"
+                    size="md"
+                    width-mode="adaptive"
+                    :label="chainalysisRiskLevelTriggerLabel"
+                    :expanded="expanded"
+                  />
+                </template>
+                <template #content="{ menuWidth, menuWidthMode, close }">
+                  <EgFlotationMenu
+                    panel-radius="radius-md"
+                    :width-mode="menuWidthMode"
+                    :width="menuWidth"
+                    height-mode="adaptive"
+                    :scrollable="true"
+                    :list-scroll="true"
+                    :show-add="false"
+                    :show-divider="false"
+                  >
+                    <EgFlotationMenuItem
+                      v-for="level in CHAINALYSIS_RISK_LEVEL_OPTIONS"
+                      :key="level"
+                      box-type="text"
+                      :label="level"
+                      :show-tag="false"
+                      :focused="localDraft.riskScoreThreshold === level"
+                      @click="onChainalysisRiskLevelSelect(level, close)"
+                    />
+                  </EgFlotationMenu>
+                </template>
+              </EgFlotation>
               <div
                 v-if="!(riskScoreBlurred && riskScoreErrorKey)"
                 class="eds-form-submission"
@@ -738,7 +863,12 @@ defineExpose({
                 </span>
                 <span :class="feedbackStyles.formBody">
                   <span :class="feedbackStyles.formText">
-                    {{ ui(riskScoreThresholdHintPrefixKey) }}<span :class="styles.riskScoreThresholdHintValue">{{ riskScoreThresholdHintValue }}</span>{{ ui(riskScoreThresholdHintSuffixKey) }}
+                    <template v-if="isChainalysisServiceProvider">
+                      {{ ui('Auto rule chainalysis risk level hint') }}
+                    </template>
+                    <template v-else>
+                      {{ ui(riskScoreThresholdHintPrefixKey) }}<span :class="styles.riskScoreThresholdHintValue">{{ riskScoreThresholdHintValue }}</span>{{ ui(riskScoreThresholdHintSuffixKey) }}
+                    </template>
                   </span>
                 </span>
               </div>

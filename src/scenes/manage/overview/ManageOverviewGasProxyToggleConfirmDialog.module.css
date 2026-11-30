@@ -6,3 +6,12 @@
   width: 100%;
   color: var(--status-warning);
 }
+
+.enableComorosDisclaimer {
+  margin: var(--spacing-2) 0 0;
+  width: 100%;
+  font-size: var(--eds-bar-size);
+  font-weight: var(--eds-bar-weight);
+  line-height: var(--eds-bar-line-height);
+  color: color-mix(in srgb, var(--text-base-primary) 40%, transparent);
+}

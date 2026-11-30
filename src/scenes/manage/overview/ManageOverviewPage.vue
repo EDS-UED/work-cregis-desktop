@@ -723,6 +723,10 @@ onBeforeUnmount(() => {
               </article>
             </div>
           </section>
+
+          <p :class="styles.legalDisclaimer">
+            {{ ui('Overview Comoros Service Disclaimer') }}
+          </p>
         </main>
       </div>
 

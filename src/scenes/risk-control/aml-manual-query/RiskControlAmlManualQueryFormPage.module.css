@@ -53,16 +53,12 @@
 }
 
 .embeddedPanelBody {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: var(--spacing-5);
-  width: 100%;
-  min-width: 0;
+  composes: embeddedPanelBody from '../auto-rule/RiskControlAutoRuleFormPage.module.css';
 }
 
 .cardBodyField {
   composes: cardBodyField from '../auto-rule/RiskControlAutoRuleFormPage.module.css';
+  gap: var(--spacing-1);
 }
 
 .cardBodySectionTitle {

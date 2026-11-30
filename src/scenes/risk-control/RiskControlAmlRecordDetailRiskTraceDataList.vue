@@ -9,8 +9,10 @@ import {
   type DataListItem,
   type TagCustomStyle,
 } from '@eds/desktop-components';
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { useAppI18n } from '@/composables/useAppI18n';
+import DataListHeaderSortTrigger from '@/scenes/tasks/DataListHeaderSortTrigger.vue';
+import type { TasksDataListSortOrder } from '@/scenes/tasks/tasksDataListSort';
 import pageStyles from '@/scenes/tasks/TasksDataListPage.module.css';
 import listStyles from '@/scenes/payment-engine/PaymentEngineDataListPage.module.css';
 import batchStyles from '@/scenes/tasks/signing/batch/batchSigning.shared.module.css';
@@ -31,12 +33,37 @@ const props = defineProps<{
 
 const { ui } = useAppI18n();
 
+const contributionSortOrder = ref<TasksDataListSortOrder | ''>('');
+
+function parseContributionSortValue(contribution: string): number {
+  const trimmed = contribution.replace(/%/g, '').replace(/,/g, '').trim();
+  if (!trimmed || trimmed === '--') return Number.NEGATIVE_INFINITY;
+  const parsed = Number.parseFloat(trimmed);
+  return Number.isFinite(parsed) ? parsed : Number.NEGATIVE_INFINITY;
+}
+
+const sortedRows = computed(() => {
+  const rows = [...props.rows];
+  if (!contributionSortOrder.value) return rows;
+  const direction = contributionSortOrder.value === 'asc' ? 1 : -1;
+  return rows.sort(
+    (left, right) =>
+      (parseContributionSortValue(left.contribution) -
+        parseContributionSortValue(right.contribution)) *
+      direction,
+  );
+});
+
 const dataList = computed<DataListItem[]>(() =>
-  props.rows.map((row) => ({ ...row })),
+  sortedRows.value.map((row) => ({ ...row })),
 );
 
 function rowFromData(data: DataListItem) {
-  return props.rows.find((entry) => entry.id === data.id) ?? props.rows[0]!;
+  return sortedRows.value.find((entry) => entry.id === data.id) ?? sortedRows.value[0]!;
+}
+
+function onContributionSort(order: TasksDataListSortOrder | null) {
+  contributionSortOrder.value = order ?? '';
 }
 </script>
 
@@ -120,9 +147,27 @@ function rowFromData(data: DataListItem) {
       >
         <template #header>
           <div :class="[pageStyles.comboHeader, pageStyles.comboHeaderAlignEnd]">
-            <span>{{ ui('Funds (USD)') }}</span>
+            <div :class="pageStyles.comboHeaderSegment">
+              <div :class="pageStyles.comboHeaderSegmentTextWrap">
+                <span :class="pageStyles.comboHeaderSegmentText">
+                  {{ ui('Funds (USD)') }}
+                </span>
+              </div>
+            </div>
             <EgDivider type="navigator" direction="vertical" />
-            <span>{{ ui('Contribution ratio') }}</span>
+            <div :class="pageStyles.comboHeaderSegment">
+              <div :class="pageStyles.comboHeaderSegmentTextWrap">
+                <span :class="pageStyles.comboHeaderSegmentText">
+                  {{ ui('Contribution ratio') }}
+                </span>
+              </div>
+              <DataListHeaderSortTrigger
+                label="Contribution ratio"
+                align="end"
+                :active-order="contributionSortOrder"
+                @sort-change="onContributionSort"
+              />
+            </div>
           </div>
         </template>
         <template #default="{ data }">

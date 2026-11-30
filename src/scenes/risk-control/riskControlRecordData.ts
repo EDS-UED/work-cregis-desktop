@@ -1,5 +1,6 @@
 import { PAYMENT_ENGINE_RECORD_ROW_COUNT } from '@/scenes/payment-engine/paymentEngineOrderRecordData';
 import type { PaymentEngineRecordRow } from '@/scenes/payment-engine/paymentEngineRecordConfigs';
+import { CHAINALYSIS_RISK_LEVEL_OPTIONS } from './auto-rule/riskControlAutoRuleFormValidation';
 import {
   resolveCurrencyRowPreset,
   resolveDemoWalletAddress,
@@ -51,14 +52,14 @@ const AUTO_RULE_WAAS_PROJECT_SHOWCASE = [
 ] as const;
 
 const AUTO_RULE_PROVIDER_SHOWCASE = [
-  'Regtank',
-  'Regtank',
   'Elliptic',
+  'Chainalysis',
   'Elliptic',
-  'Regtank',
-  'Regtank',
-  'Regtank',
-  'Regtank',
+  'Chainalysis',
+  'Elliptic',
+  'Chainalysis',
+  'Elliptic',
+  'Chainalysis',
 ] as const;
 
 const AUTO_RULE_ENABLED_SHOWCASE = [false, true, false, true, true, true, true, true] as const;
@@ -267,10 +268,25 @@ function resolveAutoRuleScopeLabel(
   return AUTO_RULE_WAAS_PROJECT_SHOWCASE[rowIndex % AUTO_RULE_WAAS_PROJECT_SHOWCASE.length];
 }
 
+function resolveAutoRuleRiskRatingThresholdMock(
+  rowIndex: number,
+  provider: (typeof AUTO_RULE_PROVIDER_SHOWCASE)[number],
+  direction: 'inflow' | 'outflow',
+): string {
+  if (provider === 'Chainalysis') {
+    return CHAINALYSIS_RISK_LEVEL_OPTIONS[
+      rowIndex % CHAINALYSIS_RISK_LEVEL_OPTIONS.length
+    ];
+  }
+  return direction === 'outflow' ? '7.0' : '0.1';
+}
+
 function buildAutoRulesRow(rowIndex: number): PaymentEngineRecordRow {
   const ruleNumber = buildPolicyNumber(rowIndex);
   const direction = resolveAutoRuleDirection(rowIndex);
   const scopeKey = resolveAutoRuleScopeKey(rowIndex, direction);
+  const serviceProvider =
+    AUTO_RULE_PROVIDER_SHOWCASE[rowIndex % AUTO_RULE_PROVIDER_SHOWCASE.length];
 
   return {
     id: ruleNumber,
@@ -286,9 +302,12 @@ function buildAutoRulesRow(rowIndex: number): PaymentEngineRecordRow {
     autoRuleDirection: direction,
     autoRuleScopeKey: scopeKey,
     autoRuleWaasProject: resolveAutoRuleScopeLabel(rowIndex, direction, scopeKey),
-    autoRuleServiceProvider: rowIndex % 4 === 0
-      ? 'Elliptic'
-      : AUTO_RULE_PROVIDER_SHOWCASE[rowIndex % AUTO_RULE_PROVIDER_SHOWCASE.length],
+    autoRuleServiceProvider: serviceProvider,
+    autoRuleRiskRatingThreshold: resolveAutoRuleRiskRatingThresholdMock(
+      rowIndex,
+      serviceProvider,
+      direction,
+    ),
     ruleEnabled: rowIndex < AUTO_RULE_ENABLED_SHOWCASE.length
       ? AUTO_RULE_ENABLED_SHOWCASE[rowIndex]
       : rowIndex % 5 !== 0,

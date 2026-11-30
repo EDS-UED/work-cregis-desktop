@@ -76,6 +76,6 @@ export function resolveAutoRulesRecordStatusFilterId(
 export function resolveAutoRulesRecordProviderFilterId(
   provider: string | undefined,
 ): string {
-  const label = String(provider ?? '').trim() || 'Regtank';
+  const label = String(provider ?? '').trim() || 'Elliptic';
   return resolveDataListFilterOptionId(AUTO_RULES_RECORD_PROVIDER_NAMESPACE, label);
 }

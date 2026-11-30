@@ -6,6 +6,9 @@ import {
   resolveRiskControlAmlRecordDetailTabKinds,
 } from '@/scenes/risk-control/buildRiskControlAmlRecordDetailSections';
 import { riskControlAmlManualQueryOverlayRegistry } from '@/scenes/risk-control/aml-manual-query/riskControlAmlManualQueryOverlayContext';
+import type { AmlManualQuerySubmitPayload } from '@/scenes/risk-control/aml-manual-query/useRiskControlAmlManualQueryFlow';
+import type { AmlManualQueryOutcome } from '@/scenes/risk-control/aml-manual-query/riskControlAmlManualQueryOutcome';
+import { getPinnedAddressForRow } from '@/scenes/tasks/list-field/listFieldCryptoSampleAddresses';
 import {
   applyAmlExceptionHandlingOutcome,
   applyAmlManualReviewOutcome,
@@ -23,6 +26,12 @@ export const AML_DESIGNATED_HANDLER_EXCEPTION_ROW_INDEX = 2;
 export const AML_QUERY_FAILED_ROW_INDEX = 3;
 export const AML_DESIGNATED_HANDLER_EXCEPTION_RECORD_ID = 'AML-00003';
 
+const AML_MANUAL_QUERY_QA_SUBMIT: AmlManualQuerySubmitPayload = {
+  queryTarget: getPinnedAddressForRow(0) ?? '',
+  queryType: 'address',
+  network: 'Arbitrum',
+};
+
 function resolveAmlDetailTabIndex(
   row: ReturnType<typeof buildRiskControlRecordRows>[number],
   tabKind: RiskControlAmlRecordDetailTabKind,
@@ -38,6 +47,7 @@ export function resetRiskControlQueryRecordsQaBaseline() {
   clearAmlQueryRecordPatches();
 
   const manualQuery = riskControlAmlManualQueryOverlayRegistry.value;
+  manualQuery?.dismissOverlayPopups();
   manualQuery?.closeForm();
 
   const flow = paymentEngineDetailFlowRegistry.value;
@@ -49,7 +59,7 @@ export function resetRiskControlQueryRecordsQaBaseline() {
 
 export async function applyRiskControlQueryRecordsListBaselineQa() {
   resetRiskControlQueryRecordsQaBaseline();
-  navigateToRiskControlAmlSubmenu('Query Records');
+  await navigateToRiskControlAmlSubmenu('Query Records');
   await waitForPaymentEngineDetailFlow();
 }
 
@@ -115,9 +125,45 @@ export async function applyAmlManualReviewDangerHeadlineQa() {
 
 export async function applyAmlManualQueryCreateFormQa() {
   resetRiskControlQueryRecordsQaBaseline();
-  navigateToRiskControlAmlSubmenu('Query Records');
+  await navigateToRiskControlAmlSubmenu('Query Records');
   await waitForPaymentEngineDetailFlow();
 
   const overlay = await waitForShellDebugRegistry(riskControlAmlManualQueryOverlayRegistry);
   overlay?.openForm();
+}
+
+export async function applyAmlManualQueryStillInProgressPreviewQa() {
+  resetRiskControlQueryRecordsQaBaseline();
+  await navigateToRiskControlAmlSubmenu('Query Records');
+  await waitForPaymentEngineDetailFlow();
+
+  const overlay = await waitForShellDebugRegistry(riskControlAmlManualQueryOverlayRegistry);
+  if (!overlay) return;
+
+  closeAllAnchoredTooltipsForShellDebugScenarioReset();
+  overlay.applyShellDebugStillInProgressPreview(AML_MANUAL_QUERY_QA_SUBMIT);
+}
+
+export async function applyAmlManualQueryProgressPreviewQa() {
+  resetRiskControlQueryRecordsQaBaseline();
+  await navigateToRiskControlAmlSubmenu('Query Records');
+  await waitForPaymentEngineDetailFlow();
+
+  const overlay = await waitForShellDebugRegistry(riskControlAmlManualQueryOverlayRegistry);
+  if (!overlay) return;
+
+  closeAllAnchoredTooltipsForShellDebugScenarioReset();
+  overlay.applyShellDebugQueryProgressPreview(AML_MANUAL_QUERY_QA_SUBMIT);
+}
+
+export async function applyAmlManualQueryOutcomeMockQa(outcome: AmlManualQueryOutcome) {
+  resetRiskControlQueryRecordsQaBaseline();
+  await navigateToRiskControlAmlSubmenu('Query Records');
+  await waitForPaymentEngineDetailFlow();
+
+  const overlay = await waitForShellDebugRegistry(riskControlAmlManualQueryOverlayRegistry);
+  if (!overlay) return;
+
+  closeAllAnchoredTooltipsForShellDebugScenarioReset();
+  overlay.applyShellDebugOutcomePreview(outcome, AML_MANUAL_QUERY_QA_SUBMIT);
 }

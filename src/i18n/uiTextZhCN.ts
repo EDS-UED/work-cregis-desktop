@@ -82,6 +82,8 @@ export const UI_TEXT_ZH_CN: Record<string, string> = {
   'Team Subscription': '团队订阅',
   'Team Account Balance': '团队账户',
   Overview: '总览',
+  'Overview Comoros Service Disclaimer':
+    "矿工费代付服务由我们在科摩罗联盟昂儒昂岛（'昂儒昂岛'）的许可实体Cregis Financial Services Limited提供，服务的提供受昂儒昂岛法律的管辖。",
   'Overview Asset': '资产',
   'Overview Asset Valuation': '资产估值',
   'Overview Recharge Skid Description':
@@ -155,6 +157,8 @@ export const UI_TEXT_ZH_CN: Record<string, string> = {
   'Overview Gas Proxy Enable Confirm Hint': '多签钱包暂不支持矿工费代付',
   'Overview Gas Proxy Enable Confirm Hint With Label':
     '提示：多签钱包暂不支持矿工费代付',
+  'Overview Gas Proxy Enable Comoros Disclaimer':
+    "本服务由我们在科摩罗联盟昂儒昂岛（'昂儒昂岛'）的许可实体Cregis Financial Services Limited提供，服务的提供受昂儒昂岛法律的管辖。",
   'Overview Gas Proxy Disable Dialog Title': '关闭矿工费代付',
   'Overview Gas Proxy Disable Confirm Message':
     '关闭后，由交易发送方地址支付交易矿工费，是否确定关闭？',
@@ -371,6 +375,29 @@ export const UI_TEXT_ZH_CN: Record<string, string> = {
     'Cregis AML虽覆盖常见风险，但无法识别所有潜在风险，交易仍需您自身的甄别和判断',
   'AML query fee prefix': 'AML查询需支付',
   'AML query fee suffix': '/次',
+  'AML manual query submit confirm message':
+    'AML 查询要求每次查询支付 {fee}。是否确认继续？',
+  'AML manual query result safe title': '安全',
+  'AML manual query result suspicious title': '可疑',
+  'AML manual query result dangerous title': '危险',
+  'AML manual query result safe hint':
+    '该地址未被标记为风险地址。请在「管理」-「AML」下的查询记录中查看。',
+  'AML manual query result suspicious hint':
+    '该地址被标记为可疑地址。为了您的资金安全，建议不要继续操作。请在「管理」-「AML」下的查询记录中查看。',
+  'AML manual query result dangerous hint':
+    '该地址被标记为危险地址。为了您的资金安全，建议不要继续操作。请在「管理」-「AML」下的查询记录中查看。',
+  'AML manual query timeout message':
+    '该查询未收取任何费用。您可以重新提交申请。',
+  'AML manual query subscription required message':
+    '已订阅的用户可使用此功能，每次查询需额外支付 {fee}。请通过团队账户界面升级您的账户以使用该功能。',
+  'AML manual query subscription required title': '想要启用 AML 查询？',
+  'AML manual query subscription expired message':
+    '该功能针对已订阅的用户，每次查询需支付 {fee} 的额外费用。请通过团队账户界面更新您的团队订阅以启用该功能。',
+  'AML manual query subscription expired title': '功能已到期',
+  'AML manual query insufficient balance message': '团队账户余额不足，请充值。',
+  'AML manual query still in progress title': '查询仍在进行中',
+  'AML manual query still in progress message':
+    '系统正在等待查询结果，查询完成后，结果将自动显示在查询记录中。您可以离开当前页面，查询不会受到影响。',
   'Query Records': '查询记录',
   'Auto Rules': '自动规则',
   Inflow: '收款',
@@ -393,6 +420,15 @@ export const UI_TEXT_ZH_CN: Record<string, string> = {
   'Auto rule name length hint': '2–30 个字符',
   'Please enter a valid rule name': '请输入正确的规则名称',
   'Auto rule risk score invalid': '风险分级标准为大于0且小于等于10.0，保留一位小数',
+  'Auto rule chainalysis risk level hint':
+    '请选择一个风险等级作为分级标准，如某笔交易的风险等级达到或超过该等级，Cregis AML将认定该交易为危险交易。',
+  'Auto rule chainalysis risk level required': '请选择风险等级',
+  'Auto rule detail chainalysis risk criteria':
+    '入账资金风险达到或超过"{level}"时，Cregis AML将认定该交易为危险交易',
+  'Auto rule detail elliptic inflow risk criteria':
+    '大于等于"{threshold}"为危险交易，并禁用API收款地址',
+  'Auto rule detail elliptic outflow risk criteria':
+    '当收款地址风险评分大于等于 {threshold} 时，Cregis AML将执行风险控制措施（{ruleName}）',
   'Auto rule risk score threshold hint prefix': '收款地址的风险评分大于等于',
   'Auto rule risk score threshold hint suffix': '时，Cregis AML将执行风险控制措施',
   'Auto rule risk score threshold hint prefix inflow': '交易资金风险评分大于等于',
@@ -562,6 +598,7 @@ export const UI_TEXT_ZH_CN: Record<string, string> = {
   Source: '来源',
   'Exposure type': '敞口类型',
   'Contribution ratio': '贡献比（%）',
+  'Sort Contribution ratio': '排序贡献比（%）',
   'Funds (USD)': '资金（USD）',
   Direct: '直接',
   Indirect: '间接',
@@ -614,6 +651,7 @@ export const UI_TEXT_ZH_CN: Record<string, string> = {
   Tags: '标签',
   'Entity Tags': '实体标签',
   'Risk Score': '风险评分',
+  'AML Record Detail Provider Rating Label': '服务商评价',
   'Risk score information': '风险评分说明',
   'Risk score minimum is 0.0 (very safe)': '风险评分最低为0.0（非常安全）',
   'Risk score maximum is 10.0 (very dangerous)': '最高为10.0（非常危险）',

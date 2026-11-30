@@ -2,11 +2,14 @@
 import { computed, ref, watch } from 'vue';
 import {
   EgComboPageButton,
+  EgDivider,
   EgLayout,
   EgToolBar,
 } from '@eds/desktop-components';
+import comboActionStyles from '@eds/desktop-components/molecules/combo/ComboAction.module.css';
 import { useAppI18n } from '@/composables/useAppI18n';
 import { useScrollChromeScrim } from '@/scenes/tasks/shared/useScrollChromeScrim';
+import LayoutChromeConfigFormPageConfirmPopoverActions from './LayoutChromeConfigFormPageConfirmPopoverActions.vue';
 import styles from './layoutChromeConfigFormPage.shared.module.css';
 
 const props = defineProps<{
@@ -15,6 +18,9 @@ const props = defineProps<{
   canSubmit: boolean;
   /** 正文高度变化时触发 scrim 重算（如切换收款/出款）。 */
   contentRevision?: string;
+  /** 设置后对「确定」使用 EgConfirmPopover 二次确认（如 AML 手动查询）。 */
+  confirmPopoverTitle?: string;
+  confirmPopoverMessage?: string;
 }>();
 
 const emit = defineEmits<{
@@ -34,6 +40,12 @@ const { canScroll, topScrim, bottomScrim, update } = useScrollChromeScrim(scroll
 
 const toolbarScrimActive = computed(() => canScroll.value && topScrim.value);
 const paginerScrimActive = computed(() => canScroll.value && bottomScrim.value);
+
+const usesConfirmPopover = computed(() => Boolean(props.confirmPopoverMessage?.trim()));
+
+const confirmPopoverTitleResolved = computed(
+  () => props.confirmPopoverTitle?.trim() || ui('Warm reminder'),
+);
 
 function onConfirm() {
   if (!props.canSubmit) return;
@@ -79,7 +91,51 @@ watch(canScroll, () => {
         </div>
 
         <template v-if="canScroll" #paginer>
+          <footer
+            v-if="usesConfirmPopover"
+            class="eds-combo-page-button"
+            :class="[
+              comboActionStyles.pageChromeRoot,
+              comboActionStyles.pageRootAlignStart,
+            ]"
+          >
+            <EgDivider
+              :class="[comboActionStyles.divider, comboActionStyles.dividerAnimated]"
+              type="module"
+              direction="horizontal"
+            />
+            <div
+              :class="[
+                comboActionStyles.pageChromeFrosted,
+                paginerScrimActive
+                  ? 'eds-frosted-page-chrome'
+                  : comboActionStyles.pageChromeRest,
+              ]"
+            >
+              <div
+                :class="[
+                  comboActionStyles.pageActions,
+                  comboActionStyles.pageActionsInChrome,
+                  comboActionStyles.pageActionsLeft,
+                ]"
+              >
+                <div :class="comboActionStyles.pageActionsGroup">
+                  <LayoutChromeConfigFormPageConfirmPopoverActions
+                    tone="decor"
+                    :confirm-disabled="!canSubmit"
+                    :confirm-label="confirmLabel"
+                    :cancel-label="ui('Cancel')"
+                    :popover-title="confirmPopoverTitleResolved"
+                    :popover-message="confirmPopoverMessage!"
+                    @confirm="onConfirm"
+                    @cancel="emit('cancel')"
+                  />
+                </div>
+              </div>
+            </div>
+          </footer>
           <EgComboPageButton
+            v-else
             tone="decor"
             direction="left"
             page-chrome
@@ -95,7 +151,40 @@ watch(canScroll, () => {
       </EgLayout>
 
       <div v-if="!canScroll" :class="styles.pageFooter">
+        <div
+          v-if="usesConfirmPopover"
+          :class="[
+            comboActionStyles.pageRoot,
+            comboActionStyles.pageRootAlignStart,
+          ]"
+        >
+          <EgDivider
+            :class="[comboActionStyles.divider, comboActionStyles.dividerAnimated]"
+            type="module"
+            direction="horizontal"
+          />
+          <div
+            :class="[
+              comboActionStyles.pageActions,
+              comboActionStyles.pageActionsLeft,
+            ]"
+          >
+            <div :class="comboActionStyles.pageActionsGroup">
+              <LayoutChromeConfigFormPageConfirmPopoverActions
+                tone="decor"
+                :confirm-disabled="!canSubmit"
+                :confirm-label="confirmLabel"
+                :cancel-label="ui('Cancel')"
+                :popover-title="confirmPopoverTitleResolved"
+                :popover-message="confirmPopoverMessage!"
+                @confirm="onConfirm"
+                @cancel="emit('cancel')"
+              />
+            </div>
+          </div>
+        </div>
         <EgComboPageButton
+          v-else
           tone="decor"
           direction="left"
           divider

@@ -71,6 +71,11 @@ const amlManualQueryContentRevision = computed(
   () => amlManualQueryFormRef.value?.contentRevision ?? '',
 );
 
+const amlManualQueryConfirmPopoverMessage = computed(() => {
+  const fee = amlManualQueryFormRef.value?.selectedQueryFeeDisplay ?? '$0.5';
+  return ui('AML manual query submit confirm message').replace('{fee}', fee);
+});
+
 const blacklistCreateFlow = useRiskControlBlacklistCreateFlow();
 const blacklistCreateFormRef = ref<InstanceType<typeof RiskControlBlacklistCreateFormPage> | null>(
   null,
@@ -174,6 +179,17 @@ onBeforeUnmount(() => {
   registerRiskControlAmlManualQueryOverlay(null);
 });
 
+function onAmlManualQueryRequestSubmit() {
+  const form = amlManualQueryFormRef.value;
+  const queryType = form?.queryTypeForResult;
+  if (queryType !== 'address' && queryType !== 'transaction-hash') return;
+  amlManualQueryFlow.requestSubmit({
+    queryTarget: form?.queryTargetForResult?.trim() ?? '',
+    queryType,
+    network: form?.queryNetworkForResult?.trim() ?? '',
+  });
+}
+
 function onToolbarAction(key: string): boolean {
   if (key === 'addNew' && isRiskControlAmlMenuItem(props.menuItem)) {
     amlManualQueryFlow.openForm();
@@ -246,13 +262,13 @@ function buildRows(menuItem: string, count: number) {
         :confirm-label="ui('Confirm')"
         :can-submit="amlManualQueryCanSubmit"
         :content-revision="amlManualQueryContentRevision"
+        :confirm-popover-message="amlManualQueryConfirmPopoverMessage"
         @back="amlManualQueryFlow.closeForm()"
         @cancel="amlManualQueryFlow.closeForm()"
-        @confirm="amlManualQueryFormRef?.submitForm()"
+        @confirm="onAmlManualQueryRequestSubmit"
       >
         <RiskControlAmlManualQueryFormPage
           ref="amlManualQueryFormRef"
-          @submit="amlManualQueryFlow.requestSubmit()"
         />
       </RiskControlAmlManualQueryPageShell>
     </template>

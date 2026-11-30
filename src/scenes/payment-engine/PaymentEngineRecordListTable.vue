@@ -858,7 +858,7 @@ function resolveColumnFlexGrow(column: PaymentEngineRecordColumnConfig): boolean
                 "
               >
                 <EgListFieldOverflowText
-                  :text="recordRow(data).autoRuleServiceProvider ?? 'Regtank'"
+                  :text="recordRow(data).autoRuleServiceProvider ?? 'Elliptic'"
                   variant="primary"
                 />
               </template>

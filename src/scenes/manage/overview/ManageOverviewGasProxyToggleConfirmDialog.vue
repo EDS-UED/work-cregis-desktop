@@ -76,6 +76,9 @@ function onCancel() {
     >
       <template v-if="enabling" #body>
         <p :class="styles.enableWarningHint">{{ enableWarningHintText }}</p>
+        <p :class="styles.enableComorosDisclaimer">
+          {{ ui('Overview Gas Proxy Enable Comoros Disclaimer') }}
+        </p>
       </template>
     </EgDialog>
   </EgDialogPopup>

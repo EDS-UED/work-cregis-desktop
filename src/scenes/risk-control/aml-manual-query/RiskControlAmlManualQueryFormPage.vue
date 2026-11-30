@@ -10,11 +10,11 @@ import {
   EgLinkButton,
 } from '@eds/desktop-components';
 import { useAppI18n } from '@/composables/useAppI18n';
+import ChainalysisProviderLogo from '../ChainalysisProviderLogo.vue';
 import EllipticProviderLogo from '../EllipticProviderLogo.vue';
 import ProjectCreateModeCard from '@/scenes/project/components/ProjectCreateModeCard.vue';
 import {
   AML_QUERY_DIRECTION_OPTIONS,
-  AML_QUERY_FEE_DISPLAY,
   type AmlQueryDirectionId,
   type AmlQueryTypeId,
 } from '@/scenes/risk-control/riskControlAmlQueryOptions';
@@ -24,6 +24,9 @@ import styles from './RiskControlAmlManualQueryFormPage.module.css';
 const { ui } = useAppI18n();
 
 const SERVICE_PROVIDER_ELLIPTIC = 'Elliptic';
+const SERVICE_PROVIDER_CHAINALYSIS = 'Chainalysis';
+const AML_MANUAL_QUERY_ELLIPTIC_UNIT_FEE_DISPLAY = '$0.5';
+const AML_MANUAL_QUERY_CHAINALYSIS_UNIT_FEE_DISPLAY = '$0.6';
 
 const optionCardGroupedSurface = {
   surface: 'grouped' as const,
@@ -50,14 +53,30 @@ function toggleQueryType(nextTypeId: AmlQueryTypeId) {
   queryTypeId.value = queryTypeId.value === nextTypeId ? '' : nextTypeId;
 }
 
-function toggleServiceProvider() {
-  serviceProviderKey.value =
-    serviceProviderKey.value === SERVICE_PROVIDER_ELLIPTIC ? '' : SERVICE_PROVIDER_ELLIPTIC;
+function onServiceProviderSelect(provider: string) {
+  if (serviceProviderKey.value === provider) {
+    serviceProviderKey.value = '';
+    return;
+  }
+  serviceProviderKey.value = provider;
 }
 
 const isEllipticProviderSelected = computed(
   () => serviceProviderKey.value === SERVICE_PROVIDER_ELLIPTIC,
 );
+
+const isChainalysisProviderSelected = computed(
+  () => serviceProviderKey.value === SERVICE_PROVIDER_CHAINALYSIS,
+);
+
+const isServiceProviderSelected = computed(() => Boolean(serviceProviderKey.value.trim()));
+
+const selectedQueryFeeDisplay = computed(() => {
+  if (serviceProviderKey.value === SERVICE_PROVIDER_CHAINALYSIS) {
+    return AML_MANUAL_QUERY_CHAINALYSIS_UNIT_FEE_DISPLAY;
+  }
+  return AML_MANUAL_QUERY_ELLIPTIC_UNIT_FEE_DISPLAY;
+});
 
 function selectDirection(nextDirectionId: AmlQueryDirectionId, close: () => void) {
   directionId.value = nextDirectionId;
@@ -73,7 +92,7 @@ watch(queryTypeId, () => {
 });
 
 const canSubmit = computed(() => {
-  if (!queryTypeId.value || !isEllipticProviderSelected.value) return false;
+  if (!queryTypeId.value || !isServiceProviderSelected.value) return false;
   if (!network.value.trim()) return false;
   if (isAddressQuery.value) {
     return addressValue.value.trim().length > 0;
@@ -97,19 +116,26 @@ const contentRevision = computed(() =>
   ].join(':'),
 );
 
-const emit = defineEmits<{
-  submit: [];
-}>();
+const queryTargetForResult = computed(() => {
+  if (isAddressQuery.value) {
+    return addressValue.value.trim();
+  }
+  const hash = transactionHashValue.value.trim();
+  if (hash) return hash;
+  return receivingAddressValue.value.trim();
+});
 
-function submitForm() {
-  if (!canSubmit.value) return;
-  emit('submit');
-}
+const queryTypeForResult = computed((): AmlQueryTypeId | '' => queryTypeId.value);
+
+const queryNetworkForResult = computed(() => network.value.trim());
 
 defineExpose({
   canSubmit,
   contentRevision,
-  submitForm,
+  selectedQueryFeeDisplay,
+  queryTargetForResult,
+  queryTypeForResult,
+  queryNetworkForResult,
 });
 </script>
 
@@ -249,7 +275,7 @@ defineExpose({
           radio-value="elliptic"
           :title="SERVICE_PROVIDER_ELLIPTIC"
           :selected="isEllipticProviderSelected"
-          @select="toggleServiceProvider"
+          @select="onServiceProviderSelect(SERVICE_PROVIDER_ELLIPTIC)"
         >
           <template #description>
             <EgLinkButton
@@ -265,6 +291,28 @@ defineExpose({
             <EllipticProviderLogo :class="styles.serviceProviderLogo" />
           </template>
         </ProjectCreateModeCard>
+        <ProjectCreateModeCard
+          v-bind="optionCardGroupedSurface"
+          radio-name="aml-manual-query-service-provider"
+          radio-value="chainalysis"
+          :title="SERVICE_PROVIDER_CHAINALYSIS"
+          :selected="isChainalysisProviderSelected"
+          @select="onServiceProviderSelect(SERVICE_PROVIDER_CHAINALYSIS)"
+        >
+          <template #description>
+            <EgLinkButton
+              tone="brand"
+              size="sm"
+              href="#"
+              @click.stop
+            >
+              {{ ui('Learn more') }}
+            </EgLinkButton>
+          </template>
+          <template #trailing>
+            <ChainalysisProviderLogo :class="styles.serviceProviderLogo" />
+          </template>
+        </ProjectCreateModeCard>
         </div>
       </div>
     </section>
@@ -273,8 +321,8 @@ defineExpose({
       <span :class="styles.fieldLabel">{{ ui('AML Query Fee') }}</span>
       <div :class="styles.feeSectionContent">
         <p :class="styles.queryFeeLine">
-          <span :class="styles.queryFeeAmount">{{ AML_QUERY_FEE_DISPLAY }}</span>
-          {{ ui('AML query fee suffix') }}
+          <span :class="styles.queryFeeAmount">{{ selectedQueryFeeDisplay }}</span>
+          {{ ui('Auto rule service provider per query') }}
         </p>
       </div>
     </section>

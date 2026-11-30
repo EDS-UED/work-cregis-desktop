@@ -132,7 +132,7 @@ const showRiskClassificationLine = computed(() => riskClassificationSegments.val
             />
             <div :class="styles.scoreRow">
               <span :class="['typography-body-small', styles.scoreLabel]">
-                {{ ui('Risk Score') }}:
+                {{ ui('AML Record Detail Provider Rating Label') }}:
               </span>
               <span :class="['typography-body-small-strong', scoreToneClass]">
                 {{ detail.riskScoreNumerator }}
