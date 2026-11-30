@@ -79,7 +79,7 @@ function buildFieldCatalog(
       kind: 'dropdown',
       selectionMode: 'multi',
       placeholder: FILTER_SELECT_PLACEHOLDER,
-      dropdownOptions: buildQueryRecordsProviderFilterOptions(translate),
+      dropdownOptions: buildQueryRecordsProviderFilterOptions(rowCount),
     },
     amlQueryObject: {
       id: 'amlQueryObject',

@@ -65,7 +65,7 @@ function buildFieldCatalog(
       kind: 'dropdown',
       selectionMode: 'multi',
       placeholder: FILTER_SELECT_PLACEHOLDER,
-      dropdownOptions: buildAutoRulesRecordProviderFilterOptions(translate),
+      dropdownOptions: buildAutoRulesRecordProviderFilterOptions(rowCount),
     },
   };
 }

@@ -37,12 +37,31 @@ export function buildQueryRecordsResultFilterOptions(
 }
 
 export function buildQueryRecordsProviderFilterOptions(
-  translate: (key: string) => string,
+  rowCount: number,
 ): EgFilterFieldDropdownOption[] {
-  return QUERY_RECORDS_PROVIDER_KEYS.map((key) => ({
-    id: resolveDataListFilterOptionId(QUERY_RECORDS_PROVIDER_NAMESPACE, key),
-    label: key,
-  }));
+  const rows = buildRiskControlRecordRows('AML', rowCount);
+  const seen = new Set<string>();
+  const options: EgFilterFieldDropdownOption[] = [];
+
+  for (const row of rows) {
+    const label = String(row.amlServiceProvider ?? '').trim();
+    if (!label || seen.has(label)) continue;
+    seen.add(label);
+    options.push({
+      id: resolveDataListFilterOptionId(QUERY_RECORDS_PROVIDER_NAMESPACE, label),
+      label,
+    });
+  }
+
+  const knownOrder = QUERY_RECORDS_PROVIDER_KEYS as readonly string[];
+  return options.sort((left, right) => {
+    const leftIndex = knownOrder.indexOf(left.label);
+    const rightIndex = knownOrder.indexOf(right.label);
+    if (leftIndex !== -1 && rightIndex !== -1) return leftIndex - rightIndex;
+    if (leftIndex !== -1) return -1;
+    if (rightIndex !== -1) return 1;
+    return compareDataListFilterCurrencyLabels(left.label, right.label);
+  });
 }
 
 export function buildQueryRecordsObjectFilterOptions(
@@ -159,7 +178,7 @@ export function resolveQueryRecordsResultFilterId(labelKey: string | undefined):
 }
 
 export function resolveQueryRecordsProviderFilterId(provider: string | undefined): string {
-  const label = String(provider ?? '').trim() || 'Regtank';
+  const label = String(provider ?? '').trim() || 'Elliptic';
   return resolveDataListFilterOptionId(QUERY_RECORDS_PROVIDER_NAMESPACE, label);
 }
 

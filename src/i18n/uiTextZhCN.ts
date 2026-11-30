@@ -421,10 +421,10 @@ export const UI_TEXT_ZH_CN: Record<string, string> = {
   'Please enter a valid rule name': '请输入正确的规则名称',
   'Auto rule risk score invalid': '风险分级标准为大于0且小于等于10.0，保留一位小数',
   'Auto rule chainalysis risk level hint':
-    '请选择一个风险等级作为分级标准，如某笔交易的风险等级达到或超过该等级，Cregis AML将认定该交易为危险交易。',
+    '请选择一个等级作为分级标准，如某收款地址的等级达到或超过该等级，Cregis AML将执行风险控制措施',
   'Auto rule chainalysis risk level required': '请选择风险等级',
   'Auto rule detail chainalysis risk criteria':
-    '入账资金风险达到或超过"{level}"时，Cregis AML将认定该交易为危险交易',
+    '收款地址风险达到或超过"{level}"时，Cregis AML将执行风险控制措施',
   'Auto rule detail elliptic inflow risk criteria':
     '大于等于"{threshold}"为危险交易，并禁用API收款地址',
   'Auto rule detail elliptic outflow risk criteria':
@@ -656,6 +656,10 @@ export const UI_TEXT_ZH_CN: Record<string, string> = {
   'Risk score minimum is 0.0 (very safe)': '风险评分最低为0.0（非常安全）',
   'Risk score maximum is 10.0 (very dangerous)': '最高为10.0（非常危险）',
   'Risk score unavailable hint': '如显示"--"，则表示未查询到风险记录',
+  'Risk score provider hint elliptic':
+    '提供从 0.0（非常安全）到 10.0（非常危险）的评分作为整体风险评价，如果未查询到任何风险信息，则显示「无风险」。',
+  'Risk score provider hint chainalysis':
+    '提供从 LOW 到 SEVERE 的等级作为整体风险评价。如果未查询到任何风险信息，则显示「无风险」。',
   'Source Risk Score': '来源风险评分',
   'Destination Risk Score': '去向风险评分',
   'Risk Associated Object': '风险关联对象',

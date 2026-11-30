@@ -140,7 +140,9 @@ const showRiskClassificationLine = computed(() => riskClassificationSegments.val
               <span :class="['typography-body-small', styles.scoreDenominator]">
                 / {{ detail.riskScoreMax }}
               </span>
-              <RiskControlAmlRecordDetailRiskScoreInfoTrigger />
+              <RiskControlAmlRecordDetailRiskScoreInfoTrigger
+                :service-provider="detail.serviceProvider"
+              />
             </div>
           </template>
         </div>

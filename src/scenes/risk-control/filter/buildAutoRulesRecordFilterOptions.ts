@@ -39,12 +39,31 @@ export function buildAutoRulesRecordStatusFilterOptions(
 }
 
 export function buildAutoRulesRecordProviderFilterOptions(
-  translate: (key: string) => string,
+  rowCount: number,
 ): EgFilterFieldDropdownOption[] {
-  return AUTO_RULES_RECORD_PROVIDER_KEYS.map((key) => ({
-    id: resolveDataListFilterOptionId(AUTO_RULES_RECORD_PROVIDER_NAMESPACE, key),
-    label: key,
-  }));
+  const rows = buildRiskControlRecordRows('Auto Rules', rowCount);
+  const seen = new Set<string>();
+  const options: EgFilterFieldDropdownOption[] = [];
+
+  for (const row of rows) {
+    const label = String(row.autoRuleServiceProvider ?? '').trim();
+    if (!label || seen.has(label)) continue;
+    seen.add(label);
+    options.push({
+      id: resolveDataListFilterOptionId(AUTO_RULES_RECORD_PROVIDER_NAMESPACE, label),
+      label,
+    });
+  }
+
+  const knownOrder = AUTO_RULES_RECORD_PROVIDER_KEYS as readonly string[];
+  return options.sort((left, right) => {
+    const leftIndex = knownOrder.indexOf(left.label);
+    const rightIndex = knownOrder.indexOf(right.label);
+    if (leftIndex !== -1 && rightIndex !== -1) return leftIndex - rightIndex;
+    if (leftIndex !== -1) return -1;
+    if (rightIndex !== -1) return 1;
+    return compareDataListFilterCurrencyLabels(left.label, right.label);
+  });
 }
 
 export function buildAutoRulesRecordWaasProjectFilterOptions(

@@ -180,7 +180,7 @@ const AML_REQUESTER_POOL = [
   'Henry',
 ] as const;
 
-const AML_PROVIDER_SHOWCASE = ['Regtank', 'Elliptic'] as const;
+const AML_PROVIDER_SHOWCASE = ['Elliptic', 'Chainalysis'] as const;
 
 type AmlRiskDemoPreset = {
   labelKey: DetailAmlSearchResultVariant['labelKey'];
@@ -507,9 +507,7 @@ function buildAmlRow(rowIndex: number): PaymentEngineRecordRow {
       : AML_TRIGGER_MODE_KEYS[rowIndex % AML_TRIGGER_MODE_KEYS.length],
     amlRequesterName: requesterName,
     amlRequesterAvatarName: (isOutflowAuto || isException) ? undefined : requesterName,
-    amlServiceProvider: rowIndex === 0 || rowIndex % 3 === 0
-      ? 'Elliptic'
-      : resolveDemoAmlServiceProvider(rowIndex),
+    amlServiceProvider: resolveDemoAmlServiceProvider(rowIndex),
     amlRiskLabelKey: risk.labelKey,
     amlRiskCustomStyle: risk.customStyle,
     amlRiskScore: risk.score,

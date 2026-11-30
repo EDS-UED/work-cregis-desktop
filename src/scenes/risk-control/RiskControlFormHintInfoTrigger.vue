@@ -9,6 +9,7 @@ import {
 } from '@eds/desktop-components';
 import fieldOvfPanelStyles from '@eds/desktop-components/molecules/tooltip/TextOverflowTooltip.module.css';
 import { useAppI18n } from '@/composables/useAppI18n';
+import type { AmlServiceProviderKind } from './resolveAmlServiceProviderKind';
 import styles from './RiskControlAmlRecordDetailRiskScoreInfoTrigger.module.css';
 
 const props = withDefaults(
@@ -16,16 +17,16 @@ const props = withDefaults(
     buttonLabelKey: string;
     hintKeys?: readonly string[];
     bulletHints?: boolean;
-    /** 风险分区间说明（0.0 / 10.0 着色）；面板样式对齐 EgFieldOvfTooltip。 */
+    /** 服务商风险评价说明（Elliptic 评分 / Chainalysis 等级）。 */
     richRiskScoreHint?: boolean;
-    showRiskScoreUnavailableHint?: boolean;
+    riskScoreHintProvider?: AmlServiceProviderKind;
     boundarySelector?: string;
   }>(),
   {
     hintKeys: () => [],
     bulletHints: false,
     richRiskScoreHint: false,
-    showRiskScoreUnavailableHint: false,
+    riskScoreHintProvider: 'elliptic',
     boundarySelector: '.app-preview',
   },
 );
@@ -36,9 +37,11 @@ const fieldOvfTokenScopeClass = computed(
   () => `${TEXT_OVERFLOW_TOOLTIP_TOKEN_SCOPE} ${fieldOvfPanelStyles.panel}`,
 );
 
-function riskScoreRangeMaxLeadText() {
-  return ui('Auto rule risk score range hint max lead').replace(/^[;；]\s*/, '');
-}
+const richRiskScoreHintTextKey = computed(() =>
+  props.riskScoreHintProvider === 'chainalysis'
+    ? 'Risk score provider hint chainalysis'
+    : 'Risk score provider hint elliptic',
+);
 
 const resolvedTooltipText = computed(() => {
   if (props.richRiskScoreHint) return '';
@@ -83,19 +86,7 @@ const resolvedTooltipText = computed(() => {
 
     <template #content>
       <div :class="styles.hintContent">
-        <p :class="styles.hintLine">
-          · {{ ui('Auto rule risk score range hint min lead') }}<span
-            :class="styles.hintLineMarkSuccess"
-            >0.0</span
-          >{{ ui('Auto rule risk score range hint min tail') }}
-        </p>
-        <p :class="styles.hintLine">
-          · {{ riskScoreRangeMaxLeadText() }}<span :class="styles.hintLineMarkDanger">10.0</span
-          >{{ ui('Auto rule risk score range hint max tail') }}
-        </p>
-        <p v-if="showRiskScoreUnavailableHint" :class="styles.hintLine">
-          · {{ ui('Risk score unavailable hint') }}
-        </p>
+        <p :class="styles.hintLine">{{ ui(richRiskScoreHintTextKey) }}</p>
       </div>
     </template>
   </EgTooltip>

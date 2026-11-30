@@ -795,6 +795,7 @@ defineExpose({
             <div :class="styles.fieldLabelRow">
               <span :class="styles.fieldLabel">{{ ui('Risk Rating Criteria') }}</span>
               <RiskControlFormHintInfoTrigger
+                v-if="!isChainalysisServiceProvider"
                 button-label-key="Risk Rating Criteria"
                 rich-risk-score-hint
               />
