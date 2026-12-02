@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { EgDivider } from '@eds/desktop-components';
+import ChainalysisProviderLogo from './ChainalysisProviderLogo.vue';
 import EllipticProviderLogo from './EllipticProviderLogo.vue';
+import { resolveAmlServiceProviderKind } from './resolveAmlServiceProviderKind';
 import { useAppI18n } from '@/composables/useAppI18n';
 import type { RiskControlAmlQueryRecordDetail } from './riskControlAmlQueryRecordDetailData';
 import RiskControlAmlRecordDetailEntityTags from './RiskControlAmlRecordDetailEntityTags.vue';
@@ -10,7 +12,7 @@ import RiskControlAmlRecordDetailRiskScoreInfoTrigger from './RiskControlAmlReco
 import eyebrowStyles from './RiskControlAmlRecordDetailRiskScoreEyebrow.module.css';
 import styles from './RiskControlAmlRecordDetailTopCard.module.css';
 import { AML_EXCEPTION_HANDLED_RISK_LABEL_KEY } from './riskControlAmlQueryRecordStore';
-import { resolveAmlRiskRatingVisual } from './list-field/resolveAmlRiskRatingVisual';
+import { resolveAmlProviderRatingDisplayTone } from './resolveAmlProviderRiskRatingDisplay';
 
 const props = defineProps<{
   detail: RiskControlAmlQueryRecordDetail;
@@ -34,24 +36,28 @@ const showRiskScoreMeta = computed(
   () => props.detail.riskLabelKey !== AML_EXCEPTION_HANDLED_RISK_LABEL_KEY,
 );
 
-const amlRiskVisual = computed(() => resolveAmlRiskRatingVisual(props.detail.riskCustomStyle));
-
-const scoreRiskVisual = computed(() =>
-  resolveAmlRiskRatingVisual(props.detail.riskScoreCustomStyle),
-);
-
 const scoreToneClass = computed(() => {
-  const numerator = props.detail.riskScoreNumerator.trim();
-  if (numerator === '--' || props.detail.riskLabelKey === 'NA') {
-    return styles.scoreValueNa;
-  }
-  if (scoreRiskVisual.value.tone === 'danger') return styles.scoreValueDanger;
-  if (scoreRiskVisual.value.tone === 'warning') return styles.scoreValueWarning;
+  const tone = resolveAmlProviderRatingDisplayTone({
+    serviceProvider: props.detail.serviceProvider,
+    rawScore: props.detail.riskScore,
+    displayValue: props.detail.riskScoreNumerator,
+    isQueryFailed: props.detail.isQueryFailed,
+    riskScoreCustomStyle: props.detail.riskScoreCustomStyle,
+  });
+  if (tone === 'na') return styles.scoreValueNa;
+  if (tone === 'danger') return styles.scoreValueDanger;
+  if (tone === 'warning') return styles.scoreValueWarning;
   return styles.scoreValueSuccess;
 });
 
-const showEllipticProvider = computed(
-  () => props.detail.serviceProvider.trim().toLowerCase() === 'elliptic',
+const amlServiceProviderKind = computed(() =>
+  resolveAmlServiceProviderKind(props.detail.serviceProvider),
+);
+
+const showEllipticProvider = computed(() => amlServiceProviderKind.value === 'elliptic');
+
+const showChainalysisProvider = computed(
+  () => amlServiceProviderKind.value === 'chainalysis',
 );
 
 const riskRatingCriteriaRuleName = computed(() => props.detail.ruleName.trim());
@@ -109,6 +115,10 @@ const showRiskClassificationLine = computed(() => riskClassificationSegments.val
             v-if="showEllipticProvider"
             :class="styles.providerLogo"
           />
+          <ChainalysisProviderLogo
+            v-else-if="showChainalysisProvider"
+            :class="styles.providerLogo"
+          />
           <span
             v-else-if="detail.serviceProvider.trim()"
             :class="['typography-body-small', styles.providerFallback]"
@@ -137,7 +147,10 @@ const showRiskClassificationLine = computed(() => riskClassificationSegments.val
               <span :class="['typography-body-small-strong', scoreToneClass]">
                 {{ detail.riskScoreNumerator }}
               </span>
-              <span :class="['typography-body-small', styles.scoreDenominator]">
+              <span
+                v-if="detail.showProviderRiskRatingDenominator"
+                :class="['typography-body-small', styles.scoreDenominator]"
+              >
                 / {{ detail.riskScoreMax }}
               </span>
               <RiskControlAmlRecordDetailRiskScoreInfoTrigger

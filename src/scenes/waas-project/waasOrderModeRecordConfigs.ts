@@ -6,10 +6,17 @@ import {
   PAYMENT_ENGINE_ORDER_RECORD_LIST_PAGE_CONFIG,
   PAYMENT_EXCEPTION_COLUMNS,
   REFUND_COLUMNS,
+  type PaymentEngineRecordColumnConfig,
   type PaymentEngineRecordPageConfig,
   WALLET_PAYOUT_COLUMNS,
 } from '@/scenes/payment-engine/paymentEngineRecordConfigs';
 import type { WaasOrderModeMenuItem } from './waasMenuData';
+
+/** WaaS 异常支付单列头用「状态」；支付引擎模块仍用 `Settlement/Refund State`。 */
+const WAAS_PAYMENT_EXCEPTION_COLUMNS: PaymentEngineRecordColumnConfig[] =
+  PAYMENT_EXCEPTION_COLUMNS.map((column) =>
+    column.key === 'bulkState' ? { ...column, labelKey: 'Status' } : column,
+  );
 
 export const WAAS_ORDER_MODE_RECORD_PAGE_CONFIG: Record<
   WaasOrderModeMenuItem,
@@ -32,7 +39,7 @@ export const WAAS_ORDER_MODE_RECORD_PAGE_CONFIG: Record<
   'Payment Exception Record': {
     showExport: true,
     toolbarPreset: 'filter-refresh',
-    columns: PAYMENT_EXCEPTION_COLUMNS,
+    columns: WAAS_PAYMENT_EXCEPTION_COLUMNS,
   },
   'Wallet Payout': {
     showExport: true,

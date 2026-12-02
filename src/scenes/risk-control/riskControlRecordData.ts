@@ -1,6 +1,10 @@
 import { PAYMENT_ENGINE_RECORD_ROW_COUNT } from '@/scenes/payment-engine/paymentEngineOrderRecordData';
 import type { PaymentEngineRecordRow } from '@/scenes/payment-engine/paymentEngineRecordConfigs';
-import { CHAINALYSIS_RISK_LEVEL_OPTIONS } from './auto-rule/riskControlAutoRuleFormValidation';
+import {
+  CHAINALYSIS_RISK_LEVEL_OPTIONS,
+  validateAutoRuleChainalysisRiskLevel,
+  type ChainalysisRiskLevelOption,
+} from './auto-rule/riskControlAutoRuleFormValidation';
 import {
   resolveCurrencyRowPreset,
   resolveDemoWalletAddress,
@@ -451,6 +455,37 @@ function buildAmlRecordId(rowIndex: number): string {
   return `AML-${String(rowIndex + 1).padStart(5, '0')}`;
 }
 
+function mapAmlRiskLabelToChainalysisLevel(
+  labelKey: string,
+  score: string,
+): ChainalysisRiskLevelOption {
+  const trimmed = score.trim();
+  if (validateAutoRuleChainalysisRiskLevel(trimmed)) {
+    return trimmed as ChainalysisRiskLevelOption;
+  }
+
+  switch (labelKey) {
+    case 'Danger':
+      return 'SEVERE';
+    case 'Suspicious':
+    case 'AML Exception':
+      return 'HIGH';
+    default:
+      return 'LOW';
+  }
+}
+
+function resolveDemoAmlRiskScoreForProvider(
+  serviceProvider: string,
+  risk: { labelKey: string; score: string },
+): string {
+  if (risk.score.trim() === 'NA') return 'NA';
+  if (serviceProvider.trim().toLowerCase() === 'chainalysis') {
+    return mapAmlRiskLabelToChainalysisLevel(risk.labelKey, risk.score);
+  }
+  return risk.score;
+}
+
 /** 查询记录 · 第 1 行危险、第 2 行可疑 3.6、第 3 行异常（有分）、第 4 行查询失败（§7.8）。 */
 const AML_QUERY_SUSPICIOUS_ROW_INDEX = 1;
 const AML_QUERY_EXCEPTION_ROW_INDEX = 2;
@@ -490,6 +525,7 @@ function buildAmlRow(rowIndex: number): PaymentEngineRecordRow {
     : isOutflowAuto
       ? outflowRuleName
       : resolveDemoAmlRequesterName(rowIndex);
+  const serviceProvider = resolveDemoAmlServiceProvider(rowIndex);
 
   return {
     id,
@@ -507,10 +543,10 @@ function buildAmlRow(rowIndex: number): PaymentEngineRecordRow {
       : AML_TRIGGER_MODE_KEYS[rowIndex % AML_TRIGGER_MODE_KEYS.length],
     amlRequesterName: requesterName,
     amlRequesterAvatarName: (isOutflowAuto || isException) ? undefined : requesterName,
-    amlServiceProvider: resolveDemoAmlServiceProvider(rowIndex),
+    amlServiceProvider: serviceProvider,
     amlRiskLabelKey: risk.labelKey,
     amlRiskCustomStyle: risk.customStyle,
-    amlRiskScore: risk.score,
+    amlRiskScore: resolveDemoAmlRiskScoreForProvider(serviceProvider, risk),
     amlWaasProject: AML_WAAS_PROJECT_SHOWCASE[rowIndex % AML_WAAS_PROJECT_SHOWCASE.length],
     amlCollaborationNumber:
       isOutflowAuto || isException ? buildTaskCollaborationNumber(rowIndex) : undefined,

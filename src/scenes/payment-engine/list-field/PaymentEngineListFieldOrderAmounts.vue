@@ -31,6 +31,7 @@ const receivedCustomize = computed(() =>
     cryptoSymbol: props.receivedSymbol,
     cryptoName: props.receivedCryptoName,
     fiatAmount: props.receivedFiat,
+    approximateFiat: props.orderApproximateFiat !== false,
     columnMinWidth: props.columnMinWidth,
     alignEnd: props.alignEnd,
   }),

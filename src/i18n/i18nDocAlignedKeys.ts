@@ -479,6 +479,7 @@ export const I18N_DOC_ALIGNED_KEYS = new Set<string>([
   'Sender address',
   'Transaction application amount',
   'Risk control measure',
+  'AML provider rating no risk',
   'Risk score provider hint elliptic',
   'Risk score provider hint chainalysis',
   'Risk score threshold',

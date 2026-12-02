@@ -656,10 +656,11 @@ export const UI_TEXT_ZH_CN: Record<string, string> = {
   'Risk score minimum is 0.0 (very safe)': '风险评分最低为0.0（非常安全）',
   'Risk score maximum is 10.0 (very dangerous)': '最高为10.0（非常危险）',
   'Risk score unavailable hint': '如显示"--"，则表示未查询到风险记录',
+  'AML provider rating no risk': '无风险',
   'Risk score provider hint elliptic':
-    '提供从 0.0（非常安全）到 10.0（非常危险）的评分作为整体风险评价，如果未查询到任何风险信息，则显示「无风险」。',
+    'Elliptic 提供从 0.0（非常安全）到 10.0（非常危险）的评分作为整体风险评价，如果未查询到任何风险信息，则显示「无风险」。',
   'Risk score provider hint chainalysis':
-    '提供从 LOW 到 SEVERE 的等级作为整体风险评价。如果未查询到任何风险信息，则显示「无风险」。',
+    'Chainalysis 提供从 LOW 到 SEVERE 的等级作为整体风险评价。如果未查询到任何风险信息，则显示「无风险」。',
   'Source Risk Score': '来源风险评分',
   'Destination Risk Score': '去向风险评分',
   'Risk Associated Object': '风险关联对象',

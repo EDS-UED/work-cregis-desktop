@@ -1124,7 +1124,7 @@ function resolveColumnFlexGrow(column: PaymentEngineRecordColumnConfig): boolean
                     recordRow(data).currencyNetwork
                     ?? recordRow(data).networkLabel
                   "
-                  :order-approximate-fiat="!isPaymentSettlementRecordMenuItem(menuItem)"
+                  :order-approximate-fiat="false"
                   :column-min-width="column.minWidth"
                   :align-end="column.align === 'end'"
                 />

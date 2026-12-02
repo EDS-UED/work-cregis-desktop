@@ -9,6 +9,11 @@ import { resolveCurrencyRowPreset } from '@/scenes/shared/egDataListMockData';
 import { resolveRiskControlDemoPolicyName } from './riskControlDemoPolicyNames';
 import { maskDisplayEmail } from '@/utils/maskDisplayEmail';
 import { resolveAmlQueryNetworkCryptoName } from './riskControlAmlQueryOptions';
+import {
+  AML_ELLIPTIC_RISK_SCORE_MAX,
+  formatAmlProviderRiskRatingValue,
+  shouldShowAmlEllipticRiskScoreDenominator,
+} from './resolveAmlProviderRiskRatingDisplay';
 import type {
   RiskControlAmlCategoryShare,
   RiskControlAmlControlMeasureKey,
@@ -20,6 +25,7 @@ export type RiskControlAmlQueryRecordDetail = {
   riskScore: string;
   riskScoreMax: number;
   riskScoreNumerator: string;
+  showProviderRiskRatingDenominator: boolean;
   riskLabelKey: string;
   riskCustomStyle: 'aml-danger' | 'aml-suspicious' | 'aml-safe' | 'aml-handled';
   /** Headline 分数颜色；人工审核后不随评级文案改变。 */
@@ -94,7 +100,6 @@ const AML_ENTITY_TAG_STYLE_POOL = [
   'peach',
 ] as const satisfies readonly TagCustomStyle[];
 
-const AML_RISK_SCORE_MAX = 10;
 const AML_DEFAULT_RISK_THRESHOLD = 2;
 
 const AML_TRACE_OBJECT_DETAIL = {
@@ -237,17 +242,6 @@ function resolveAmlRiskScoreCustomStyle(
   }
 
   return normalizeAmlRiskCustomStyle(row.amlRiskCustomStyle);
-}
-
-function parseRiskNumerator(score: string, isFailed: boolean): string {
-  if (isFailed) return '--';
-  const trimmed = score.trim();
-  if (!trimmed || trimmed === 'NA') return '--';
-  const numeric = Number.parseFloat(trimmed);
-  if (Number.isFinite(numeric)) {
-    return Number.isInteger(numeric) ? String(numeric) : trimmed;
-  }
-  return trimmed;
 }
 
 function resolveIsDanger(
@@ -543,10 +537,28 @@ export function resolveRiskControlAmlQueryRecordDetail(
   const rawScore = isFailed
     ? 'NA'
     : (row.amlRiskScore?.trim() || '6.8');
-  const riskScoreNumerator = parseRiskNumerator(rawScore, isFailed);
   const manualReviewCompleted = Boolean(row.amlManualReviewCompleted);
   const riskScoreCustomStyle = resolveAmlRiskScoreCustomStyle(row, rawScore, isFailed);
   const isDanger = resolveIsDanger(row, rawScore, isFailed, isUnresolvedException);
+  const serviceProvider = row.amlServiceProvider?.trim() || 'Elliptic';
+  const riskLabelKey = isFailed
+    ? 'NA'
+    : isUnresolvedException
+      ? 'AML Exception'
+      : manualReviewCompleted && row.amlRiskLabelKey
+        ? row.amlRiskLabelKey
+        : isDanger
+          ? 'Danger'
+          : (row.amlRiskLabelKey ?? 'Safe');
+  const riskScoreNumerator = formatAmlProviderRiskRatingValue({
+    serviceProvider,
+    rawScore,
+    riskLabelKey,
+    isQueryFailed: isFailed,
+    translate,
+  });
+  const showProviderRiskRatingDenominator =
+    shouldShowAmlEllipticRiskScoreDenominator(serviceProvider);
   const targetValue = row.amlTargetValue?.trim() || row.id;
   const requesterName = row.amlRequesterName?.trim() || row.id;
   const ruleName = row.amlTriggeredRuleName?.trim() || resolveDemoRuleName(rowIndex);
@@ -565,17 +577,10 @@ export function resolveRiskControlAmlQueryRecordDetail(
 
   return {
     riskScore: rawScore,
-    riskScoreMax: AML_RISK_SCORE_MAX,
+    riskScoreMax: AML_ELLIPTIC_RISK_SCORE_MAX,
     riskScoreNumerator,
-    riskLabelKey: isFailed
-      ? 'NA'
-      : isUnresolvedException
-        ? 'AML Exception'
-        : manualReviewCompleted && row.amlRiskLabelKey
-          ? row.amlRiskLabelKey
-          : isDanger
-            ? 'Danger'
-            : (row.amlRiskLabelKey ?? 'Safe'),
+    showProviderRiskRatingDenominator,
+    riskLabelKey,
     riskCustomStyle: isFailed
       ? 'aml-safe'
       : isUnresolvedException
@@ -587,7 +592,7 @@ export function resolveRiskControlAmlQueryRecordDetail(
             : (row.amlRiskCustomStyle ?? 'aml-safe'),
     riskScoreCustomStyle,
     riskThreshold: AML_DEFAULT_RISK_THRESHOLD,
-    serviceProvider: row.amlServiceProvider?.trim() || 'Elliptic',
+    serviceProvider,
     belongingEntity: isFailed || isException
       ? '--'
       : (row.amlBelongingEntity?.trim() || resolveDemoBelongingEntity(rowIndex)),

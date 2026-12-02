@@ -8,6 +8,11 @@ import {
 import { useAppI18n } from '@/composables/useAppI18n';
 import type { PaymentEngineRecordRow } from '@/scenes/payment-engine/paymentEngineRecordConfigs';
 import { AML_EXCEPTION_HANDLED_RISK_LABEL_KEY } from '../riskControlAmlQueryRecordStore';
+import {
+  formatAmlProviderRiskRatingValue,
+  resolveAmlProviderRatingDisplayTone,
+} from '../resolveAmlProviderRiskRatingDisplay';
+import { resolveAmlServiceProviderKind } from '../resolveAmlServiceProviderKind';
 import { resolveAmlRiskRatingVisual } from './resolveAmlRiskRatingVisual';
 import styles from './RiskControlListFieldAmlRiskScore.module.css';
 
@@ -34,12 +39,38 @@ const riskVisual = computed(() => {
   if (isUnresolvedException.value) return resolveAmlRiskRatingVisual('aml-suspicious');
   return resolveAmlRiskRatingVisual(props.row.amlRiskCustomStyle);
 });
-const riskScore = computed(() => props.row.amlRiskScore ?? '0.0');
+const riskScore = computed(() =>
+  formatAmlProviderRiskRatingValue({
+    serviceProvider: props.row.amlServiceProvider?.trim() || 'Elliptic',
+    rawScore: props.row.amlRiskScore ?? '0.0',
+    riskLabelKey: props.row.amlRiskLabelKey ?? 'Safe',
+    isQueryFailed: isQueryFailed.value,
+    translate: ui,
+  }),
+);
 
 const riskToneClass = computed(() => {
   if (riskVisual.value.tone === 'danger') return styles.riskToneDanger;
   if (riskVisual.value.tone === 'warning') return styles.riskToneWarning;
   return styles.riskToneSuccess;
+});
+
+const providerRatingToneClass = computed(() => {
+  if (isQueryFailed.value || isExceptionHandledRating.value) return undefined;
+  if (resolveAmlServiceProviderKind(props.row.amlServiceProvider ?? '') !== 'chainalysis') {
+    return undefined;
+  }
+  const tone = resolveAmlProviderRatingDisplayTone({
+    serviceProvider: props.row.amlServiceProvider?.trim() || 'Elliptic',
+    rawScore: props.row.amlRiskScore ?? '0.0',
+    displayValue: riskScore.value,
+    isQueryFailed: isQueryFailed.value,
+    riskScoreCustomStyle: props.row.amlRiskScoreCustomStyle ?? props.row.amlRiskCustomStyle,
+  });
+  if (tone === 'na') return styles.providerRatingToneNa;
+  if (tone === 'danger') return styles.providerRatingToneDanger;
+  if (tone === 'warning') return styles.providerRatingToneWarning;
+  return styles.providerRatingToneSuccess;
 });
 </script>
 
@@ -73,7 +104,7 @@ const riskToneClass = computed(() => {
       </div>
       <EgListFieldHashLikeLine
         v-if="!isExceptionHandledRating"
-        :class="styles.scoreLine"
+        :class="[styles.scoreLine, providerRatingToneClass]"
         :text="riskScore"
         variant="secondary"
         tooltip-trigger="hover"

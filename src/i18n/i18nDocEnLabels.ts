@@ -323,10 +323,11 @@ export const I18N_DOC_EN_LABELS: Record<string, string> = {
   'Auto rule risk score range hint min tail': ' (very safe)',
   'Auto rule risk score range hint max lead': '; maximum is ',
   'Auto rule risk score range hint max tail': ' (very dangerous)',
+  'AML provider rating no risk': 'No risk',
   'Risk score provider hint elliptic':
-    'Provides a score from 0.0 (very safe) to 10.0 (very dangerous) as the overall risk assessment. If no risk information is found, "No risk" is displayed.',
+    'Elliptic provides a score from 0.0 (very safe) to 10.0 (very dangerous) as the overall risk assessment. If no risk information is found, "No risk" is displayed.',
   'Risk score provider hint chainalysis':
-    'Provides a level from LOW to SEVERE as the overall risk assessment. If no risk information is found, "No risk" is displayed.',
+    'Chainalysis provides a level from LOW to SEVERE as the overall risk assessment. If no risk information is found, "No risk" is displayed.',
   'Auto rule risk control action hint':
     'Please select the risk control action for Cregis AML to take when the receiving address is labeled as Dangerous',
   'Auto rule outflow trigger hint':

@@ -88,6 +88,22 @@
   font-variant-numeric: tabular-nums;
 }
 
+.providerRatingToneDanger :global(.eds-hover-tooltip-trigger__target) {
+  color: var(--status-danger);
+}
+
+.providerRatingToneWarning :global(.eds-hover-tooltip-trigger__target) {
+  color: var(--status-warning);
+}
+
+.providerRatingToneSuccess :global(.eds-hover-tooltip-trigger__target) {
+  color: var(--status-success);
+}
+
+.providerRatingToneNa :global(.eds-hover-tooltip-trigger__target) {
+  color: var(--text-base-secondary);
+}
+
 .hashLikeCombo :global(.eds-anchored-tooltip) {
   max-width: 100%;
   min-width: 0;

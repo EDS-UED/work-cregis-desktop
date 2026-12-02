@@ -123,9 +123,13 @@
 }
 
 .providerLogo {
+  display: block;
   flex-shrink: 0;
   width: auto;
   height: var(--scale-7);
+  max-width: 140px;
+  object-fit: contain;
+  object-position: center right;
 }
 
 .providerFallback {
