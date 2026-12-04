@@ -110,6 +110,14 @@ const CURRENCY_ROW_PRESET_OVERRIDES: Partial<Record<number, CurrencyRowPreset>> 
     showNetwork: false,
     addressFamily: 'btc',
   },
+  /** Stellar / XRPL · 待签名演示行（接收方未激活 Tag + 通过校验拦截）。 */
+  22: {
+    symbol: 'USDT',
+    cryptoName: 'eds-usdt-tether usd',
+    showNetwork: true,
+    networkLabel: 'Stellar',
+    addressFamily: 'xlm',
+  },
 };
 
 export const CURRENCY_PRESET_SYMBOLS = new Set([

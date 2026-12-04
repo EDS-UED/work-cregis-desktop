@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import {
   EgButton,
   EgDivider,
@@ -9,21 +10,62 @@ import {
 import { useAppI18n } from '@/composables/useAppI18n';
 import styles from './WaasListFieldSubAddressActions.module.css';
 import {
-  WAAS_SUB_ADDRESS_MORE_MENU_PRIMARY,
+  resolveWaasSubAddressMoreMenuPrimary,
   WAAS_SUB_ADDRESS_MORE_MENU_SECONDARY,
+  type WaasSubAddressMoreMenuItem,
 } from './waasSubAddressMoreMenuItems';
-
-withDefaults(
+import { resolveStellarXrplContextFromRecordRow } from '@/scenes/shared/stellarXrpl/resolveStellarXrplRecordContext';
+import { useStellarXrplOverlayFlow } from '@/scenes/shared/stellarXrpl/useStellarXrplOverlayFlow';
+import type { PaymentEngineRecordRow } from '@/scenes/payment-engine/paymentEngineRecordConfigs';
+const props = withDefaults(
   defineProps<{
-    /** 列表外场景（如钱包 · 资产）可改锚定边界。 */
+    rowId: string;
+    currencySymbol?: string;
+    networkLabel?: string;
+    address?: string;
+    alias?: string;
+    recordRow?: PaymentEngineRecordRow;
     boundarySelector?: string;
   }>(),
   {
+    currencySymbol: 'BTC',
+    networkLabel: '',
+    address: '',
+    alias: '',
     boundarySelector: '.eds-data-list',
   },
 );
 
 const { ui } = useAppI18n();
+const stellarFlow = useStellarXrplOverlayFlow();
+
+const primaryMenuItems = computed(() =>
+  resolveWaasSubAddressMoreMenuPrimary(props.currencySymbol, props.networkLabel),
+);
+
+function resolveStellarContext() {
+  if (!props.recordRow) return undefined;
+  return resolveStellarXrplContextFromRecordRow(
+    props.recordRow,
+    props.currencySymbol,
+    props.networkLabel,
+  );
+}
+
+function onMoreMenuItemClick(action: WaasSubAddressMoreMenuItem, close: () => void) {
+  if (action.key === 'establish-trustline') {
+    const context = resolveStellarContext();
+    if (context && props.address) {
+      stellarFlow.openTrustline({
+        rowId: props.rowId,
+        address: props.address,
+        alias: props.alias,
+        context,
+      });
+    }
+  }
+  close();
+}
 </script>
 
 <template>
@@ -54,14 +96,14 @@ const { ui } = useAppI18n();
           :show-divider="false"
         >
           <EgFlotationMenuItem
-            v-for="action in WAAS_SUB_ADDRESS_MORE_MENU_PRIMARY"
+            v-for="action in primaryMenuItems"
             :key="action.key"
             box-type="symbol-text"
             :label="ui(action.labelKey)"
             :symbol-icon="action.symbolIcon"
             :show-cascader="action.showCascader"
             :show-tag="false"
-            @click="close()"
+            @click="onMoreMenuItemClick(action, close)"
           />
           <div :class="styles.menuDivider">
             <EgDivider type="page" direction="horizontal" />

@@ -624,6 +624,12 @@ function resolveColumnFlexGrow(column: PaymentEngineRecordColumnConfig): boolean
               />
               <WaasListFieldSubAddressActions
                 v-else-if="column.key === 'subAddressActions' && menuItem === 'Sub-Address'"
+                :row-id="recordRow(data).id"
+                :currency-symbol="recordRow(data).orderSymbol ?? 'BTC'"
+                :network-label="recordRow(data).currencyNetwork ?? recordRow(data).networkLabel ?? ''"
+                :address="recordRow(data).walletFromAddress ?? recordRow(data).id"
+                :alias="recordRow(data).walletFromAlias"
+                :record-row="recordRow(data)"
               />
 
               <WaasListFieldRuleActions

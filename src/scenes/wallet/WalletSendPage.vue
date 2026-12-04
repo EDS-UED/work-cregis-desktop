@@ -6,6 +6,8 @@ import {
   EgComboPageButton,
   EgCrypto,
   EgCryptoTooltip,
+  EgDialog,
+  EgDialogPopup,
   EgDivider,
   EgFlotation,
   EgFlotationMenu,
@@ -21,10 +23,20 @@ import {
   closeBarBlockingAnchoredTooltips,
   type CryptoName,
 } from '@eds/desktop-components';
+import comboActionStyles from '@eds/desktop-components/molecules/combo/ComboAction.module.css';
 import { showAppEndFeedback } from '@/composables/appEndFeedback';
 import { useAppI18n } from '@/composables/useAppI18n';
 import { selectAppShellModuleMenuItem } from '@/app/appShellMenuNavigation';
 import { useScrollChromeScrim } from '@/scenes/tasks/shared/useScrollChromeScrim';
+import { usePopupShellLifecycle } from '@/scenes/tasks/shared/usePopupShellLifecycle';
+import {
+  formatStellarXrplValidationMessage,
+  validateStellarXrplSendToRecipient,
+} from '@/scenes/shared/stellarXrpl/stellarXrplValidation';
+import {
+  resolveWalletSendEndpointStellarContext,
+  resolveWalletSendRecipientDisplayMeta,
+} from './resolveWalletSendStellarXrpl';
 import WalletSendEndpointAddressFitText from './WalletSendEndpointAddressFitText.vue';
 import { formatGroupedTrimmedAmount } from '@/utils/formatGroupedDisplay';
 import { buildWalletReceiveCurrencyFilterOptions } from './buildWalletReceiveCurrencyFilterOptions';
@@ -160,6 +172,24 @@ const effectiveSender = computed((): WalletSendEndpoint | null => {
 });
 
 /** 发送方行 Tag 元数据（预填地址时按地址匹配列表行）。 */
+const recipientDisplayMeta = computed(() =>
+  resolveWalletSendRecipientDisplayMeta(
+    selectedCurrencyId.value,
+    selectedNetworkId.value,
+    recipientAddress.value,
+  ),
+);
+
+const sendValidationMessage = ref('');
+const sendValidationOpen = ref(false);
+const { popupMounted: sendValidationMounted, popupOpen: sendValidationPopupOpen, onPopupClosed: onSendValidationClosed } =
+  usePopupShellLifecycle({
+    open: sendValidationOpen,
+    onClosed: () => {
+      sendValidationMessage.value = '';
+    },
+  });
+
 const senderRowMeta = computed((): WalletSendEndpoint | null => {
   const sender = effectiveSender.value;
   if (!sender) return null;
@@ -646,8 +676,35 @@ function fillMaxAmount() {
   amountRaw.value = balance;
 }
 
+function parseSendAmountNative(): number {
+  const trimmed = amountRaw.value.trim().replace(/,/g, '');
+  if (!trimmed) return 0;
+  const parsed = Number(trimmed);
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+
 function onSendConfirm() {
   if (!canSubmitSend.value) return;
+
+  const recipientCtx = resolveWalletSendEndpointStellarContext(
+    selectedCurrencyId.value,
+    selectedNetworkId.value,
+    recipientAddress.value,
+  );
+  if (recipientCtx) {
+    const symbol = selectedCurrency.value?.label ?? recipientCtx.symbol;
+    const validation = validateStellarXrplSendToRecipient({
+      recipient: recipientCtx,
+      amountNative: parseSendAmountNative(),
+      tokenSymbol: symbol,
+    });
+    if (!validation.ok) {
+      sendValidationMessage.value = formatStellarXrplValidationMessage(ui, validation);
+      sendValidationOpen.value = true;
+      return;
+    }
+  }
+
   showAppEndFeedback('Success');
 }
 
@@ -915,7 +972,7 @@ onMounted(() => {
                                 v-if="senderRowMeta?.showTrustlineMissingTag"
                                 :class="styles.endpointInlineTag"
                                 family="system"
-                                system-type="gray"
+                                system-type="stroke-subtle"
                                 size="sm"
                               >
                                 {{ ui('Trustline Not Established') }}
@@ -1024,21 +1081,49 @@ onMounted(() => {
                             >
                               {{ recipientAlias }}
                             </EgTag>
-                            <input
-                              :ref="setRecipientInputRef"
-                              v-model="recipientAddress"
-                              type="text"
-                              :class="['motion-none', styles.recipientInput]"
-                              :placeholder="ui('Please Enter')"
-                              :readonly="recipientInputReadonly"
-                              spellcheck="false"
-                              autocomplete="off"
-                              inputmode="text"
-                              @pointerdown="onRecipientInputPointerDown"
-                              @focus="onRecipientInputFocus"
-                              @input="onRecipientInput"
-                              @paste="onRecipientInputPaste"
-                            />
+                            <div :class="styles.endpointAddressCluster">
+                              <input
+                                :ref="setRecipientInputRef"
+                                v-model="recipientAddress"
+                                type="text"
+                                :class="['motion-none', styles.recipientInput]"
+                                :placeholder="ui('Please Enter')"
+                                :readonly="recipientInputReadonly"
+                                spellcheck="false"
+                                autocomplete="off"
+                                inputmode="text"
+                                @pointerdown="onRecipientInputPointerDown"
+                                @focus="onRecipientInputFocus"
+                                @input="onRecipientInput"
+                                @paste="onRecipientInputPaste"
+                              />
+                              <EgTag
+                                v-if="
+                                  recipientDisplayMeta.showInactiveTag
+                                    && recipientAddressConfirmed
+                                    && !recipientComposerOpen
+                                "
+                                :class="styles.endpointInlineTag"
+                                family="system"
+                                system-type="solid-red"
+                                size="sm"
+                              >
+                                {{ ui('Address Not Activated') }}
+                              </EgTag>
+                              <EgTag
+                                v-if="
+                                  recipientDisplayMeta.showTrustlineMissingTag
+                                    && recipientAddressConfirmed
+                                    && !recipientComposerOpen
+                                "
+                                :class="styles.endpointInlineTag"
+                                family="system"
+                                system-type="stroke-subtle"
+                                size="sm"
+                              >
+                                {{ ui('Trustline Not Established') }}
+                              </EgTag>
+                            </div>
                           </div>
                           <div
                             :class="styles.recipientActions"
@@ -1176,5 +1261,53 @@ onMounted(() => {
         @cancel="onSendCancel"
       />
     </div>
+
+    <EgDialogPopup
+      v-if="sendValidationMounted"
+      v-model:open="sendValidationPopupOpen"
+      dialog-type="standard"
+      alert-vertical-align="offset-top"
+      @close="onSendValidationClosed"
+    >
+      <EgDialog
+        type="standard"
+        :title="ui('Warm reminder')"
+        :secondary-text="sendValidationMessage"
+        :show-secondary-text="true"
+      >
+        <template #actions>
+          <div :class="comboActionStyles.flotationRoot">
+            <EgDivider
+              :class="[
+                comboActionStyles.divider,
+                comboActionStyles.dividerAnimated,
+                comboActionStyles.dividerAnimatedHidden,
+              ]"
+              type="module"
+              direction="horizontal"
+              hide
+            />
+            <div
+              :class="[
+                comboActionStyles.flotationBar,
+                comboActionStyles.flotationBarEnd,
+                comboActionStyles.flotationBarInset5,
+              ]"
+            >
+              <div :class="comboActionStyles.flotationActions">
+                <EgButton
+                  tone="decor"
+                  variant="solid"
+                  size="md"
+                  @click="sendValidationPopupOpen = false"
+                >
+                  {{ ui('Confirm') }}
+                </EgButton>
+              </div>
+            </div>
+          </div>
+        </template>
+      </EgDialog>
+    </EgDialogPopup>
   </div>
 </template>

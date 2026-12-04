@@ -5,10 +5,7 @@ import {
   resolveWaasStandardRecordRowCount,
 } from '@/scenes/waas-project/waasStandardRecordData';
 import type { WalletAddressCurrencySelection } from './walletAddressCurrencyPickerData';
-import {
-  resolveStellarXrplCurrencyKind,
-  resolveStellarXrplLedgerFromSymbol,
-} from '@/scenes/shared/stellarXrpl/stellarXrplCurrencyContext';
+import { applyStellarXrplRecordRowVariants } from '@/scenes/shared/stellarXrpl/applyStellarXrplRecordRowVariants';
 
 const SUB_ADDRESS_LIST_MENU_ITEM = 'Sub-Address' as const;
 
@@ -119,25 +116,7 @@ function applyWalletStellarXrplVariants(
 ): PaymentEngineRecordRow {
   const symbol = currency?.symbol?.trim().toUpperCase() ?? '';
   const network = currency?.networkLabel?.trim() ?? '';
-  const ledger = resolveStellarXrplLedgerFromSymbol(symbol, network);
-  if (!ledger) return row;
-
-  const kind = resolveStellarXrplCurrencyKind(symbol, ledger);
-
-  if (kind === 'native') {
-    return {
-      ...row,
-      nonEvmLedger: ledger,
-      nonEvmActivationStatus: rowIndex === 0 ? 'inactive' : 'active',
-    };
-  }
-
-  return {
-    ...row,
-    nonEvmLedger: ledger,
-    nonEvmActivationStatus: rowIndex === 0 ? 'inactive' : 'active',
-    nonEvmTrustlineStatus: rowIndex === 1 ? 'missing' : undefined,
-  };
+  return applyStellarXrplRecordRowVariants(row, rowIndex, symbol, network);
 }
 
 /** 钱包 · 地址列表 mock。 */

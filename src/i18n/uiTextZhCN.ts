@@ -1252,6 +1252,8 @@ export const UI_TEXT_ZH_CN: Record<string, string> = {
     '接收方地址尚未与「{token}」建立资产信任关系，无法接收该资产。请联系收款方先建立资产信任关系后再进行转账。',
   'Stellar Miner Fee Unit Label': '手续费单价',
   'Stellar Miner Fee Preview Label': '预览',
+  'Xrpl Miner Fee Unit Label': '手续费单价',
+  'Xrpl Miner Fee Preview Label': '预览',
   'Send Establish Trustline': '发送 建立资产信任',
   'Business Type Establish Trustline': '建立资产信任',
   'Trustline Tokens Established': '建立信任币种',

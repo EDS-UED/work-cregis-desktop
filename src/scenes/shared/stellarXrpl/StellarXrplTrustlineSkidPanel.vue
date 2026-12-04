@@ -26,11 +26,15 @@ const session = computed(() =>
 
 const selectedTokenSymbols = ref<string[]>([]);
 const stellarFeeUnitAmount = ref('0.00001');
-const stellarOpCount = computed(() => Math.max(1, selectedTokenSymbols.value.length));
+const xrplFeeUnitAmount = ref('0.000012');
+const feeOpCount = computed(() => Math.max(1, selectedTokenSymbols.value.length));
 const stellarFeePreview = computed(() =>
   formatGroupedTrimmedAmount(
-    String(Number(stellarFeeUnitAmount.value) * stellarOpCount.value),
+    String(Number(stellarFeeUnitAmount.value) * feeOpCount.value),
   ),
+);
+const xrplFeePreview = computed(() =>
+  formatGroupedTrimmedAmount(String(Number(xrplFeeUnitAmount.value) * feeOpCount.value)),
 );
 
 watch(
@@ -100,6 +104,15 @@ function onConfirm() {
         <div class="typography-body-medium">{{ stellarFeeUnitAmount }} XLM</div>
         <div class="typography-body-small">{{ ui('Stellar Miner Fee Preview Label') }}</div>
         <div class="typography-body-medium">{{ stellarFeePreview }} XLM</div>
+      </div>
+      <div
+        v-else-if="session?.context.ledger === 'xrpl'"
+        :class="styles.feeBlock"
+      >
+        <div class="typography-body-small">{{ ui('Xrpl Miner Fee Unit Label') }}</div>
+        <div class="typography-body-medium">{{ xrplFeeUnitAmount }} XRP</div>
+        <div class="typography-body-small">{{ ui('Xrpl Miner Fee Preview Label') }}</div>
+        <div class="typography-body-medium">{{ xrplFeePreview }} XRP</div>
       </div>
     </div>
   </EgSkid>

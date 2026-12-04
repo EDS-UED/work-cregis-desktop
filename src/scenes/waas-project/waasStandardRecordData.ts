@@ -19,6 +19,7 @@ import {
   PAYMENT_ENGINE_RECORD_ROW_COUNT,
 } from '@/scenes/payment-engine/paymentEngineOrderRecordData';
 import type { PaymentEngineRecordRow } from '@/scenes/payment-engine/paymentEngineRecordConfigs';
+import { applyStellarXrplRecordRowVariants } from '@/scenes/shared/stellarXrpl/applyStellarXrplRecordRowVariants';
 import { buildWalletPayoutThirdPartyBusinessNo } from '@/scenes/payment-engine/paymentEngineWalletPayoutDetailData';
 import { resolveRuleConfigurationCreatorFields } from '@/scenes/payment-engine/paymentEngineRuleConfigurationDetailData';
 import { resolveWaasTransactionProcessingTypeKey } from './waasTransactionProcessingMock';
@@ -202,7 +203,7 @@ function buildSubAddressRow(
     rowIndex === 0 ? '1.003208' : formatGroupedDecimalAmount(amountValues.cryptoValue);
   const tagLabel = SUB_ADDRESS_TAG_SHOWCASE[rowIndex];
 
-  return {
+  const base: PaymentEngineRecordRow = {
     id: buildDemoHexRecordId(rowIndex, 800),
     merchantOrderId: buildDemoHexRecordId(rowIndex, 801),
     status: 'success',
@@ -221,6 +222,12 @@ function buildSubAddressRow(
     subAddressBalance: balance,
     callbackUrl: 'https://callback_url.com',
   };
+  return applyStellarXrplRecordRowVariants(
+    base,
+    rowIndex,
+    currency.symbol,
+    currency.networkLabel,
+  );
 }
 
 function buildPayoutRecordRow(

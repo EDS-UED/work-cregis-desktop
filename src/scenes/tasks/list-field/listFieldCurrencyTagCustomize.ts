@@ -55,7 +55,7 @@ function currencyTagKeyPrefix(
   return `${side}Address${addressIndex}${capitalizeKey(slot)}Tag`;
 }
 
-function currencyTagCountKey(
+export function currencyTagCountKey(
   side: 'from' | 'to',
   addressIndex: number,
   slot: CurrencyTagPanelSlot,
