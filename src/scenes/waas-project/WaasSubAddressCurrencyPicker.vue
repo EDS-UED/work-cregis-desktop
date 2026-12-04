@@ -1,12 +1,15 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { EgCryptoTooltip } from '@eds/desktop-components';
+import { buildToolbarCryptoPickerModelValue } from '@/scenes/shared/buildToolbarCryptoPickerModelValue';
 import {
   buildWaasSubAddressCurrencyFilterOptions,
-  buildWaasSubAddressCurrencyPickerValue,
   parseWaasSubAddressCurrencyPickerValue,
 } from './buildWaasSubAddressCurrencyFilterOptions';
-import { resolveWaasSubAddressCurrencyOption } from './waasSubAddressCurrencyPickerData';
+import {
+  resolveWaasSubAddressCurrencyOption,
+  resolveWaasSubAddressDefaultNetwork,
+} from './waasSubAddressCurrencyPickerData';
 import { useWaasSubAddressCurrencySelection } from './useWaasSubAddressCurrencySelection';
 import styles from './WaasSubAddressCurrencyPicker.module.css';
 
@@ -16,7 +19,7 @@ const currencyOptions = buildWaasSubAddressCurrencyFilterOptions();
 
 const pickerValue = computed({
   get: () =>
-    buildWaasSubAddressCurrencyPickerValue(
+    buildToolbarCryptoPickerModelValue(
       selection.value.currencyKey,
       selection.value.networkKey,
     ),
@@ -27,7 +30,9 @@ const pickerValue = computed({
 
     const network = networkKey
       ? option.networks?.find((item) => item.key === networkKey)
-      : undefined;
+      : option.multiChain
+        ? resolveWaasSubAddressDefaultNetwork(option)
+        : undefined;
 
     setSelection({
       currencyKey: option.key,
@@ -52,7 +57,7 @@ const pickerValue = computed({
       boundary-selector=".app-preview"
       cascade-placement="auto"
       picker-align="start"
-      close-on-scroll
+      :close-on-scroll="false"
     />
   </div>
 </template>

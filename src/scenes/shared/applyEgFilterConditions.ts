@@ -115,6 +115,20 @@ function matchTextOperator(operatorId: string, haystack: string, needle: string)
   }
 }
 
+/** 单行是否匹配 EgFilter 币种条件值（格式 `currencyPresetId:networkKey`，与筛选浮层一致）。 */
+export function matchesEgFilterCurrencyValue(
+  rowCurrency: string | undefined,
+  rowNetwork: string | undefined,
+  currencyFilterValueKey: string,
+): boolean {
+  return matchCurrencyCondition(
+    'equals',
+    rowCurrency,
+    rowNetwork,
+    currencyFilterValueKey,
+  );
+}
+
 function matchCurrencyCondition(
   operatorId: string,
   rowCurrency: string | undefined,

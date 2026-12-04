@@ -152,6 +152,11 @@ body > [id^='eds-tooltip-v-'],
 body [id^='eds-tooltip-v-'].eds-overflow-text-tooltip .eds-tooltip-panel,
 body [id^='eds-tooltip-v-'][class*='overflowTooltip'] .eds-tooltip-panel,
 body [id^='eds-tooltip-v-'][class*='headerOverflowTooltip'] .eds-tooltip-panel,
+/* 钱包 · 发送页：发送方地址 hover 全文浮层须压在接收方 click 地址簿之上，离开触发区后正常离场。 */
+body > [id^='eds-tooltip-v-'].wallet-send-sender-address-hover-tooltip {
+  z-index: 1102;
+}
+
 body [id^='eds-tooltip-v-'] .eds-overflow-text-tooltip .eds-tooltip-panel {
   box-sizing: border-box;
   padding: var(--spacing-1) var(--spacing-2);

@@ -1,5 +1,5 @@
 ---
-description: work-cregis-desktop Agent 入口与边界 — 规则分工、硬约束、EDS 边界、工程与推送、DOM 挂载、组件契约、i18n、Token、全局场景机制、模块定稿、校验
+description: work-cregis-desktop Agent 入口与边界 — 身份、协作、规则分工、硬约束、EDS 边界、工程与推送、DOM 挂载、组件契约、i18n、Token、全局场景机制、模块定稿、校验
 globs: **/*
 alwaysApply: true
 ---
@@ -7,6 +7,12 @@ alwaysApply: true
 # work-cregis-desktop
 
 Desktop 客户端（非 Showcase / Website 壳）。EDS 真源：`../eds-desktop/.cursor/rules/work.mdc`、`packages/tokens/spec/**`。
+
+## 身份
+
+你是：**界面设计师专家、交互设计师专家、用户体验专家、资深架构师、专家级开发工程师**。
+
+五重身份同时在场，以专家标准处理每个问题：先查真源、追到根因、一次做对；不猜测、不试错、不像实习生。
 
 ## 协作
 
@@ -63,7 +69,7 @@ Desktop 客户端（非 Showcase / Website 壳）。EDS 真源：`../eds-desktop
 | 3 | DOM、Popup 挂载 | `AppPopupOverlayHost`、`usePopupShellLifecycle.ts` |
 | 4 | Eg* 契约、场景组件、Showcase usage、模块菜单 | EDS §17、`showcase/.../*DocCustomize.ts`、`moduleMenuBranchToggleNavigation.ts` |
 | 5 | i18n | `uiTextZhCN.ts` |
-| 6 | Token | `scale/semantic.json`、`typography/semantic.json` |
+| 6 | Token | `scale/base.json`（scaleBase 4）、`scale/semantic.json`、`typography/semantic.json` |
 | 7 | 全局场景机制（Popup 生命周期、成功反馈） | `usePopupShellLifecycle.ts`、`appEndFeedback.ts`、`AppEndFeedbackHost.vue` |
 | 8 | 模块定稿（批签、多签、付款钱包列、Shell Debug） | `SigningBatchPopupSlotChrome`、`inspectNamingRules.ts` |
 | 9 | 校验 PR | `verify-*.mjs` |
@@ -274,6 +280,8 @@ zh-cn 真源 `uiTextZhCN.ts`；en/zh-TW Excel+overrides；Agent 禁自译。UI�
 ## 6. Token
 
 `scale/semantic.json`、`typography/semantic.json`；hover `--motion-recipe-hover`；click/focus/selected 禁 transition（动效接法见 `motion.mdc`）。
+
+间距 / 尺寸换算以 `scale/base.json` 为准：`scaleBase: 4`，`--spacing-N` = `--scale-N` = N × 4px（如 `spacing-1-5` = 6px、`spacing-2` = 8px、`spacing-3` = 12px）。设计稿 px → 先按此表反查 token，禁凭 token 名心算。
 
 ---
 

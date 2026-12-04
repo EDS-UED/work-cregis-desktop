@@ -18,7 +18,8 @@ export type CryptoAddressFamily =
   | 'ltc'
   | 'doge'
   | 'ton'
-  | 'sui';
+  | 'sui'
+  | 'xlm';
 
 const FAMILY_BY_SYMBOL: Record<string, CryptoAddressFamily> = {
   ZEC: 'zec',
@@ -49,6 +50,7 @@ const FAMILY_BY_SYMBOL: Record<string, CryptoAddressFamily> = {
   TON: 'ton',
   DEEP: 'sui',
   SUI: 'sui',
+  XLM: 'xlm',
   ADA: 'evm',
   FIL: 'evm',
   BCH: 'btc',
@@ -101,11 +103,20 @@ const VERIFIED_ADDRESS_BASES: Record<CryptoAddressFamily, readonly string[]> = {
   btc: ['bc1qmakjy7ns2z8vwgptf9vs8fndp304fg0p9xafm2', 'bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh'],
   trx: ['TLa2f6VPqDgRE67v1736s7bJ8nyEwRS9WB', 'TWd4WrZ9wn84f5x1hZhL4DHvk738ns5jR8'],
   sol: ['9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM', '7EcDhSYGxXyscsz7oxWLzbDy5zvHshFv5ECjNjA9yLx'],
-  xrp: ['rDsbeomae4FXwgQTJp9BkLLBn2GXQkEiB3'],
+  xrp: [
+    'rDsbeomae4FXwgQTJp9BkLLBn2GXQkEiB3',
+    'rN7n7otQDd6FczFgLdSqtcsAUx3kw7Ngvh',
+    'rpeDimwr398V2Mk5EApP9Cqm1k9JRjnUDr',
+  ],
   ltc: ['ltc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh'],
   doge: ['DDogpoomE6m9LzqD5F8K3N2v7XyZ1wQ4Rs9Tu'],
   ton: ['EQAFmjUoZUqKFEBGYFEMbv-m61sFStgAfUR8J6hJDwUU09iT'],
   sui: ['0xb36baa889c088e0419944f5eaa8302396369d009d7a34813456ecfa472b48ea'],
+  xlm: [
+    'GBCX26GDFNBEOL2O3UIXEF55AZKUWIUEYFWUWT8DNAF2CT7JYVK6G9F',
+    'GAAZI4S7ZWDWG5DM7CIIURJMVXHXKDEWFLVLA2WB6TSCV3P5F7NY3OB7',
+    'GDRB5A5ZWDWG5DM7CIIURJMVXHXKDEWFLVLA2WB6TSCV3P5F7NY3AF',
+  ],
 };
 
 const DEMO_ADDRESS_POOL_MIN = 23;
@@ -178,6 +189,67 @@ export function resolveAddressFamily(
   return 'evm';
 }
 
+/**
+ * 子地址 / 钱包地址列表：按当前所选 symbol + network 定链格式。
+ * 禁止用 currencyKey 行号 preset 的 addressFamily（会与工具栏 XRP/XLM 等 ticker 错位成 0x）。
+ */
+export function resolveSubAddressAddressFamily(
+  symbol: string,
+  networkLabel?: string,
+): CryptoAddressFamily {
+  const upper = symbol.trim().toUpperCase();
+  const network = (networkLabel ?? '').trim().toLowerCase();
+
+  if (network.includes('stellar') || upper === 'XLM') return 'xlm';
+  if (
+    network.includes('xrp')
+    || network.includes('ripple')
+    || network.includes('xrp ledger')
+    || upper === 'XRP'
+  ) {
+    return 'xrp';
+  }
+  if (network.includes('tron') || upper === 'TRX' || upper === 'TRON') return 'trx';
+  if (network.includes('solana') || upper === 'SOL') return 'sol';
+  if (
+    network.includes('bitcoin')
+    || network.includes('omni')
+    || upper === 'BTC'
+    || upper === 'WBTC'
+  ) {
+    return 'btc';
+  }
+  if (
+    network.includes('the open network')
+    || network === 'ton'
+    || upper === 'TON'
+  ) {
+    return 'ton';
+  }
+  if (network.includes('sui') || upper === 'SUI' || upper === 'DEEP') return 'sui';
+  if (upper === 'ZEC') return 'zec';
+  if (upper === 'LTC') return 'ltc';
+  if (upper === 'DOGE') return 'doge';
+
+  if (
+    network.includes('ethereum')
+    || network.includes('erc20')
+    || network.includes('bsc')
+    || network.includes('bnb smart')
+    || network.includes('avalanche')
+    || network.includes('arbitrum')
+    || network.includes('base')
+    || network.includes('linea')
+    || network.includes('unichain')
+    || network.includes('polygon')
+    || network.includes('optimism')
+  ) {
+    return 'evm';
+  }
+
+  return resolveAddressFamily(symbol);
+}
+
 export function addressMatchesFamily(address: string, family: CryptoAddressFamily): boolean {
   const value = address.trim();
   if (!value) return false;
@@ -203,6 +275,8 @@ export function addressMatchesFamily(address: string, family: CryptoAddressFamil
       return /^(EQ|UQ)[A-Za-z0-9_-]{46}$/.test(value);
     case 'sui':
       return /^0x[0-9a-fA-F]{64}$/.test(value);
+    case 'xlm':
+      return /^G[A-Z2-7]{55}$/.test(value);
     default:
       return false;
   }

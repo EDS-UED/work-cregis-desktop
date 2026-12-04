@@ -5,6 +5,7 @@ import {
 import {
   isTransactionRecordCollectionDetailType,
   isTransactionRecordTransferOutDetailType,
+  TRANSACTION_RECORD_DETAIL_ESTABLISH_TRUSTLINE,
   TRANSACTION_RECORD_DETAIL_ON_CHAIN_OPERATION,
   TRANSACTION_RECORD_DETAIL_PARALLEL_OUT,
 } from './transactionRecordDetailTypes';
@@ -33,6 +34,7 @@ const TRANSACTION_TYPES = [
   '链上操作',
   '矿工费代付',
   '并行转出',
+  '建立资产信任',
 ] as const;
 
 const SECONDARY_WALLET_NAMES = [
@@ -199,10 +201,18 @@ function resolveTransactionHash(index: number, addressFamily?: CryptoAddressFami
   return resolveVerifiedTxHashForRow(index, addressFamily ?? 'evm');
 }
 
+const TRANSACTION_RECORD_TRUSTLINE_DEMO_ROW_INDEX = 10;
+
 export function buildTransactionRecordRow(index: number): TransactionRecordRow {
-  const transactionType = resolveTransactionType(index);
+  const transactionType =
+    index === TRANSACTION_RECORD_TRUSTLINE_DEMO_ROW_INDEX
+      ? TRANSACTION_RECORD_DETAIL_ESTABLISH_TRUSTLINE
+      : resolveTransactionType(index);
   const direction = resolveTransactionDirection(transactionType);
-  const preset = resolveTransactionRecordCurrencyPreset(index);
+  const preset =
+    index === TRANSACTION_RECORD_TRUSTLINE_DEMO_ROW_INDEX
+      ? { symbol: 'XLM', cryptoName: 'eds-xlm-stellar', showNetwork: true, networkLabel: 'Stellar', addressFamily: 'xlm' as CryptoAddressFamily }
+      : resolveTransactionRecordCurrencyPreset(index);
   const fromAddress = resolveSampleAddressForSymbol(
     preset.symbol,
     index * 2 + 1,
@@ -235,7 +245,16 @@ export function buildTransactionRecordRow(index: number): TransactionRecordRow {
           ? {
               collectionNumber: resolveCollectionNumber(index),
             }
-          : {};
+          : transactionType === TRANSACTION_RECORD_DETAIL_ESTABLISH_TRUSTLINE
+            ? {
+                initiatorDisplay: resolveInitiatorDisplay(index),
+                signerDisplay: resolveSignerDisplay(index),
+                trustlineTokenSymbols: ['USDT', 'USDC'],
+              }
+            : {};
+
+  const trustlineAmount =
+    transactionType === TRANSACTION_RECORD_DETAIL_ESTABLISH_TRUSTLINE ? '0 XLM' : formatDemoAmount(index);
 
   return {
     id: `tx-${index + 1}`,
@@ -247,7 +266,7 @@ export function buildTransactionRecordRow(index: number): TransactionRecordRow {
     networkLabel: preset.networkLabel ?? '',
     fromAlias: resolveFromAlias(index),
     fromAddress,
-    toAddress,
+    toAddress: transactionType === TRANSACTION_RECORD_DETAIL_ESTABLISH_TRUSTLINE ? '—' : toAddress,
     txHash: resolveTransactionHash(index, preset.addressFamily),
     walletName: resolveWalletName(index),
     transactionType,
@@ -258,7 +277,7 @@ export function buildTransactionRecordRow(index: number): TransactionRecordRow {
       && preset.symbol === 'BTC',
     minerFeeDisplay: resolveMinerFeeDisplay(index, preset.symbol),
     ...detailFields,
-    amount: formatDemoAmount(index),
+    amount: trustlineAmount,
     fiatAmount: formatDemoFiat(index),
   };
 }

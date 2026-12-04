@@ -13,6 +13,16 @@ import {
   WAAS_SUB_ADDRESS_MORE_MENU_SECONDARY,
 } from './waasSubAddressMoreMenuItems';
 
+withDefaults(
+  defineProps<{
+    /** 列表外场景（如钱包 · 资产）可改锚定边界。 */
+    boundarySelector?: string;
+  }>(),
+  {
+    boundarySelector: '.eds-data-list',
+  },
+);
+
 const { ui } = useAppI18n();
 </script>
 
@@ -22,7 +32,7 @@ const { ui } = useAppI18n();
       placement="bottom"
       align="center"
       flip
-      boundary-selector=".eds-data-list"
+      :boundary-selector="boundarySelector"
       width-mode="adaptive"
       height-mode="adaptive"
       :show-add="false"

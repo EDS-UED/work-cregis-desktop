@@ -39,6 +39,47 @@
   flex-shrink: 0;
 }
 
+.toolbarSlotHost,
+.paginerSlotHost {
+  position: relative;
+  width: 100%;
+}
+
+/* chrome inset 由 EgDataList `.tableContent` 自行消费，此层只做 skidDismissBackdrop 的定位宿主。 */
+.listScrollBody {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  width: 100%;
+}
+
+.listScrollContent {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  width: 100%;
+}
+
+.listScrollContent > :global(*) {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+}
+
+.skidDismissBackdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: default;
+}
+
 .dataListNest :deep(.eds-paginer) {
   flex-shrink: 0;
 }

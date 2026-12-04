@@ -34,7 +34,10 @@
 }
 
 .action {
+  display: inline-flex;
   flex-shrink: 0;
+  align-items: center;
+  align-self: center;
 }
 
 .items {

@@ -6,8 +6,9 @@ import {
   resolveShowcaseThenCompletedStatus,
 } from '@/scenes/shared/egDataListMockData';
 import {
-  resolveSampleAddressForSymbol,
   resolveAddressFamily,
+  resolveSampleAddressForSymbol,
+  resolveSubAddressAddressFamily,
   resolveVerifiedTxHashForRow,
   sideAddressPoolIndex,
 } from '@/scenes/tasks/list-field/listFieldCryptoSampleAddresses';
@@ -190,9 +191,8 @@ function buildSubAddressRow(
   rowIndex: number,
   currency: WaasSubAddressCurrencySelection = WAAS_SUB_ADDRESS_DEFAULT_SELECTION,
 ): PaymentEngineRecordRow {
-  const preset = resolveWaasSubAddressCurrencyPresetFromSelection(currency);
   const amountValues = resolveDemoAmountRowValues(rowIndex);
-  const addressFamily = preset.addressFamily ?? resolveAddressFamily(currency.symbol);
+  const addressFamily = resolveSubAddressAddressFamily(currency.symbol, currency.networkLabel);
   const address = resolveSampleAddressForSymbol(
     currency.symbol,
     sideAddressPoolIndex('from', rowIndex + 1),

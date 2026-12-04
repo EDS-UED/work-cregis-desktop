@@ -65,6 +65,9 @@ import {
 } from '@/scenes/risk-control/riskControlMenuData';
 import { useRiskControlModuleMenuGroups } from '@/scenes/risk-control/useRiskControlModuleMenuGroups';
 import ManageModuleShell from '@/scenes/manage/ManageModuleShell.vue';
+import WalletModuleShell from '@/scenes/wallet/WalletModuleShell.vue';
+import { DEFAULT_WALLET_MENU_ITEM, isWalletModuleTitle } from '@/scenes/wallet/walletMenuData';
+import { useWalletProjectStore } from '@/scenes/wallet/useWalletProjectStore';
 import {
   DEFAULT_MANAGE_MENU_ITEM,
   MANAGE_OVERVIEW_MENU_ITEM,
@@ -107,6 +110,7 @@ const isWaasModule = computed(() => isWaasModuleTitle(activeModuleTitle.value));
 const isPaymentEngineModule = computed(() => isPaymentEngineModuleTitle(activeModuleTitle.value));
 const isRiskControlModule = computed(() => activeModuleTitle.value === 'Risk Control');
 const isManageModule = computed(() => activeModuleTitle.value === 'Manage');
+const isWalletModule = computed(() => isWalletModuleTitle(activeModuleTitle.value));
 const showReportPage = computed(() => isReportModuleTitle(activeModuleTitle.value));
 
 const showModuleMenu = computed(() => {
@@ -165,6 +169,11 @@ const {
   titleFlotationSelectedIndex: paymentEngineTitleFlotationSelectedIndex,
   selectProjectByFlotationIndex,
 } = usePaymentEngineProjectStore();
+const {
+  titleFlotationItems: walletTitleFlotationItems,
+  titleFlotationSelectedIndex: walletTitleFlotationSelectedIndex,
+  selectWalletByFlotationIndex,
+} = useWalletProjectStore();
 
 const moduleMenuGroups = computed(() => resolveShellModuleMenuGroups());
 
@@ -176,6 +185,9 @@ function resolveShellModuleMenuGroups(): ModuleMenuPresetGroup[] | undefined {
   if (title === 'Risk Control') return riskControlModuleMenuGroups.value;
   if (isPaymentEngineModuleTitle(title)) {
     return getCregisModuleMenuGroups('Payment Engine');
+  }
+  if (isWalletModuleTitle(title)) {
+    return getCregisModuleMenuGroups('Wallet');
   }
   return undefined;
 }
@@ -190,6 +202,9 @@ const moduleMenuRemountKey = computed(() => {
   }
   if (isManageModule.value) {
     return 'manage';
+  }
+  if (isWalletModule.value) {
+    return 'wallet';
   }
   return activeModuleTitle.value;
 });
@@ -247,6 +262,10 @@ watch(activeModuleTitle, (title) => {
   }
   if (title === 'Manage') {
     activeModuleMenuItem.value = DEFAULT_MANAGE_MENU_ITEM;
+    return;
+  }
+  if (isWalletModuleTitle(title)) {
+    activeModuleMenuItem.value = DEFAULT_WALLET_MENU_ITEM;
     return;
   }
   if (title === 'Report') {
@@ -352,6 +371,11 @@ function applyModuleMenuCatalogSelection(label: string) {
     if (isManageModuleMenuItem(label)) {
       activeModuleMenuItem.value = label;
     }
+    return;
+  }
+
+  if (isWalletModuleTitle(activeModuleTitle.value)) {
+    activeModuleMenuItem.value = label;
   }
 }
 
@@ -386,6 +410,9 @@ function onModuleMenuTitleFlotationItemSelect(_label: string, index: number) {
   if (isWaasModuleTitle(activeModuleTitle.value)) {
     selectWaasProjectByFlotationIndex(index);
   }
+  if (isWalletModuleTitle(activeModuleTitle.value)) {
+    selectWalletByFlotationIndex(index);
+  }
 }
 </script>
 
@@ -408,14 +435,18 @@ function onModuleMenuTitleFlotationItemSelect(_label: string, index: number) {
             ? paymentEngineTitleFlotationItems
             : isWaasModule
               ? waasTitleFlotationItems
-              : undefined
+              : isWalletModule
+                ? walletTitleFlotationItems
+                : undefined
         "
         :title-flotation-selected-index="
           isPaymentEngineModule
             ? paymentEngineTitleFlotationSelectedIndex
             : isWaasModule
               ? waasTitleFlotationSelectedIndex
-              : undefined
+              : isWalletModule
+                ? walletTitleFlotationSelectedIndex
+                : undefined
         "
         @item-select="onModuleMenuItemSelect"
         @title-add="onModuleMenuTitleAdd"
@@ -457,6 +488,12 @@ function onModuleMenuTitleFlotationItemSelect(_label: string, index: number) {
     <ManageModuleShell
       v-else-if="isManageModule"
       :key="activeModuleMenuItem ?? 'manage-default'"
+      :menu-item="activeModuleMenuItem"
+    />
+
+    <WalletModuleShell
+      v-else-if="isWalletModule"
+      :key="activeModuleMenuItem ?? 'wallet-default'"
       :menu-item="activeModuleMenuItem"
     />
 

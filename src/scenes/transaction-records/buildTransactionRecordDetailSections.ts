@@ -10,6 +10,7 @@ import {
   isTransactionRecordExtendedCollectionOutDetailType,
   isTransactionRecordTransferOutDetailType,
   TRANSACTION_RECORD_DETAIL_NORMAL_IN,
+  TRANSACTION_RECORD_DETAIL_ESTABLISH_TRUSTLINE,
   TRANSACTION_RECORD_DETAIL_ON_CHAIN_OPERATION,
   TRANSACTION_RECORD_DETAIL_PARALLEL_OUT,
 } from './transactionRecordDetailTypes';
@@ -194,6 +195,76 @@ function buildCollectionOutDetailItems(
 }
 
 /** 并行转出：创建时间 + 矿工费 + 签名人（11 字段）。 */
+function buildEstablishTrustlineDetailItems(
+  row: TransactionRecordRow,
+  translate: (key: string) => string,
+): DetailItemData[] {
+  const tokens = (row.trustlineTokenSymbols ?? []).join(' · ');
+  return [
+    ...buildDetailCurrencyAmountItems(
+      {
+        amountRowValue: row.amount,
+        amountCryptoSymbol: row.symbol,
+        amountCryptoName: row.cryptoName,
+        amountNetworkLabel: row.showNetwork ? row.networkLabel : '',
+      },
+      translate,
+    ),
+    {
+      ...createDetailApplyItemRow('time', {
+        key: 'created-time',
+        title: translate('Creation Time'),
+        value: row.createdTime,
+      }),
+      titleIcon: 'eds-calendar-start',
+    },
+    {
+      ...createDetailApplyItemRow('time', {
+        key: 'transaction-time',
+        title: translate('Transaction Time'),
+        value: row.transactionTime,
+      }),
+      titleIcon: 'eds-calendar-end',
+    },
+    createDetailApplyItemRow('type', {
+      key: 'transaction-type',
+      title: translate('Transaction Type'),
+      value: translate('Business Type Establish Trustline'),
+    }),
+    createDetailApplyItemRow('text', {
+      key: 'trustline-tokens',
+      title: translate('Trustline Tokens Established'),
+      value: tokens,
+    }),
+    {
+      ...createDetailApplyItemRow('text', {
+        key: 'wallet',
+        title: translate('Affiliated Wallet'),
+        value: row.walletName,
+      }),
+      titleIcon: 'eds-wallet',
+    },
+    createDetailApplyItemRow('sender', {
+      key: 'payment-address',
+      title: translate('Payment Address'),
+      value: row.fromAddress,
+      tag: resolveDetailAddressTag(row.fromAlias),
+    }),
+    createDetailApplyItemRow('receiver', {
+      key: 'receiving-address',
+      title: translate('Receiving Address'),
+      value: row.toAddress,
+    }),
+    ...buildTransactionOutcomeItems(row, translate),
+    createDetailApplyItemRow('initiated-by', {
+      key: 'initiator',
+      title: translate('Initiator'),
+      value: row.initiatorDisplay ?? '',
+    }),
+    buildSignerDetailItem(row, translate),
+  ];
+}
+
 function buildParallelOutDetailItems(
   row: TransactionRecordRow,
   translate: (key: string) => string,
@@ -326,6 +397,10 @@ function resolveDetailItems(
 
   if (row.transactionType === TRANSACTION_RECORD_DETAIL_PARALLEL_OUT) {
     return buildParallelOutDetailItems(row, translate);
+  }
+
+  if (row.transactionType === TRANSACTION_RECORD_DETAIL_ESTABLISH_TRUSTLINE) {
+    return buildEstablishTrustlineDetailItems(row, translate);
   }
 
   return buildDefaultDetailItems(row, translate);

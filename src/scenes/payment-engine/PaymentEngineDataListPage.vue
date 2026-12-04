@@ -150,6 +150,13 @@ import PaymentEngineRecordListToolbar from './PaymentEngineRecordListToolbar.vue
 import WaasSubAddressCurrencyPicker from '@/scenes/waas-project/WaasSubAddressCurrencyPicker.vue';
 import { useWaasSubAddressCurrencySelection } from '@/scenes/waas-project/useWaasSubAddressCurrencySelection';
 import { buildWaasStandardRecordRows } from '@/scenes/waas-project/waasStandardRecordData';
+import { buildWalletAddressDataListFilterFields } from '@/scenes/wallet/filter/buildWalletAddressDataListFilterFields';
+import WalletAddressCurrencyPicker from '@/scenes/wallet/WalletAddressCurrencyPicker.vue';
+import {
+  buildWalletAddressRecordRows,
+  resolveWalletAddressRecordRowCount,
+} from '@/scenes/wallet/walletAddressRecordData';
+import { useWalletAddressCurrencySelection } from '@/scenes/wallet/useWalletAddressCurrencySelection';
 import { isWaasApiCollectionMenuItem } from '@/scenes/waas-project/waasStandardMenuData';
 import type { PaymentEngineRecordSortTarget } from './paymentEngineRecordSort';
 import { isManageWebhookPushRecordsMenuItem } from '@/scenes/manage/manageMenuData';
@@ -158,6 +165,8 @@ import { teamApiFlowKey } from '@/scenes/manage/team-api/teamApiFlowContext';
 import { riskControlAutoRulePageStackKey } from '@/scenes/risk-control/auto-rule/riskControlAutoRulePageStackContext';
 import { riskControlAmlManualQueryPageStackKey } from '@/scenes/risk-control/aml-manual-query/riskControlAmlManualQueryPageStackContext';
 import { riskControlBlacklistPageStackKey } from '@/scenes/risk-control/blacklist/riskControlBlacklistPageStackContext';
+import StellarXrplTrustlineSkidPanel from '@/scenes/shared/stellarXrpl/StellarXrplTrustlineSkidPanel.vue';
+import { useStellarXrplOverlayFlow } from '@/scenes/shared/stellarXrpl/useStellarXrplOverlayFlow';
 import styles from './PaymentEngineDataListPage.module.css';
 
 const props = withDefaults(
@@ -190,6 +199,23 @@ const amlManualQueryPageStack = inject(riskControlAmlManualQueryPageStackKey, nu
 const blacklistPageStack = inject(riskControlBlacklistPageStackKey, null);
 
 const { ui } = useAppI18n();
+const stellarXrplFlow = useStellarXrplOverlayFlow();
+
+const usesStellarTrustlineSkidLayout = computed(
+  () => props.menuItem === 'Address' || props.menuItem === 'Sub-Address',
+);
+
+const stellarTrustlineSkidOpen = computed({
+  get: () =>
+    usesStellarTrustlineSkidLayout.value && stellarXrplFlow.session.value?.kind === 'trustline',
+  set: (open: boolean) => {
+    if (!open) stellarXrplFlow.clearSession();
+  },
+});
+
+function closeStellarTrustlineSkid() {
+  stellarTrustlineSkidOpen.value = false;
+}
 
 const pageConfig = computed(() =>
   (props.resolveConfig ?? resolvePaymentEngineRecordConfig)(props.menuItem),
@@ -203,16 +229,30 @@ function resolveRowCount(menuItem: string): number {
   return pageConfig.value.rowCount ?? resolvePaymentEngineRecordRowCount(menuItem);
 }
 
-const usesSubAddressCurrencyToolbar = computed(() => props.menuItem === 'Sub-Address');
-const { selection: subAddressCurrencySelection } = useWaasSubAddressCurrencySelection();
+const usesWalletAddressCurrencyToolbar = computed(() => props.menuItem === 'Address');
+const usesWaasSubAddressCurrencyToolbar = computed(() => props.menuItem === 'Sub-Address');
+const usesSubAddressCurrencyToolbar = computed(
+  () => usesWalletAddressCurrencyToolbar.value || usesWaasSubAddressCurrencyToolbar.value,
+);
+const { selection: waasSubAddressCurrencySelection } = useWaasSubAddressCurrencySelection();
+const { selection: walletAddressCurrencySelection } = useWalletAddressCurrencySelection();
+
+const addressListCurrencySelection = computed(() =>
+  usesWalletAddressCurrencyToolbar.value
+    ? walletAddressCurrencySelection.value
+    : waasSubAddressCurrencySelection.value,
+);
 
 const allRows = computed(() => {
   const count = resolveRowCount(props.menuItem);
   if (usesSubAddressCurrencyToolbar.value) {
+    if (usesWalletAddressCurrencyToolbar.value) {
+      return buildWalletAddressRecordRows(count, addressListCurrencySelection.value);
+    }
     return buildWaasStandardRecordRows(
-      props.menuItem,
+      'Sub-Address',
       count,
-      subAddressCurrencySelection.value,
+      addressListCurrencySelection.value,
     );
   }
   return (props.buildRows ?? buildPaymentEngineRecordRows)(props.menuItem, count);
@@ -221,7 +261,9 @@ const allRows = computed(() => {
 const usesPaymentEngineEgFilter = computed(() =>
   paymentEngineDataListShowsEgFilter(props.menuItem),
 );
-const usesWaasEgFilter = computed(() => waasDataListShowsEgFilter(props.menuItem));
+const usesWaasEgFilter = computed(
+  () => waasDataListShowsEgFilter(props.menuItem) || props.menuItem === 'Address',
+);
 const usesRiskControlEgFilter = computed(() => riskControlDataListShowsEgFilter(props.menuItem));
 const usesManageWebhookEgFilter = computed(() =>
   manageWebhookDataListShowsEgFilter(props.menuItem),
@@ -299,7 +341,9 @@ function resolveWaasFilterSourceRowCount(): number {
     || usesManageMemberRecordEgFilter.value;
   const baseCount = usesPaymentEngineRowSource
     ? resolvePaymentEngineRecordRowCount(props.menuItem)
-    : resolveWaasStandardRecordRowCount(props.menuItem);
+    : props.menuItem === 'Address'
+      ? resolveWalletAddressRecordRowCount()
+      : resolveWaasStandardRecordRowCount(props.menuItem);
   return resolveDataListFilterSourceRowCount(false, baseCount);
 }
 
@@ -392,11 +436,18 @@ const waasFilterFields = computed((): EgFilterField[] => {
   if (usesManageMemberRecordEgFilter.value) {
     return buildMemberRecordFilterFields((key) => ui(key), sourceRowCount);
   }
+  if (usesWalletAddressCurrencyToolbar.value) {
+    return buildWalletAddressDataListFilterFields(
+      (key) => ui(key),
+      sourceRowCount,
+      addressListCurrencySelection.value,
+    );
+  }
   return buildWaasDataListFilterFields(
     props.menuItem,
     (key) => ui(key),
     sourceRowCount,
-    usesSubAddressCurrencyToolbar.value ? subAddressCurrencySelection.value : undefined,
+    usesWaasSubAddressCurrencyToolbar.value ? addressListCurrencySelection.value : undefined,
   );
 });
 
@@ -978,14 +1029,17 @@ function recordRow(data: DataListItem): PaymentEngineRecordRow {
     ]"
   >
     <EgLayout
+      v-model:show-skid="stellarTrustlineSkidOpen"
       type="empty"
       :show-toolbar="!hidesEgLayoutChrome"
       :show-paginer="!hidesEgLayoutChrome"
     >
       <template v-if="!hidesEgLayoutChrome" #toolbar>
-        <PaymentEngineRecordListToolbar
-          :title="displayToolbarTitle"
-          :show-toolbar-section="showToolbarSection"
+        <div :class="styles.toolbarSlotHost">
+          <PaymentEngineRecordListToolbar
+            :title="displayToolbarTitle"
+            :show-operation="!stellarTrustlineSkidOpen"
+            :show-toolbar-section="showToolbarSection"
           :toolbar-functional-buttons="displayToolbarFunctionalButtons"
           :toolbar-section-buttons="displayToolbarSectionButtons"
           :toolbar-action-buttons="displayToolbarActionButtons"
@@ -993,7 +1047,8 @@ function recordRow(data: DataListItem): PaymentEngineRecordRow {
           @toolbar-action="handleToolbarActionClick"
         >
           <template v-if="usesSubAddressCurrencyToolbar" #title>
-            <WaasSubAddressCurrencyPicker />
+            <WaasSubAddressCurrencyPicker v-if="usesWaasSubAddressCurrencyToolbar" />
+            <WalletAddressCurrencyPicker v-else-if="usesWalletAddressCurrencyToolbar" />
           </template>
           <template v-if="usesEgFilter && showToolbarSection" #section-prefix>
             <RiskControlLogsFilterGuidance
@@ -1035,7 +1090,25 @@ function recordRow(data: DataListItem): PaymentEngineRecordRow {
             <slot name="toolbar-add-new" v-bind="addNewSlotProps" />
           </template>
         </PaymentEngineRecordListToolbar>
+          <button
+            v-if="stellarTrustlineSkidOpen"
+            type="button"
+            :class="styles.skidDismissBackdrop"
+            :aria-label="ui('Close')"
+            @click="closeStellarTrustlineSkid"
+          />
+        </div>
       </template>
+
+      <div :class="styles.listScrollBody">
+        <button
+          v-if="stellarTrustlineSkidOpen"
+          type="button"
+          :class="styles.skidDismissBackdrop"
+          :aria-label="ui('Close')"
+          @click="closeStellarTrustlineSkid"
+        />
+        <div :class="styles.listScrollContent">
 
       <LayoutChromePageStack
         v-if="usesIntegratedLayoutPageStack"
@@ -1045,8 +1118,10 @@ function recordRow(data: DataListItem): PaymentEngineRecordRow {
         @page-settled="onIntegratedLayoutPageSettled"
       >
         <template #list-toolbar>
+          <div :class="styles.toolbarSlotHost">
           <PaymentEngineRecordListToolbar
             :title="displayToolbarTitle"
+            :show-operation="!stellarTrustlineSkidOpen"
             :show-toolbar-section="showToolbarSection"
             :toolbar-functional-buttons="displayToolbarFunctionalButtons"
             :toolbar-section-buttons="displayToolbarSectionButtons"
@@ -1055,7 +1130,8 @@ function recordRow(data: DataListItem): PaymentEngineRecordRow {
             @toolbar-action="handleToolbarActionClick"
           >
             <template v-if="usesSubAddressCurrencyToolbar" #title>
-              <WaasSubAddressCurrencyPicker />
+              <WaasSubAddressCurrencyPicker v-if="usesWaasSubAddressCurrencyToolbar" />
+              <WalletAddressCurrencyPicker v-else-if="usesWalletAddressCurrencyToolbar" />
             </template>
             <template v-if="usesEgFilter && showToolbarSection" #section-prefix>
               <RiskControlLogsFilterGuidance
@@ -1084,19 +1160,27 @@ function recordRow(data: DataListItem): PaymentEngineRecordRow {
                 :operators="waasFilterOperators"
                 :disabled="isToolbarLockedInBatchSelect"
               />
-            <WaasToolbarFilter
-              v-else
-              v-model="waasFilterConditions"
-              v-model:logic-mode="waasFilterLogicMode"
-              :fields="waasFilterFields"
-              :operators="waasFilterOperators"
-              :disabled="isToolbarLockedInBatchSelect"
-            />
-          </template>
-          <template v-if="$slots['toolbar-add-new']" #add-new="addNewSlotProps">
-            <slot name="toolbar-add-new" v-bind="addNewSlotProps" />
-          </template>
+              <WaasToolbarFilter
+                v-else
+                v-model="waasFilterConditions"
+                v-model:logic-mode="waasFilterLogicMode"
+                :fields="waasFilterFields"
+                :operators="waasFilterOperators"
+                :disabled="isToolbarLockedInBatchSelect"
+              />
+            </template>
+            <template v-if="$slots['toolbar-add-new']" #add-new="addNewSlotProps">
+              <slot name="toolbar-add-new" v-bind="addNewSlotProps" />
+            </template>
           </PaymentEngineRecordListToolbar>
+          <button
+            v-if="stellarTrustlineSkidOpen"
+            type="button"
+            :class="styles.skidDismissBackdrop"
+            :aria-label="ui('Close')"
+            @click="closeStellarTrustlineSkid"
+          />
+          </div>
         </template>
 
         <template #detail>
@@ -1207,8 +1291,11 @@ function recordRow(data: DataListItem): PaymentEngineRecordRow {
           @callback-ignore="onCallbackIgnore"
         />
       </LayoutChromePageStack>
+        </div>
+      </div>
 
       <template v-if="!hidesEgLayoutChrome" #paginer>
+        <div :class="styles.paginerSlotHost">
         <PaymentEngineRecordListPaginer
           v-model:settings-level-index="settingsLevelIndex"
           v-model:settings-jump-value="settingsJumpValue"
@@ -1239,6 +1326,18 @@ function recordRow(data: DataListItem): PaymentEngineRecordRow {
           @go-last="goLastPage"
           @many-page-item-click="onManyPageItemClick"
         />
+          <button
+            v-if="stellarTrustlineSkidOpen"
+            type="button"
+            :class="styles.skidDismissBackdrop"
+            :aria-label="ui('Close')"
+            @click="closeStellarTrustlineSkid"
+          />
+        </div>
+      </template>
+
+      <template v-if="usesStellarTrustlineSkidLayout" #skid>
+        <StellarXrplTrustlineSkidPanel @close="closeStellarTrustlineSkid" />
       </template>
     </EgLayout>
   </div>

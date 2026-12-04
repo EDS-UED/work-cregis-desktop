@@ -14,9 +14,18 @@ const cascadeSubmenuStyle = {
   '--filter-cascade-max-height': `${FILTER_CURRENCY_CASCADE_PICKER_HEIGHT}px`,
 } as const;
 
+export type CurrencyAddPickerParentMessageMode = 'selection' | 'networkTotal';
+
 export function useRiskControlAutoRuleOutflowCurrencyAddPickerMenu(options: {
   committedValueKeys: ComputedRef<readonly string[]>;
   translate: (key: string) => string;
+  /** 打开面板时预勾选 draft（如钱包币种管理默认选 Base）。 */
+  seedDraftValueKeys?: ComputedRef<readonly string[]>;
+  /**
+   * 多链父行 subtle 数字：`selection` = 已选网络数（0 时回退总数，与 EgFilter multi 一致）；
+   * `networkTotal` = 始终为可选网络总数（与 EgFilter 单选浏览态 `messageText` 一致）。
+   */
+  parentMessageMode?: CurrencyAddPickerParentMessageMode;
 }) {
   const searchQuery = ref('');
   const draftValues = ref<Set<string>>(new Set());
@@ -212,6 +221,9 @@ export function useRiskControlAutoRuleOutflowCurrencyAddPickerMenu(options: {
   }
 
   function getOptionParentMessageText(option: FilterCurrencyPreset): string {
+    if (options.parentMessageMode === 'networkTotal') {
+      return String(getOptionParentNetworkTotalCount(option));
+    }
     const selected = getOptionParentSelectedNetworkCount(option);
     if (selected > 0) return String(selected);
     return String(getOptionParentNetworkTotalCount(option));
@@ -411,6 +423,12 @@ export function useRiskControlAutoRuleOutflowCurrencyAddPickerMenu(options: {
 
   function onPickerOpened() {
     resetDraft();
+    const seeds = options.seedDraftValueKeys?.value ?? [];
+    if (seeds.length) {
+      draftValues.value = new Set(
+        seeds.map((key) => key.trim()).filter(Boolean),
+      );
+    }
     void nextTick(() => {
       updatePickerScroll();
     });

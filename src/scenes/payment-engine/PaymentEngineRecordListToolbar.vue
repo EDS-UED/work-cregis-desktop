@@ -12,14 +12,20 @@ type ToolbarButton = {
   };
 };
 
-defineProps<{
-  title: string;
-  showToolbarSection: boolean;
-  toolbarFunctionalButtons: ToolbarButton[];
-  toolbarSectionButtons: ToolbarButton[];
-  toolbarActionButtons: ToolbarButton[];
-  translate: (key: string) => string;
-}>();
+withDefaults(
+  defineProps<{
+    title: string;
+    showToolbarSection: boolean;
+    toolbarFunctionalButtons: ToolbarButton[];
+    toolbarSectionButtons: ToolbarButton[];
+    toolbarActionButtons: ToolbarButton[];
+    translate: (key: string) => string;
+    showOperation?: boolean;
+  }>(),
+  {
+    showOperation: true,
+  },
+);
 
 const emit = defineEmits<{
   'toolbar-action': [key: string, event: MouseEvent];
@@ -33,7 +39,7 @@ function renderAddNewSlot(button: ToolbarButton) {
 <template>
   <EgToolBar
     :title="title"
-    :show-operation="true"
+    :show-operation="showOperation"
     :show-divider="true"
     frosted
     :show-section="showToolbarSection"

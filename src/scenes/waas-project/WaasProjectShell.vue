@@ -17,7 +17,6 @@ import WaasProjectEmptyPage from './WaasProjectEmptyPage.vue';
 import WaasProjectSettingsPage from './WaasProjectSettingsPage.vue';
 import WaasStandardDataListPage from './WaasStandardDataListPage.vue';
 import styles from './WaasProjectShell.module.css';
-
 const props = defineProps<{
   menuItem: string | null;
 }>();

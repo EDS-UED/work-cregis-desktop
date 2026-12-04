@@ -9,6 +9,7 @@ export const WAAS_SUB_ADDRESS_MORE_MENU_PRIMARY: WaasSubAddressMoreMenuItem[] = 
   { key: 'receive', labelKey: 'Receive', symbolIcon: 'eds-arrow-download' },
   { key: 'copy-address', labelKey: 'Copy address', symbolIcon: 'eds-copy' },
   { key: 'refresh-funds', labelKey: 'Refresh Funds', symbolIcon: 'eds-arrow-refresh' },
+  { key: 'establish-trustline', labelKey: 'Establish Trustline', symbolIcon: 'eds-safety-trust' },
   { key: 'resources', labelKey: 'Resources', symbolIcon: 'eds-energy', showCascader: true },
 ];
 

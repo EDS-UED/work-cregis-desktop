@@ -9,6 +9,7 @@ export const TRANSACTION_RECORD_DETAIL_NORMAL_IN = '普通转入';
 export const TRANSACTION_RECORD_DETAIL_ON_CHAIN_OPERATION = '链上操作';
 export const TRANSACTION_RECORD_DETAIL_MINER_FEE_DELEGATION = '矿工费代付';
 export const TRANSACTION_RECORD_DETAIL_PARALLEL_OUT = '并行转出';
+export const TRANSACTION_RECORD_DETAIL_ESTABLISH_TRUSTLINE = '建立资产信任';
 
 /** 转出类详情：三方编号 + 发起方 + 签名人 + 备注（14 字段布局）。 */
 export const TRANSACTION_RECORD_DETAIL_TRANSFER_OUT_TYPES = new Set<string>([

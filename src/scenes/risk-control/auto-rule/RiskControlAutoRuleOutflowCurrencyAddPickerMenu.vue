@@ -17,18 +17,31 @@ import {
 } from '@eds/desktop-components/organisms/filter/filterCurrencyPresets';
 import { useAppI18n } from '@/composables/useAppI18n';
 import { AUTO_RULE_FILTER_PICKER_MAX_HEIGHT } from './riskControlAutoRuleFilterPickerConstants';
-import { useRiskControlAutoRuleOutflowCurrencyAddPickerMenu } from './useRiskControlAutoRuleOutflowCurrencyAddPickerMenu';
+import {
+  type CurrencyAddPickerParentMessageMode,
+  useRiskControlAutoRuleOutflowCurrencyAddPickerMenu,
+} from './useRiskControlAutoRuleOutflowCurrencyAddPickerMenu';
 import styles from './RiskControlAutoRuleOutflowCurrencyAddPickerMenu.module.css';
 
 const FILTER_CURRENCY_SELECT_ALL_ICON = 'eds-list-lattice-mobile-fill';
 const CASCADE_BOUNDARY_SELECTOR = '.app-preview';
 
-const props = defineProps<{
-  committedValueKeys: readonly string[];
-  menuWidth?: number;
-  menuWidthMode: TooltipWidthMode;
-  closePanel: () => void;
-}>();
+const props = withDefaults(
+  defineProps<{
+    committedValueKeys: readonly string[];
+    menuWidth?: number;
+    menuWidthMode: TooltipWidthMode;
+    closePanel: () => void;
+    seedDraftValueKeys?: readonly string[];
+    parentMessageMode?: CurrencyAddPickerParentMessageMode;
+  }>(),
+  {
+    seedDraftValueKeys: () => [],
+    parentMessageMode: 'selection',
+  },
+);
+
+const seedDraftValueKeysRef = computed(() => props.seedDraftValueKeys);
 
 const emit = defineEmits<{
   confirm: [value: string];
@@ -81,6 +94,8 @@ const {
 } = useRiskControlAutoRuleOutflowCurrencyAddPickerMenu({
   committedValueKeys: committedValueKeysRef,
   translate: (key) => ui(key),
+  seedDraftValueKeys: seedDraftValueKeysRef,
+  parentMessageMode: props.parentMessageMode,
 });
 
 defineExpose({

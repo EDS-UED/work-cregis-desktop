@@ -8,6 +8,9 @@ export type WaasSubAddressCurrencyNetwork = {
   cryptoName: CryptoName;
 };
 
+/** 多链演示 · 默认选中的网络（Stellar / XRPL 验收）。 */
+export const DEFAULT_MULTICHAIN_NETWORK_KEY = 'stellar' as const;
+
 /** 多链级联子菜单网络项（顺序与 design 一致）。 */
 export const WAAS_SUB_ADDRESS_NETWORK_OPTIONS: readonly WaasSubAddressCurrencyNetwork[] = [
   { key: 'btc-omni', label: 'Bitcoin (OMNI)', cryptoName: 'eds-btc-bitcoin' },
@@ -15,11 +18,11 @@ export const WAAS_SUB_ADDRESS_NETWORK_OPTIONS: readonly WaasSubAddressCurrencyNe
   { key: 'tron-trc20', label: 'Tron (TRC20)', cryptoName: 'eds-trx-tron' },
   { key: 'sol', label: 'Solana', cryptoName: 'eds-sol-solana' },
   { key: 'avax-c', label: 'Avalanche C', cryptoName: 'eds-avax-avalanche' },
-  { key: 'near', label: 'Near', cryptoName: 'eds-near-near protocol' },
+  { key: 'stellar', label: 'Stellar', cryptoName: 'Stellar' },
   { key: 'linea', label: 'Linea Mainnet', cryptoName: 'Linea Mainnet' },
   { key: 'sei', label: 'Sei', cryptoName: 'Sei' },
   { key: 'ton', label: 'The Open Network', cryptoName: 'The Open Network' },
-  { key: 'base', label: 'Base', cryptoName: 'Ethereum Mainnet' },
+  { key: 'base', label: 'Base', cryptoName: 'Base' },
   { key: 'bsc', label: 'BNB Smart Chain', cryptoName: 'eds-bnb-binance coin' },
   { key: 'unichain', label: 'Unichain', cryptoName: 'Unichain' },
   { key: 'arb', label: 'Arbitrum One', cryptoName: 'Arbitrum One' },
@@ -91,7 +94,12 @@ export function resolveWaasSubAddressCurrencyOption(
 export function resolveWaasSubAddressDefaultNetwork(
   option: WaasSubAddressCurrencyOption,
 ): WaasSubAddressCurrencyNetwork {
-  return option.networks?.[0] ?? WAAS_SUB_ADDRESS_NETWORK_OPTIONS[0]!;
+  const preferred =
+    option.networks?.find((network) => network.key === DEFAULT_MULTICHAIN_NETWORK_KEY)
+    ?? WAAS_SUB_ADDRESS_NETWORK_OPTIONS.find(
+      (network) => network.key === DEFAULT_MULTICHAIN_NETWORK_KEY,
+    );
+  return preferred ?? option.networks?.[0] ?? WAAS_SUB_ADDRESS_NETWORK_OPTIONS[0]!;
 }
 
 export function parseWaasSubAddressCurrencyRowIndex(currencyKey: string): number {

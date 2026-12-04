@@ -1,0 +1,36 @@
+.skidBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+  padding: var(--spacing-3) var(--spacing-6);
+  box-sizing: border-box;
+}
+
+.hint {
+  margin: 0;
+  color: var(--text-base-secondary);
+}
+
+.tokenList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tokenRow {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+.feeBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+  padding: var(--spacing-2) var(--spacing-3);
+  border-radius: var(--radius-sm);
+  background: var(--material-card-moderate);
+}

@@ -1,0 +1,170 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+/*
+ * box-doc 默认给 menuBody spacing-1；Tab / 列表 inset 由 filterHeader、list 的 padding 承担（列表禁 margin+width:100% 以免滚动区裁切右侧）。
+ */
+:global(.eds-flotation-menu--scene-address.eds-flotation-menu--box-doc)
+  :global(.eds-flotation-menu-body) {
+  padding: 0;
+}
+
+:global(.eds-flotation-menu--scene-address.eds-flotation-menu--scrollable-list)
+  :global(.eds-flotation-menu-body) {
+  flex: 0 1 auto;
+}
+
+:global(.eds-flotation-menu--scene-address.eds-flotation-menu--scrollable-list)
+  :global(.menuListOuter) {
+  flex: 0 1 auto;
+}
+
+:global(.eds-flotation-menu--scene-address.eds-flotation-menu--scrollable-list)
+  :global(.menuListScrollable) {
+  flex: 0 1 auto;
+}
+
+/* EgFlotationMenu #header：Tab 区在滚动区外固定；去掉 list-header 默认 gap。 */
+:global(.eds-flotation-menu--scene-address.eds-flotation-menu--list-header)
+  :global(.eds-flotation-menu-body) {
+  gap: 0;
+}
+
+/*
+ * list-header 下取消列表顶缘 scroll-fade（顶栏已固定）；底缘虚化保留。
+ * Flotation scroll-fade 为 CSS Module 局部类，按 menuBody 子结构命中列表滚动层。
+ */
+:global(.eds-flotation-menu--scene-address.eds-flotation-menu--list-header)
+  :global(.eds-flotation-menu-body)
+  > :global(div:nth-child(2))
+  > :global(div[class*='menuListScrollFadeTop']) {
+  -webkit-mask-image: linear-gradient(to top, transparent 0, #000 var(--spacing-2));
+  mask-image: linear-gradient(to top, transparent 0, #000 var(--spacing-2));
+}
+
+.filterHeader {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  flex-shrink: 0;
+  width: 100%;
+  gap: var(--spacing-0);
+  box-sizing: border-box;
+  background: linear-gradient(
+      0deg,
+      var(--material-same-white-quaternary) 0%,
+      var(--material-same-white-quaternary) 100%
+    ),
+    var(--effect-flotation-box);
+  background-blend-mode: normal, luminosity;
+  backdrop-filter: var(--eds-blur-bg);
+  -webkit-backdrop-filter: var(--eds-blur-bg);
+}
+
+.tabsHost {
+  width: 100%;
+  min-width: 0;
+  margin-top: var(--spacing-2);
+  padding-inline: var(--spacing-3);
+  box-sizing: border-box;
+}
+
+.headerDivider {
+  flex-shrink: 0;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  gap: var(--spacing-025);
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: var(--spacing-1);
+  box-sizing: border-box;
+}
+
+.groupBlock + .groupBlock {
+  margin-top: var(--spacing-1);
+}
+
+.groupHeader {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--spacing-1);
+  width: 100%;
+  min-width: 0;
+  padding: var(--spacing-1) var(--spacing-2) var(--spacing-05);
+  box-sizing: border-box;
+}
+
+.groupHeaderIcon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+  color: var(--status-success);
+}
+
+.groupHeaderLabel {
+  composes: typography-footnote-strong from global;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text-base-secondary);
+  white-space: nowrap;
+}
+
+.groupDivider {
+  flex-shrink: 0;
+  width: 100%;
+  padding-inline: var(--spacing-2);
+  box-sizing: border-box;
+}
+
+.rowContent {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-05);
+  width: 100%;
+  min-width: 0;
+}
+
+.rowMain {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-1);
+  width: 100%;
+  min-width: 0;
+}
+
+.address {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+
+.rowTags {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-1);
+  width: 100%;
+  min-width: 0;
+}

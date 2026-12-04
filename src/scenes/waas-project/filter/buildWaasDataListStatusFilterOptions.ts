@@ -72,7 +72,10 @@ export function buildWaasDataListStatusFilterOptions(
   fieldId: string,
   subAddressCurrency?: WaasSubAddressCurrencySelection,
 ): EgFilterFieldStatusOption[] {
-  if (menuItem === 'Sub-Address' && fieldId === 'addressStatus') {
+  if (
+    (menuItem === 'Sub-Address' || menuItem === 'Address')
+    && fieldId === 'addressStatus'
+  ) {
     return [...SUB_ADDRESS_STATUS_OPTIONS];
   }
   if (menuItem === 'Rule Configuration' && fieldId === 'ruleStatus') {

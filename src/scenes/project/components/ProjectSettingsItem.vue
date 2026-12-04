@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, useSlots } from 'vue';
 import { EgIcon } from '@eds/desktop-components';
 import { useAppI18n } from '@/composables/useAppI18n';
 import { useCopyableValue } from '@/composables/useCopyableValue';
@@ -8,21 +8,25 @@ import styles from './ProjectSettingsItem.module.css';
 
 const props = withDefaults(
   defineProps<{
-    label: string;
+    label?: string;
     value?: string;
     copyValue?: string;
     interactive?: boolean;
     showChevron?: boolean;
     reserveActionsSpace?: boolean;
     showValueCopy?: boolean;
+    /** inline：标签与值左右排列（钱包设置等）。 */
+    labelLayout?: 'stacked' | 'inline';
   }>(),
   {
+    label: '',
     value: undefined,
     copyValue: undefined,
     interactive: false,
     showChevron: true,
     reserveActionsSpace: true,
     showValueCopy: false,
+    labelLayout: 'stacked',
   },
 );
 
@@ -32,6 +36,15 @@ const emit = defineEmits<{
 
 const { ui } = useAppI18n();
 const { copied, copyValue } = useCopyableValue();
+const slots = useSlots();
+
+const showActionsRegion = computed(
+  () => props.reserveActionsSpace || Boolean(slots.actions) || (props.interactive && props.showChevron),
+);
+
+const inlineActionsPushEnd = computed(
+  () => props.labelLayout === 'inline' && !slots.value,
+);
 
 const textToCopy = computed(() => props.copyValue ?? props.value);
 const rowCopyable = computed(() => Boolean(props.showValueCopy && textToCopy.value));
@@ -61,7 +74,52 @@ function onRootKeydown(event: KeyboardEvent) {
 </script>
 
 <template>
-  <div :class="styles.itemShell">
+  <div
+    v-if="labelLayout === 'inline'"
+    :class="[
+      styles.root,
+      styles.rootInline,
+      interactive && !rowCopyable && styles.rootInteractive,
+    ]"
+    :role="interactive ? 'button' : undefined"
+    :tabindex="interactive ? 0 : undefined"
+    @click="onRootClick"
+    @keydown="onRootKeydown"
+  >
+    <div v-if="$slots.label" :class="inlineActionsPushEnd && styles.labelInlineGrow">
+      <slot name="label" />
+    </div>
+    <span
+      v-else-if="label"
+      :class="[styles.labelInline, inlineActionsPushEnd && styles.labelInlineGrow]"
+    >
+      {{ label }}
+    </span>
+    <div v-if="$slots.value" :class="styles.inlineValue">
+      <slot name="value" />
+    </div>
+    <div
+      v-if="$slots.actions || (interactive && showChevron)"
+      :class="[styles.inlineActionsCluster, styles.actions]"
+      @click.stop
+    >
+      <slot name="actions" />
+      <EgIcon
+        v-if="interactive && showChevron"
+        :class="styles.chevron"
+        name="eds-arrow-right-mini-ios"
+        size="md"
+        aria-hidden="true"
+      />
+    </div>
+    <div
+      v-else-if="showActionsRegion"
+      :class="[styles.actions, styles.actionsEmpty]"
+      aria-hidden="true"
+    />
+  </div>
+
+  <div v-else :class="styles.itemShell">
     <div
       :class="[
         styles.root,
@@ -75,7 +133,7 @@ function onRootKeydown(event: KeyboardEvent) {
       @keydown="onRootKeydown"
     >
       <div :class="styles.dataCombo">
-        <span :class="styles.label">{{ label }}</span>
+        <span v-if="label" :class="styles.label">{{ label }}</span>
         <div :class="styles.valueRow">
           <slot name="value">
             <span v-if="value" :class="styles.valueRaw">
@@ -97,7 +155,7 @@ function onRootKeydown(event: KeyboardEvent) {
         </div>
       </div>
       <div
-        v-if="reserveActionsSpace || $slots.actions || (interactive && showChevron)"
+        v-if="showActionsRegion"
         :class="[styles.actions, !($slots.actions || (interactive && showChevron)) && styles.actionsEmpty]"
         @click.stop
       >
@@ -105,8 +163,8 @@ function onRootKeydown(event: KeyboardEvent) {
         <EgIcon
           v-if="interactive && showChevron"
           :class="styles.chevron"
-          name="eds-chevron-right"
-          size="sm"
+          name="eds-arrow-right-mini-ios"
+          size="md"
         />
       </div>
     </div>

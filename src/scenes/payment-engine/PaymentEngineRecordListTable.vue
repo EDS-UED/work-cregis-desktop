@@ -66,6 +66,10 @@ import WaasListFieldRuleCreatorTime from '@/scenes/waas-project/list-field/WaasL
 import WaasListFieldRuleNameId from '@/scenes/waas-project/list-field/WaasListFieldRuleNameId.vue';
 import WaasListFieldRuleStatus from '@/scenes/waas-project/list-field/WaasListFieldRuleStatus.vue';
 import WaasListFieldSubAddressMeta from '@/scenes/waas-project/list-field/WaasListFieldSubAddressMeta.vue';
+import WalletListFieldAddressMeta from '@/scenes/wallet/list-field/WalletListFieldAddressMeta.vue';
+import WalletListFieldSubAddressActions from '@/scenes/wallet/list-field/WalletListFieldSubAddressActions.vue';
+import { shouldShowStellarXrplTrustlineMissingTag } from '@/scenes/shared/stellarXrpl/stellarXrplCurrencyContext';
+import { useWalletAddressDefaultTags } from '@/scenes/wallet/useWalletAddressDefaultTags';
 import WaasListFieldSubAddressActions from '@/scenes/waas-project/list-field/WaasListFieldSubAddressActions.vue';
 import WaasListFieldProcessingAmount from '@/scenes/waas-project/list-field/WaasListFieldProcessingAmount.vue';
 import WaasListFieldProcessingActions from '@/scenes/waas-project/list-field/WaasListFieldProcessingActions.vue';
@@ -200,6 +204,26 @@ const { dataListColumnLabel, timezoneRevision } = useDataListColumnLabel('user')
 
 function recordRow(data: DataListItem): PaymentEngineRecordRow {
   return data as PaymentEngineRecordRow;
+}
+
+const {
+  defaultPaymentRowId,
+  defaultReceivingRowId,
+  resolveWalletAddressShowDefaultPayment,
+  resolveWalletAddressShowDefaultPayout,
+} = useWalletAddressDefaultTags();
+
+function walletAddressShowDefaultPayment(row: PaymentEngineRecordRow): boolean {
+  void defaultPaymentRowId.value;
+  return resolveWalletAddressShowDefaultPayment(
+    row.id,
+    Boolean(row.walletAddressDefaultPayment),
+  );
+}
+
+function walletAddressShowDefaultPayout(row: PaymentEngineRecordRow): boolean {
+  void defaultReceivingRowId.value;
+  return resolveWalletAddressShowDefaultPayout(row.id, Boolean(row.walletAddressDefaultPayout));
 }
 
 function statusCustomize(row: PaymentEngineRecordRow): Record<string, unknown> {
@@ -589,8 +613,17 @@ function resolveColumnFlexGrow(column: PaymentEngineRecordColumnConfig): boolean
             </template>
 
             <template #default="{ data }">
+              <WalletListFieldSubAddressActions
+                v-if="column.key === 'subAddressActions' && menuItem === 'Address'"
+                :row-id="recordRow(data).id"
+                :currency-symbol="recordRow(data).orderSymbol ?? 'BTC'"
+                :network-label="recordRow(data).currencyNetwork ?? recordRow(data).networkLabel ?? ''"
+                :address="recordRow(data).walletFromAddress ?? recordRow(data).id"
+                :alias="recordRow(data).walletFromAlias"
+                :record-row="recordRow(data)"
+              />
               <WaasListFieldSubAddressActions
-                v-if="column.key === 'subAddressActions' && menuItem === 'Sub-Address'"
+                v-else-if="column.key === 'subAddressActions' && menuItem === 'Sub-Address'"
               />
 
               <WaasListFieldRuleActions
@@ -1197,7 +1230,31 @@ function resolveColumnFlexGrow(column: PaymentEngineRecordColumnConfig): boolean
               </template>
 
               <template v-else-if="column.key === 'subAddressMeta'">
+                <WalletListFieldAddressMeta
+                  v-if="menuItem === 'Address'"
+                  :row-id="recordRow(data).id"
+                  :address="recordRow(data).walletFromAddress ?? recordRow(data).id"
+                  :available-amount="
+                    recordRow(data).subAddressAvailableAmount
+                      ?? recordRow(data).subAddressBalance
+                      ?? recordRow(data).orderAmount
+                  "
+                  :processing-amount="recordRow(data).subAddressProcessingAmount ?? '0'"
+                  :tag-label="recordRow(data).walletFromAlias"
+                  :show-default-payout="walletAddressShowDefaultPayout(recordRow(data))"
+                  :show-default-payment="walletAddressShowDefaultPayment(recordRow(data))"
+                  :segwit-tag-key="recordRow(data).walletAddressSegwitTagKey"
+                  :show-inactive-tag="recordRow(data).nonEvmActivationStatus === 'inactive'"
+                  :show-trustline-missing-tag="
+                    shouldShowStellarXrplTrustlineMissingTag(
+                      recordRow(data).nonEvmTrustlineStatus,
+                      recordRow(data).orderSymbol ?? '',
+                      recordRow(data).networkLabel,
+                    )
+                  "
+                />
                 <WaasListFieldSubAddressMeta
+                  v-else
                   :address="recordRow(data).walletFromAddress ?? recordRow(data).id"
                   :balance="recordRow(data).subAddressBalance ?? recordRow(data).orderAmount"
                   :symbol="recordRow(data).orderSymbol ?? 'BTC'"

@@ -35,6 +35,7 @@ const PROFILE_KIND_BY_FAMILY: Record<CryptoAddressFamily, MinerFeeProfileKind> =
   trx: 'tron',
   sol: 'ton-xrp',
   sui: 'ton-xrp',
+  xlm: 'ton-xrp',
 };
 
 const DEFAULT_MINER_FEE_PROFILE_KIND: MinerFeeProfileKind = 'evm';

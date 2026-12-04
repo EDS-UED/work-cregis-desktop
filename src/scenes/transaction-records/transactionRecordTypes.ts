@@ -29,4 +29,6 @@ export type TransactionRecordRow = {
   collectionNumber?: string;
   amount: string;
   fiatAmount: string;
+  /** 建立资产信任 · 多币种符号（展示态，非 i18n）。 */
+  trustlineTokenSymbols?: string[];
 };

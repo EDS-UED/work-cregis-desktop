@@ -237,6 +237,20 @@ export type PaymentEngineRecordRow = {
   completionTime?: string;
   /** WaaS 子地址 · 可用余额（展示态数值，不含符号）。 */
   subAddressBalance?: string;
+  /** 钱包 · 地址列表 · 可用 / 处理中数量（展示态数值，不含符号）。 */
+  subAddressAvailableAmount?: string;
+  subAddressProcessingAmount?: string;
+  /** 钱包 · 地址列表 · 默认收款 / 默认付款标记。 */
+  walletAddressDefaultPayout?: boolean;
+  walletAddressDefaultPayment?: boolean;
+  /** 钱包 · BTC 隔离见证形态（catalog · Nested / Native SegWit）。 */
+  walletAddressSegwitTagKey?: 'Nested SegWit' | 'Native SegWit';
+  /** Stellar / XRPL · 账户激活（未激活列表 Tag）。 */
+  nonEvmActivationStatus?: 'inactive' | 'active';
+  /** Stellar / XRPL 代币 · 资产信任状态。 */
+  nonEvmTrustlineStatus?: 'missing' | 'established';
+  /** Stellar / XRPL 网络（演示 / API 真源）。 */
+  nonEvmLedger?: 'stellar' | 'xrpl';
   /** WaaS 交易记录 · 交易类型 i18n key。 */
   transactionTypeKey?: string;
   /** WaaS 提币记录 · 类型 i18n key（API / Manual Operation）。 */

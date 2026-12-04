@@ -286,6 +286,7 @@ export function buildWaasDataListFilterRowSnapshot(
 ): EgFilterRowSnapshot {
   switch (menuItem) {
     case 'Sub-Address':
+    case 'Address':
       return buildSubAddressSnapshot(rowIndex, row, menuItem);
     case 'Wallet Payout':
       return buildWalletPayoutSnapshot(rowIndex, row, menuItem);

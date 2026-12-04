@@ -37,7 +37,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: EDS-UED/eds-desktop
-          ref: 715fb030c10ddb671961edfe19b6923707ebbf1f
+          ref: eae26bf85290aac50df576f6976a8cf4b768746b
           fetch-depth: 0
           path: eds-desktop
 

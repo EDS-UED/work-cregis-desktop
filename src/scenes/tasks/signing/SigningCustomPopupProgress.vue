@@ -68,7 +68,7 @@ function connectorClass(
             <EgIcon
               v-else-if="step.state === 'done'"
               :class="styles.stepIconDoneTick"
-              name="oval-tick-mini"
+              name="eds-tick-mini"
               size="sm"
               fit
             />

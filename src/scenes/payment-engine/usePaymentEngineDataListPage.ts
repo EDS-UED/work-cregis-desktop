@@ -263,6 +263,11 @@ export function usePaymentEngineDataListPage<T>(options: {
         (button) => button.key === 'refresh' || button.key === 'addNew',
       );
     }
+    if (preset === 'filter-add') {
+      return toolbarActionButtons.value.filter(
+        (button) => button.key === 'filter' || button.key === 'addNew',
+      );
+    }
     if (preset === 'batch-filter-refresh') {
       return toolbarActionButtons.value.filter(
         (button) => button.key === 'filter' || button.key === 'refresh',
@@ -278,6 +283,7 @@ export function usePaymentEngineDataListPage<T>(options: {
       || preset === 'filter-refresh-add'
       || preset === 'filter-refresh-add-export'
       || preset === 'refresh-add'
+      || preset === 'filter-add'
     ) {
       return false;
     }

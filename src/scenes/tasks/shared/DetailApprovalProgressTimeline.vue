@@ -79,13 +79,12 @@ async function onCopyAutomationRule(
             v-if="markerVisual(step) === 'processing'"
             :class="styles.markerMotionProcessing"
           />
-          <EgIcon
+          <span
             v-else-if="markerVisual(step) === 'completed'"
             :class="styles.markerCompletedGlyph"
-            name="oval-tick-mini"
-            size="sm"
-            fit
-          />
+          >
+            <EgIcon name="eds-tick-mini" size="sm" fit />
+          </span>
           <EgIcon
             v-else-if="markerVisual(step) === 'withdrawn'"
             :class="styles.markerWithdrawnGlyph"
