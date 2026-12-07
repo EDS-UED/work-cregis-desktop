@@ -75,6 +75,18 @@ const showListEmpty = computed(() => activeTabRows.value.length === 0);
 const inactiveTagLabel = computed(() => ui('Address Not Activated'));
 const trustlineTagLabel = computed(() => ui('Trustline Not Established'));
 
+/** EgFlotation width-mode=trigger：maxWidth 不得大于 width，否则 shell 走 max-content 撑开（须与触发器等宽）。 */
+const resolvedMenuMaxWidth = computed(() => {
+  if (
+    props.menuWidthMode === 'fixed'
+    && props.menuWidth != null
+    && props.menuWidth > 0
+  ) {
+    return props.menuWidth;
+  }
+  return ADDRESS_DROPDOWN_MENU_MAX_WIDTH;
+});
+
 let recipientPickInFlight = false;
 
 function pickRow(row: WalletSendRecipientPickerRow) {
@@ -124,7 +136,7 @@ defineExpose({
     panel-radius="radius-md"
     :width-mode="menuWidthMode"
     :width="menuWidth"
-    :max-width="ADDRESS_DROPDOWN_MENU_MAX_WIDTH"
+    :max-width="resolvedMenuMaxWidth"
     height-mode="adaptive"
     :max-height="ADDRESS_DROPDOWN_MENU_MAX_HEIGHT"
     :show-add="false"

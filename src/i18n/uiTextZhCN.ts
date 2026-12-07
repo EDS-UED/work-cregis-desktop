@@ -1257,9 +1257,9 @@ export const UI_TEXT_ZH_CN: Record<string, string> = {
   'Stellar Xrpl Send Recipient Inactive Min Native':
     '接收方地址尚未激活，本次转账不能小于 {amount} {unit}',
   'Stellar Xrpl Send Recipient Inactive Token':
-    '接收方地址尚未激活，无法接收该资产。请联系接收方先激活地址后再进行转账。了解更多',
+    '接收方地址尚未激活，无法接收该资产。请联系接收方先激活地址后再进行转账。',
   'Stellar Xrpl Send Recipient Trustline Missing':
-    '接收方地址尚未与 {token} 建立资产信任关系，无法接收该资产。请联系收款方先建立资产信任关系后再进行转账。了解更多',
+    '接收方地址尚未与 {token} 建立资产信任关系，无法接收该资产。请联系收款方先建立资产信任关系后再进行转账。',
   'Signing batch ineligible address not activated': '地址未激活',
   'Signing batch ineligible trustline not established': '未建立资产信任',
   'Signing receiver sign blocked blacklist': '地址为黑名单',

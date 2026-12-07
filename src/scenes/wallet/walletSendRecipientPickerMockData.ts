@@ -1,4 +1,5 @@
 import { resolvePaymentEngineRecordRowCount } from '@/scenes/payment-engine/paymentEngineOrderRecordData';
+import type { PaymentEngineRecordRow } from '@/scenes/payment-engine/paymentEngineRecordConfigs';
 import { buildRiskControlRecordRows } from '@/scenes/risk-control/riskControlRecordData';
 import { matchesEgFilterCurrencyValue } from '@/scenes/shared/applyEgFilterConditions';
 import { shouldShowStellarXrplTrustlineMissingTag } from '@/scenes/shared/stellarXrpl/stellarXrplCurrencyContext';
@@ -38,6 +39,22 @@ export const WALLET_SEND_RECIPIENT_PICKER_TABS: readonly WalletSendRecipientPick
 /**
  * 风控「白名单」同源行，按发送页已选币种 + 网络过滤（与地址簿列表 EgFilter 币种条件一致）。
  */
+function normalizeRecipientPickerAddress(address: string): string {
+  return address.trim().toLowerCase();
+}
+
+export function findWalletSendRecipientAddressBookRow(
+  currencyId: string | null,
+  networkId: string | null,
+  address: string,
+): WalletSendRecipientPickerRow | undefined {
+  const normalized = normalizeRecipientPickerAddress(address);
+  if (!normalized) return undefined;
+  return listWalletSendRecipientAddressBookRows(currencyId, networkId).find(
+    (row) => normalizeRecipientPickerAddress(row.address) === normalized,
+  );
+}
+
 export function listWalletSendRecipientAddressBookRows(
   currencyId: string | null,
   networkId: string | null,
@@ -72,6 +89,29 @@ export function listWalletSendRecipientAddressBookRows(
       };
     })
     .filter((row) => Boolean(row.address));
+}
+
+export function findRiskControlWhitelistRecordByRecipientAddress(
+  currencyId: string | null,
+  networkId: string | null,
+  address: string,
+  count = resolvePaymentEngineRecordRowCount('Whitelist'),
+): PaymentEngineRecordRow | undefined {
+  const normalized = normalizeRecipientPickerAddress(address);
+  if (!normalized || !currencyId?.trim() || !networkId?.trim()) return undefined;
+  const currencyFilterValueKey = `${currencyId.trim()}:${networkId.trim()}`;
+
+  return buildRiskControlRecordRows('Whitelist', count).find((row) => {
+    const rowAddress = row.walletToAddress?.trim();
+    if (!rowAddress || normalizeRecipientPickerAddress(rowAddress) !== normalized) {
+      return false;
+    }
+    return matchesEgFilterCurrencyValue(
+      row.currencySymbol ?? row.orderSymbol,
+      row.currencyNetwork,
+      currencyFilterValueKey,
+    );
+  });
 }
 
 export const WALLET_SEND_RECIPIENT_INTERNAL_GROUPS: readonly WalletSendRecipientPickerGroup[] = [

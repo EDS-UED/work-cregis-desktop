@@ -11,7 +11,10 @@ import {
   resolveWalletSendAddressCurrencySelection,
   type WalletSendEndpoint,
 } from './walletSendMockData';
-import { listWalletSendRecipientAddressBookRows } from './walletSendRecipientPickerMockData';
+import {
+  findRiskControlWhitelistRecordByRecipientAddress,
+  findWalletSendRecipientAddressBookRow,
+} from './walletSendRecipientPickerMockData';
 
 export type WalletSendRecipientDisplayMeta = Pick<
   WalletSendEndpoint,
@@ -49,6 +52,19 @@ export function resolveWalletSendEndpointStellarContext(
 
   const normalized = normalizeAddress(address);
   if (normalized) {
+    const whitelistRow = findRiskControlWhitelistRecordByRecipientAddress(
+      currencyId,
+      networkId,
+      address,
+    );
+    if (whitelistRow) {
+      return resolveStellarXrplContextFromRecordRow(
+        whitelistRow,
+        selection.symbol,
+        selection.networkLabel,
+      );
+    }
+
     const rowByAddress = buildWalletAddressRecordRows(undefined, selection).find(
       (candidate) => normalizeAddress(String(candidate.walletFromAddress ?? '')) === normalized,
     );
@@ -80,6 +96,14 @@ export function resolveWalletSendRecipientDisplayMeta(
   networkId: string | null,
   address: string,
 ): WalletSendRecipientDisplayMeta {
+  const bookRow = findWalletSendRecipientAddressBookRow(currencyId, networkId, address);
+  if (bookRow) {
+    return {
+      showInactiveTag: Boolean(bookRow.showInactiveTag),
+      showTrustlineMissingTag: Boolean(bookRow.showTrustlineMissingTag),
+    };
+  }
+
   const selection = resolveWalletSendAddressCurrencySelection(currencyId, networkId);
   if (!selection) {
     return { showInactiveTag: false, showTrustlineMissingTag: false };

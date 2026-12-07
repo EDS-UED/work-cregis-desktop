@@ -74,6 +74,10 @@ import {
 } from './walletShellNavigation';
 import WalletSendSenderPickerMenu from './WalletSendSenderPickerMenu.vue';
 import WalletSendRecipientAddressPickerMenu from './WalletSendRecipientAddressPickerMenu.vue';
+import {
+  findRiskControlWhitelistRecordByRecipientAddress,
+  findWalletSendRecipientAddressBookRow,
+} from './walletSendRecipientPickerMockData';
 import { WALLET_ASSETS_MENU_ITEM } from './walletMenuData';
 import {
   walletSendQaApiRegistry,
@@ -294,6 +298,18 @@ const recipientDisplayMeta = computed(() =>
     recipientAddress.value,
   ),
 );
+
+/** 地址簿选行后：内联未激活 / 信任线 Tag（与浮层菜单同源；点「确定」不丢）。 */
+const recipientShowInlineEndpointStatusTags = computed(() => {
+  if (!recipientAddressConfirmed.value || recipientComposerOpen.value) {
+    return false;
+  }
+  if (!recipientShowEndpointStatusTags.value) return false;
+  return Boolean(
+    recipientDisplayMeta.value.showInactiveTag
+    || recipientDisplayMeta.value.showTrustlineMissingTag,
+  );
+});
 
 const senderRowMeta = computed((): WalletSendEndpoint | null => {
   const sender = effectiveSender.value;
@@ -858,7 +874,16 @@ function confirmRecipientAddress() {
   recipientAddress.value = recipientAddress.value.trim();
   recipientAlias.value = '';
   recipientAliasFromPicker.value = false;
-  recipientShowEndpointStatusTags.value = false;
+  if (recipientShowEndpointStatusTags.value) {
+    const bookRow = findWalletSendRecipientAddressBookRow(
+      selectedCurrencyId.value,
+      selectedNetworkId.value,
+      recipientAddress.value,
+    );
+    recipientShowEndpointStatusTags.value = Boolean(
+      bookRow?.showInactiveTag || bookRow?.showTrustlineMissingTag,
+    );
+  }
   recipientAddressConfirmed.value = Boolean(recipientAddress.value);
   recipientComposerOpen.value = false;
   recipientAddressEntryEngaged.value = false;
@@ -1270,7 +1295,12 @@ function onEstablishRecipientTrustline() {
     selectedNetworkId.value,
   );
   const normalized = address.toLowerCase();
-  const row =
+  const whitelistRow = findRiskControlWhitelistRecordByRecipientAddress(
+    selectedCurrencyId.value,
+    selectedNetworkId.value,
+    address,
+  );
+  const walletRow =
     selection
       ? buildWalletAddressRecordRows(undefined, selection).find(
           (candidate) =>
@@ -1280,7 +1310,7 @@ function onEstablishRecipientTrustline() {
         )
       : undefined;
   stellarXrplFlow.openTrustline({
-    rowId: row?.id ?? `wallet-send-recipient:${address}`,
+    rowId: whitelistRow?.id ?? walletRow?.id ?? `wallet-send-recipient:${address}`,
     address,
     alias: recipientAlias.value.trim() || undefined,
     context,
@@ -1796,10 +1826,8 @@ onBeforeUnmount(() => {
                               />
                               <EgTag
                                 v-if="
-                                  recipientShowEndpointStatusTags
+                                  recipientShowInlineEndpointStatusTags
                                     && recipientDisplayMeta.showInactiveTag
-                                    && recipientAddressConfirmed
-                                    && !recipientComposerOpen
                                 "
                                 :class="styles.endpointInlineTag"
                                 family="system"
@@ -1810,10 +1838,8 @@ onBeforeUnmount(() => {
                               </EgTag>
                               <EgTag
                                 v-if="
-                                  recipientShowEndpointStatusTags
+                                  recipientShowInlineEndpointStatusTags
                                     && recipientDisplayMeta.showTrustlineMissingTag
-                                    && recipientAddressConfirmed
-                                    && !recipientComposerOpen
                                 "
                                 :class="styles.endpointInlineTag"
                                 family="system"
