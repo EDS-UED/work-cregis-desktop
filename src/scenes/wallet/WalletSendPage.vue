@@ -758,6 +758,7 @@ function onWalletSendContentPointerDownCapture(event: PointerEvent) {
 
 function onWalletSendScrollDismissPickers() {
   dismissWalletSendEndpointPickers();
+  dismissWalletSendAddressHoverTooltips();
 }
 
 function onRecipientComposerFocusOut(event: FocusEvent) {
@@ -930,13 +931,13 @@ function onRecipientPickerSelect(payload: {
 function onRecipientPickerOpen() {
   closeSenderAddressPicker();
   recipientPickerOpen.value = true;
-  dismissSenderAddressHoverTooltip();
+  dismissWalletSendAddressHoverTooltips();
   recipientPickerMenuRef.value?.onPickerOpened();
 }
 
 function onRecipientPickerClose() {
   recipientPickerOpen.value = false;
-  dismissSenderAddressHoverTooltip();
+  dismissWalletSendAddressHoverTooltips();
   if (retainRecipientFocusDuringPickerClose) return;
   if (document.activeElement !== recipientInputRef.value) {
     recipientComposerOpen.value = false;
@@ -1024,14 +1025,19 @@ function onSenderSelect(senderId: string) {
   });
 }
 
-/** 发送方行内地址 hover Tooltip 与 EgFlotation click 同屏；打开下拉前关掉 hover（对齐 Filter 时间范围）。 */
-function dismissSenderAddressHoverTooltip() {
+/** 发送 / 接收地址 hover Tooltip 与 EgFlotation click 同屏；打开下拉或点下层前关掉（对齐 Filter 时间范围）。 */
+function dismissWalletSendAddressHoverTooltips() {
   closeBarBlockingAnchoredTooltips();
 }
 
 function isWalletSendSenderAddressHoverTooltipNode(node: Node | null): boolean {
   if (!(node instanceof Element)) return false;
   return Boolean(node.closest('.wallet-send-sender-address-hover-tooltip'));
+}
+
+function isWalletSendRecipientAddressHoverTooltipNode(node: Node | null): boolean {
+  if (!(node instanceof Element)) return false;
+  return Boolean(node.closest('.wallet-send-recipient-address-hover-tooltip'));
 }
 
 /**
@@ -1043,19 +1049,27 @@ function onSenderRowTriggerMouseLeave(event: MouseEvent) {
   if (related instanceof Node && isWalletSendSenderAddressHoverTooltipNode(related)) {
     return;
   }
-  dismissSenderAddressHoverTooltip();
+  dismissWalletSendAddressHoverTooltips();
+}
+
+function onRecipientRowTriggerMouseLeave(event: MouseEvent) {
+  const related = event.relatedTarget;
+  if (related instanceof Node && isWalletSendRecipientAddressHoverTooltipNode(related)) {
+    return;
+  }
+  dismissWalletSendAddressHoverTooltips();
 }
 
 function onSenderPickerOpen() {
   closeRecipientAddressPicker();
   senderPickerOpen.value = true;
-  dismissSenderAddressHoverTooltip();
+  dismissWalletSendAddressHoverTooltips();
   senderPickerMenuRef.value?.onPickerOpened();
 }
 
 function onSenderPickerClose() {
   senderPickerOpen.value = false;
-  dismissSenderAddressHoverTooltip();
+  dismissWalletSendAddressHoverTooltips();
   senderPickerMenuRef.value?.onPickerClosed();
 }
 
@@ -1625,7 +1639,7 @@ onBeforeUnmount(() => {
                           role="button"
                           tabindex="0"
                           :aria-expanded="expanded"
-                          @mousedown="dismissSenderAddressHoverTooltip"
+                          @mousedown="dismissWalletSendAddressHoverTooltips"
                           @mouseleave="onSenderRowTriggerMouseLeave"
                         >
                           <div :class="styles.roleCol">
@@ -1771,7 +1785,8 @@ onBeforeUnmount(() => {
                             styles.recipientPickerTrigger,
                           ]"
                           data-wallet-send-recipient-row-trigger
-                          @mouseenter="dismissSenderAddressHoverTooltip"
+                          @mouseenter="dismissWalletSendAddressHoverTooltips"
+                          @mouseleave="onRecipientRowTriggerMouseLeave"
                           @pointerdown.capture="onRecipientCardPointerDown"
                         >
                           <div :class="styles.roleCol">
@@ -1807,6 +1822,7 @@ onBeforeUnmount(() => {
                                 enable-hover-tooltip
                                 :tooltip-disabled="recipientPickerOpen"
                                 tooltip-placement="bottom"
+                                tooltip-panel-scope-class="wallet-send-recipient-address-hover-tooltip"
                               />
                               <input
                                 v-else

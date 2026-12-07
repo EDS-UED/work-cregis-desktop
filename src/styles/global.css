@@ -152,9 +152,21 @@ body > [id^='eds-tooltip-v-'],
 body [id^='eds-tooltip-v-'].eds-overflow-text-tooltip .eds-tooltip-panel,
 body [id^='eds-tooltip-v-'][class*='overflowTooltip'] .eds-tooltip-panel,
 body [id^='eds-tooltip-v-'][class*='headerOverflowTooltip'] .eds-tooltip-panel,
-/* 钱包 · 发送页：发送方地址 hover 全文浮层须压在接收方 click 地址簿之上，离开触发区后正常离场。 */
+/* 钱包 · 发送页：地址 hover 全文浮层；离场/未 active 时穿透，避免挡下层 EgFlotation / 表单。 */
 body > [id^='eds-tooltip-v-'].wallet-send-sender-address-hover-tooltip {
   z-index: 1102;
+}
+
+body > [id^='eds-tooltip-v-'].wallet-send-recipient-address-hover-tooltip {
+  z-index: 1101;
+}
+
+body
+  > [id^='eds-tooltip-v-']:is(
+    .wallet-send-sender-address-hover-tooltip,
+    .wallet-send-recipient-address-hover-tooltip
+  ):not(:has(.glassMicroFloatHostActive)) {
+  pointer-events: none;
 }
 
 body [id^='eds-tooltip-v-'] .eds-overflow-text-tooltip .eds-tooltip-panel {
@@ -407,10 +419,16 @@ body > [data-dev-inspect-teleport-host] {
  * 离场动画 inner 带 floatingInnerPassThrough，:has 不匹配故不拦截。
  * 多签邀请关闭/离场时须穿透至浮标（1101），见 multiSignInvitationPanel.css。
  */
-body > [id^='eds-tooltip-v-'] > div:first-child:has(> :not([class*='floatingInnerPassThrough'])),
+body
+  > [id^='eds-tooltip-v-']
+  > div:first-child:not([class*='floatingInnerPassThrough']):has(
+    > :not([class*='floatingInnerPassThrough'])
+  ),
 .app-preview
   > [id^='eds-tooltip-v-']:not(:has(.multi-sign-invitation-panel-root))
-  > div:first-child:has(> :not([class*='floatingInnerPassThrough'])) {
+  > div:first-child:not([class*='floatingInnerPassThrough']):has(
+    > :not([class*='floatingInnerPassThrough'])
+  ) {
   pointer-events: auto;
 }
 

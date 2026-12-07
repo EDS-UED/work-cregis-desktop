@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import {
-  EgButton,
   EgCrypto,
-  EgCryptoTooltip,
+  EgNetworkTooltip,
   EgFormSubmission,
+  EgButton,
   EgIcon,
   EgTag,
   EgLayout,
@@ -14,10 +14,12 @@ import {
   closeAllAnchoredTooltips,
   type CryptoName,
 } from '@eds/desktop-components';
-import { parseFilterCurrencyValue } from '@eds/desktop-components/organisms/filter/filterCurrencyPresets';
 import StellarXrplTrustlineSkidPanel from '@/scenes/shared/stellarXrpl/StellarXrplTrustlineSkidPanel.vue';
 import { useStellarXrplTrustlineSkidHost } from '@/scenes/shared/stellarXrpl/useStellarXrplTrustlineSkidHost';
-import { buildWalletSendCurrencyNetworkFilterOptions } from './buildWalletReceiveCurrencyFilterOptions';
+import {
+  buildWalletSendNetworkTooltipOptions,
+  resolveWalletSendCurrencyIdForNetworkKey,
+} from './buildWalletReceiveCurrencyFilterOptions';
 import { useAppI18n } from '@/composables/useAppI18n';
 import { useCopyableValue } from '@/composables/useCopyableValue';
 import { useScrollChromeScrim } from '@/scenes/tasks/shared/useScrollChromeScrim';
@@ -34,6 +36,10 @@ import {
   resolveWalletReceiveAddressSubmission,
   resolveWalletReceiveStellarXrplContext,
 } from './walletReceiveStellarXrplContext';
+import {
+  walletReceiveQaApiRegistry,
+  type WalletReceiveQaScenario,
+} from './walletReceiveQaApi';
 import styles from './WalletReceivePage.module.css';
 
 const { ui } = useAppI18n();
@@ -49,60 +55,41 @@ const { canScroll, topScrim, update } = useScrollChromeScrim(scrollRef, {
 
 const toolbarScrimActive = computed(() => canScroll.value && topScrim.value);
 
-const walletReceiveCurrencyOptions = buildWalletSendCurrencyNetworkFilterOptions();
+const walletReceiveNetworkOptions = buildWalletSendNetworkTooltipOptions();
 
 const selectedCurrencyId = ref<string | null>(null);
 const selectedNetworkId = ref<string | null>(null);
 
-const applyingCurrencyNetworkPickerSync = ref(false);
+/** EgNetworkTooltip 写 network 并推导币种（接收步仅选网络）。 */
+const applyingReceiveNetworkPickerSync = ref(false);
 
-const currencyNetworkPickerValue = computed({
-  get: () => {
-    const currencyId = selectedCurrencyId.value ?? '';
-    const networkId = selectedNetworkId.value ?? '';
-    if (!currencyId) return '';
-    if (!networkId) return currencyId;
-    return `${currencyId}:${networkId}`;
-  },
+const receiveNetworkPickerValue = computed({
+  get: () => selectedNetworkId.value ?? '',
   set: (raw: string) => {
-    const { currencyId, networkKey } = parseFilterCurrencyValue(raw);
-    const nextCurrency = currencyId.trim() || null;
-    const nextNetwork = networkKey.trim() || null;
-
-    if (!nextCurrency) {
-      selectedCurrencyId.value = null;
+    const nextNetwork = raw.trim() || null;
+    if (!nextNetwork) {
       selectedNetworkId.value = null;
       return;
     }
 
-    const currencyChanged = nextCurrency !== selectedCurrencyId.value;
+    if (nextNetwork === selectedNetworkId.value) return;
 
-    if (!currencyChanged && nextNetwork) {
-      selectedNetworkId.value = nextNetwork;
-      return;
-    }
+    const currentCurrency = selectedCurrencyId.value;
+    const networkValidForCurrency =
+      Boolean(currentCurrency)
+      && resolveWalletReceiveNetworkOptions(currentCurrency).some(
+        (row) => row.id === nextNetwork,
+      );
+    const nextCurrency = networkValidForCurrency
+      ? currentCurrency
+      : resolveWalletSendCurrencyIdForNetworkKey(nextNetwork);
 
-    applyingCurrencyNetworkPickerSync.value = true;
+    applyingReceiveNetworkPickerSync.value = true;
     try {
-      if (nextNetwork) {
-        selectedNetworkId.value = nextNetwork;
-        selectedCurrencyId.value = nextCurrency;
-        return;
-      }
-
-      selectedCurrencyId.value = nextCurrency;
-
-      const preset = resolveWalletReceiveCurrencyPreset(nextCurrency);
-      if (preset?.multiChain) {
-        selectedNetworkId.value = null;
-        return;
-      }
-
-      const options = resolveWalletReceiveNetworkOptions(nextCurrency);
-      selectedNetworkId.value =
-        options.length === 1 ? options[0]?.id ?? null : null;
+      if (nextCurrency) selectedCurrencyId.value = nextCurrency;
+      selectedNetworkId.value = nextNetwork;
     } finally {
-      applyingCurrencyNetworkPickerSync.value = false;
+      applyingReceiveNetworkPickerSync.value = false;
     }
   },
 });
@@ -198,7 +185,7 @@ const receiveSteps = computed(() => {
   return [
     {
       id: 'currencyNetwork',
-      label: ui('Wallet Receive Select Currency'),
+      label: ui('Wallet Receive Select Network'),
       marker: markerFor(0),
     },
     {
@@ -210,7 +197,7 @@ const receiveSteps = computed(() => {
 });
 
 watch(selectedCurrencyId, (currencyId, prevCurrencyId) => {
-  if (applyingReceivePrefill.value || applyingCurrencyNetworkPickerSync.value) return;
+  if (applyingReceivePrefill.value || applyingReceiveNetworkPickerSync.value) return;
   if (currencyId === prevCurrencyId) return;
 
   if (!currencyId) {
@@ -257,6 +244,16 @@ function onEstablishTrustlineFromReceive() {
   });
 }
 
+function onReceiveDepositNotesLinkCaptureClick(event: MouseEvent) {
+  if (!showAddressTrustlineMissingTag.value) return;
+  if (addressSubmission.value.linkLabelKey !== 'Establish Trustline') return;
+  const target = event.target;
+  if (!(target instanceof Element)) return;
+  if (!target.closest('.eds-link-button, .eds-link')) return;
+  event.preventDefault();
+  onEstablishTrustlineFromReceive();
+}
+
 function applyReceivePrefill(prefill: WalletReceivePrefill) {
   const preset = resolveWalletReceiveCurrencyPreset(prefill.currencyId);
   if (!preset) return;
@@ -281,7 +278,41 @@ function applyReceivePrefill(prefill: WalletReceivePrefill) {
   });
 }
 
+function resetWalletReceiveQaBaseline() {
+  closeStellarTrustlineSkid();
+  stellarXrplFlow.clearSession();
+  receivePrefillSnapshot.value = null;
+  selectedCurrencyId.value = null;
+  selectedNetworkId.value = null;
+  void nextTick(() => update());
+}
+
+function applyWalletReceiveQaScenario(scenario: WalletReceiveQaScenario) {
+  const currencyId = scenario.pair?.currencyId ?? scenario.currencyId?.trim() ?? '';
+  const networkId = scenario.pair?.networkId ?? scenario.networkId?.trim() ?? '';
+
+  closeStellarTrustlineSkid();
+  stellarXrplFlow.clearSession();
+
+  if (!currencyId || !networkId) {
+    resetWalletReceiveQaBaseline();
+    return;
+  }
+
+  applyReceivePrefill({
+    currencyId,
+    networkId,
+    depositAddress: scenario.depositAddress?.trim() || undefined,
+    stellarXrplContext: scenario.stellarXrplContext,
+  });
+}
+
 onMounted(() => {
+  walletReceiveQaApiRegistry.value = {
+    resetWalletReceiveQaBaseline,
+    applyScenario: applyWalletReceiveQaScenario,
+  };
+
   const prefill = consumeWalletReceivePrefill();
   if (prefill) {
     applyReceivePrefill(prefill);
@@ -289,10 +320,14 @@ onMounted(() => {
   }
   update();
 });
+
+onBeforeUnmount(() => {
+  walletReceiveQaApiRegistry.value = null;
+});
 </script>
 
 <template>
-  <div :class="styles.pageNest">
+  <div :class="styles.pageNest" data-wallet-receive-page>
     <EgLayout
       v-model:show-skid="stellarTrustlineSkidOpen"
       type="empty"
@@ -368,10 +403,10 @@ onMounted(() => {
                 <template v-if="step.id === 'currencyNetwork'">
                   <div :class="styles.currencyNetworkFields">
                     <div :class="styles.selectHost">
-                      <EgCryptoTooltip
-                        v-model="currencyNetworkPickerValue"
+                      <EgNetworkTooltip
+                        v-model="receiveNetworkPickerValue"
                         :class="styles.currencyPicker"
-                        :currency-options="walletReceiveCurrencyOptions"
+                        :network-options="walletReceiveNetworkOptions"
                         :placeholder="ui('Please Select')"
                         trigger-style="subtle"
                         trigger-width-mode="trigger"
@@ -379,6 +414,7 @@ onMounted(() => {
                         cascade-placement="auto"
                         picker-align="start"
                         :close-on-scroll="false"
+                        show-remark
                       />
                     </div>
                     <p
@@ -465,33 +501,7 @@ onMounted(() => {
                             {{ ui('Trustline Not Established') }}
                           </EgTag>
                         </div>
-                        <div
-                          v-if="showAddressTrustlineMissingTag"
-                          :class="styles.addressActionsRow"
-                        >
-                          <EgButton
-                            variant="solid"
-                            tone="decor"
-                            size="sm"
-                            width-mode="adaptive"
-                            type="button"
-                            @click="onEstablishTrustlineFromReceive"
-                          >
-                            {{ ui('Establish Trustline') }}
-                          </EgButton>
-                          <EgButton
-                            variant="outline"
-                            tone="subtle"
-                            size="sm"
-                            width-mode="adaptive"
-                            type="button"
-                            @click="onCopyDepositAddress"
-                          >
-                            {{ copied ? ui('Copied') : ui('Copy') }}
-                          </EgButton>
-                        </div>
                         <EgButton
-                          v-else
                           :class="styles.copyButton"
                           variant="solid"
                           tone="decor"
@@ -502,17 +512,22 @@ onMounted(() => {
                         >
                           {{ copied ? ui('Copied') : ui('Copy') }}
                         </EgButton>
-                        <EgFormSubmission
-                          :class="styles.depositNotes"
-                          :type="addressSubmission.type"
-                          :text="addressSubmission.text"
-                          :show-link="addressSubmission.showLink"
-                          :link-label="
-                            addressSubmission.linkLabelKey
-                              ? ui(addressSubmission.linkLabelKey)
-                              : undefined
-                          "
-                        />
+                        <div
+                          :class="styles.depositNotesHost"
+                          @click.capture="onReceiveDepositNotesLinkCaptureClick"
+                        >
+                          <EgFormSubmission
+                            :class="styles.depositNotes"
+                            :type="addressSubmission.type"
+                            :text="addressSubmission.text"
+                            :show-link="addressSubmission.showLink"
+                            :link-label="
+                              addressSubmission.linkLabelKey
+                                ? ui(addressSubmission.linkLabelKey)
+                                : undefined
+                            "
+                          />
+                        </div>
                       </div>
                     </div>
                   </div>

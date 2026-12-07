@@ -223,14 +223,6 @@
   margin-top: var(--spacing-2);
 }
 
-.addressActionsRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--spacing-1-5);
-  margin-top: var(--spacing-2);
-}
-
 .addressFieldLabel {
   composes: typography-body-small from global;
   margin: 0;
@@ -244,6 +236,12 @@
   min-width: 0;
   color: var(--text-base-primary);
   word-break: break-all;
+}
+
+.depositNotesHost {
+  align-self: stretch;
+  width: 100%;
+  margin-top: auto;
 }
 
 .addressInactiveTag {
@@ -263,7 +261,6 @@
 
 .depositNotes {
   width: 100%;
-  margin-top: auto;
 }
 
 .qrHost {

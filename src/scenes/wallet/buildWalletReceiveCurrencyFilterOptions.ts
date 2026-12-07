@@ -1,10 +1,46 @@
 import type { EgFilterFieldCurrencyOption } from '@eds/desktop-components';
 import { FILTER_CURRENCY_PRESETS } from '@eds/desktop-components/organisms/filter/filterCurrencyPresets';
-import { WALLET_RECEIVE_MULTICHAIN_NETWORKS } from './walletReceiveNativeNetworkRegistry';
+import { FILTER_NETWORK_NATIVE_SYMBOL } from '@eds/desktop-components/organisms/filter/filterNetworkTooltipPresets';
+import {
+  resolveWalletReceiveNativeNetworkForPreset,
+  WALLET_RECEIVE_MULTICHAIN_NETWORKS,
+} from './walletReceiveNativeNetworkRegistry';
 
 /**
  * 发送页 · 币种+网络一步 · EgCryptoTooltip 级联（与 Filter / WaaS 工具栏同源 networks）。
  */
+/** 发送页网络步 · EgNetworkTooltip（与 DS network-picker 同源网络表 + 主网 ticker 注释）。 */
+export function buildWalletSendNetworkTooltipOptions(): EgFilterFieldCurrencyOption[] {
+  return WALLET_RECEIVE_MULTICHAIN_NETWORKS.map((network) => ({
+    id: network.key,
+    label: network.label,
+    cryptoName: network.cryptoName,
+    chainNativeSymbol: FILTER_NETWORK_NATIVE_SYMBOL[network.key] ?? '',
+  }));
+}
+
+/** 仅选网络时派生币种：多链行默认 USDT；单链币对齐 native network key。 */
+export function resolveWalletSendCurrencyIdForNetworkKey(networkKey: string): string | null {
+  const trimmed = networkKey.trim();
+  if (!trimmed) return null;
+
+  const usdtPreset = FILTER_CURRENCY_PRESETS.find((preset) => preset.label === 'USDT');
+  if (
+    usdtPreset
+    && WALLET_RECEIVE_MULTICHAIN_NETWORKS.some((network) => network.key === trimmed)
+  ) {
+    return usdtPreset.id;
+  }
+
+  for (const preset of FILTER_CURRENCY_PRESETS) {
+    if (preset.multiChain) continue;
+    const native = resolveWalletReceiveNativeNetworkForPreset(preset);
+    if (native.id === trimmed) return preset.id;
+  }
+
+  return usdtPreset?.id ?? null;
+}
+
 export function buildWalletSendCurrencyNetworkFilterOptions(): EgFilterFieldCurrencyOption[] {
   return FILTER_CURRENCY_PRESETS.map((preset) => {
     if (preset.multiChain) {
@@ -32,8 +68,8 @@ export function buildWalletSendCurrencyNetworkFilterOptions(): EgFilterFieldCurr
 }
 
 /**
- * 接收页币种步 · EgCryptoTooltip 与 DS catalog 同源。
- * 网络在下一步单独选：去掉 `networks`，多链行保留 多链 Tag + 右侧网络数（messageText）。
+ * 其它场景（如筛选演示）· 仅币种、不含 networks 级联。
+ * 接收页第一步用 {@link buildWalletSendNetworkTooltipOptions} + EgNetworkTooltip。
  */
 export function buildWalletReceiveCurrencyFilterOptions(): EgFilterFieldCurrencyOption[] {
   return FILTER_CURRENCY_PRESETS.map((preset) => {

@@ -23,7 +23,9 @@ import {
 } from '@/scenes/risk-control/riskControlMenuData';
 import {
   DEFAULT_WALLET_MENU_ITEM,
+  WALLET_RECEIVE_MENU_ITEM,
   WALLET_SEND_MENU_ITEM,
+  isWalletReceiveMenuItem,
   isWalletSendMenuItem,
 } from '@/scenes/wallet/walletMenuData';
 import {
@@ -317,6 +319,7 @@ function resolveWalletPageKeyFromPreview(preview: Element): ShellPageKey | null 
 }
 
 const WALLET_SEND_PAGE_DOM_SELECTOR = '[data-wallet-send-recipient-row-trigger]';
+const WALLET_RECEIVE_PAGE_DOM_SELECTOR = '[data-wallet-receive-page]';
 
 function isWalletSendShellPage(preview: Element): boolean {
   if (preview.querySelector(WALLET_SEND_PAGE_DOM_SELECTOR)) return true;
@@ -324,9 +327,20 @@ function isWalletSendShellPage(preview: Element): boolean {
   return Boolean(menuItem && isWalletSendMenuItem(menuItem));
 }
 
+function isWalletReceiveShellPage(preview: Element): boolean {
+  if (preview.querySelector(WALLET_RECEIVE_PAGE_DOM_SELECTOR)) return true;
+  const menuItem = resolveWalletMenuItemLabel(preview);
+  return Boolean(menuItem && isWalletReceiveMenuItem(menuItem));
+}
+
 function resolveWalletSendPageKeyFromPreview(preview: Element): ShellPageKey | null {
   if (!isWalletSendShellPage(preview)) return null;
   return `Wallet:${WALLET_SEND_MENU_ITEM}`;
+}
+
+function resolveWalletReceivePageKeyFromPreview(preview: Element): ShellPageKey | null {
+  if (!isWalletReceiveShellPage(preview)) return null;
+  return `Wallet:${WALLET_RECEIVE_MENU_ITEM}`;
 }
 
 function resolveWaasPageKeyFromPreview(preview: Element): ShellPageKey | null {
@@ -412,6 +426,11 @@ export function resolvePageKeyFromDom(): ShellPageKey {
   const walletSendPageKey = resolveWalletSendPageKeyFromPreview(preview);
   if (walletSendPageKey) {
     return walletSendPageKey;
+  }
+
+  const walletReceivePageKey = resolveWalletReceivePageKeyFromPreview(preview);
+  if (walletReceivePageKey) {
+    return walletReceivePageKey;
   }
 
   const walletPageKey = resolveWalletPageKeyFromPreview(preview);

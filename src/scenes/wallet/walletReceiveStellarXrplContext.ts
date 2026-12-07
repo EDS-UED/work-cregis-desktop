@@ -23,8 +23,8 @@ export type WalletReceiveAddressSubmission = {
   type: 'notes' | 'danger' | 'success';
   text: string;
   showLink: boolean;
-  /** Notes / Danger 态由 EgFormSubmission 内嵌 EgLinkButton 展示，勿写进 text。 */
-  linkLabelKey?: 'Learn more';
+  /** Notes / Danger 态由 EgFormSubmission 内嵌链接展示，勿写进 text。 */
+  linkLabelKey?: 'Learn more' | 'Establish Trustline';
 };
 
 function stripInlineLearnMoreCopy(text: string): string {
@@ -72,7 +72,7 @@ export function resolveWalletReceiveAddressSubmission(
         ),
       ),
       showLink: true,
-      linkLabelKey: 'Learn more',
+      linkLabelKey: 'Establish Trustline',
     };
   }
 
