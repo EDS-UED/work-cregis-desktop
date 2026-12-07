@@ -10,6 +10,8 @@ import {
   type PaymentEngineTimeRowOverrides,
 } from './paymentEngineDetailApplyItemRows';
 import { resolvePaymentTransactionRecordDetail } from './paymentEngineTransactionRecordDetailData';
+import { resolveWalletTransactionTrustlineDetailTokens } from '@/scenes/wallet/resolveWalletTransactionTrustlineDetailTokens';
+import { paymentTransactionRowShowsReceiverAddress } from '@/scenes/shared/paymentTransactionTrustlineDemoRow';
 
 function buildTransactionRecordDetailItems(
   row: PaymentEngineRecordRow,
@@ -17,12 +19,14 @@ function buildTransactionRecordDetailItems(
   translate: (key: string) => string,
 ): DetailItemData[] {
   const detail = resolvePaymentTransactionRecordDetail(row, menuItem);
-  const timeFieldTotal = detail.completionTime ? 2 : 1;
+  const timeFieldTotal = detail.completionTime ? 2 : 0;
   let timeFieldIndex = 0;
   const timeRow = (overrides: PaymentEngineTimeRowOverrides) =>
     createPaymentEngineDetailTimeRowByIndex(overrides, timeFieldIndex++, timeFieldTotal);
 
-  const items: DetailItemData[] = [
+  const items: DetailItemData[] = [];
+
+  items.push(
     createDetailApplyItemRow('brand-number', {
       key: 'transaction-record-cregis-id',
       title: translate('Cregis ID'),
@@ -42,11 +46,32 @@ function buildTransactionRecordDetailItems(
       showValueSymbol: true,
       valueSymbolKind: undefined,
     },
-    timeRow({
-      key: 'transaction-record-created-at',
-      title: translate('Creation Time'),
-      value: detail.createdAt,
-    }),
+  );
+
+  items.push(timeRow({
+    key: 'transaction-record-created-at',
+    title: translate('Creation Time'),
+    value: detail.createdAt,
+  }));
+
+  const trustlineTokens = resolveWalletTransactionTrustlineDetailTokens(row);
+  if (trustlineTokens?.length) {
+    items.push({
+      ...createDetailApplyItemRow('text', {
+        key: 'transaction-record-trustline-tokens',
+        title: translate('Trustline Tokens Established'),
+        value: trustlineTokens[0]!.symbol,
+      }),
+      titleIcon: 'eds-safety-trust',
+      valueEntries: trustlineTokens.map((token) => ({
+        value: token.symbol,
+        valueLeading: token.symbol,
+        valueIcon: token.cryptoName,
+      })),
+    });
+  }
+
+  items.push(
     createDetailApplyItemRow('sender', {
       key: 'transaction-record-sender',
       title: translate('Sender'),
@@ -56,10 +81,12 @@ function buildTransactionRecordDetailItems(
     createDetailApplyItemRow('receiver', {
       key: 'transaction-record-receiver',
       title: translate('Receiver'),
-      value: detail.receiverAddress,
-      tag: detail.receiverAlias ?? '',
+      value: formatEmptyDisplayValue(detail.receiverAddress),
+      tag: paymentTransactionRowShowsReceiverAddress(row)
+        ? (detail.receiverAlias ?? '')
+        : '',
     }),
-  ];
+  );
 
   if (detail.txHash) {
     items.push(createDetailApplyItemRow('txid', {

@@ -12,6 +12,7 @@ import {
   resolveVerifiedTxHashForRow,
   sideAddressPoolIndex,
 } from '@/scenes/tasks/list-field/listFieldCryptoSampleAddresses';
+import { formatOrderFiatUsdApprox } from '@/scenes/shared/formatCryptoOrderFiatUsd';
 import { formatGroupedDecimalAmount } from '@/utils/formatGroupedDisplay';
 import {
   buildCallbackRecordRows,
@@ -22,6 +23,10 @@ import type { PaymentEngineRecordRow } from '@/scenes/payment-engine/paymentEngi
 import { applyStellarXrplRecordRowVariants } from '@/scenes/shared/stellarXrpl/applyStellarXrplRecordRowVariants';
 import { buildWalletPayoutThirdPartyBusinessNo } from '@/scenes/payment-engine/paymentEngineWalletPayoutDetailData';
 import { resolveRuleConfigurationCreatorFields } from '@/scenes/payment-engine/paymentEngineRuleConfigurationDetailData';
+import {
+  applyPaymentTransactionTrustlineDemoRow,
+  isPaymentTransactionTrustlineDemoRowIndex,
+} from '@/scenes/shared/paymentTransactionTrustlineDemoRow';
 import { resolveWaasTransactionProcessingTypeKey } from './waasTransactionProcessingMock';
 import {
   WAAS_SUB_ADDRESS_DEFAULT_SELECTION,
@@ -230,6 +235,10 @@ function buildSubAddressRow(
   );
 }
 
+function resolveDemoRecordOrderFiat(cryptoAmount: string, rowIndex: number): string {
+  return formatOrderFiatUsdApprox(cryptoAmount, resolveCurrencyRowPreset(rowIndex).symbol);
+}
+
 function buildPayoutRecordRow(
   menuItem: 'Wallet Payout' | 'Sub-Address Payout',
   rowIndex: number,
@@ -254,12 +263,27 @@ function buildPayoutRecordRow(
     createdAt: DEMO_LIST_DATETIME,
     receivedAmount: amount,
     orderAmount: amount,
-    orderFiat: amountValues.fiatValue,
+    orderFiat: resolveDemoRecordOrderFiat(amount, rowIndex),
     payoutTypeKey: PAYOUT_TYPE_SHOWCASE[rowIndex % PAYOUT_TYPE_SHOWCASE.length],
     thirdPartyBusinessNo: buildWalletPayoutThirdPartyBusinessNo(rowIndex),
     walletToAlias: PAYOUT_TO_ALIAS_SHOWCASE[rowIndex],
     transactionTypeKey: 'Send',
   };
+}
+
+function finalizeWaasTransactionRecordRow(
+  row: PaymentEngineRecordRow,
+  rowIndex: number,
+): PaymentEngineRecordRow {
+  let next = applyPaymentTransactionTrustlineDemoRow(row, rowIndex);
+  if (isPaymentTransactionTrustlineDemoRowIndex(rowIndex)) {
+    next = {
+      ...next,
+      transactionTypeKey: 'Send',
+      transactionTypeRowTagKey: 'Transaction Type Establish Trustline',
+    };
+  }
+  return next;
 }
 
 function buildTransactionHistoryRow(rowIndex: number): PaymentEngineRecordRow {
@@ -273,34 +297,44 @@ function buildTransactionHistoryRow(rowIndex: number): PaymentEngineRecordRow {
   /** 发送方/接收方 list-field 与钱包提币同源（rowIndex + 地址/mock）。 */
   const payoutRow = buildPayoutRecordRow('Wallet Payout', rowIndex);
 
-  return {
-    ...payoutRow,
-    id: `WH-${88001 + rowIndex}`,
-    merchantOrderId: buildDemoHexRecordId(rowIndex, 821),
-    status: resolveShowcaseThenCompletedStatus(
-      rowIndex,
-      TRANSACTION_HISTORY_STATUS_SHOWCASE,
-      'success',
-    ),
-    businessTypeKey: resolveShowcaseThenCompletedStatus(
-      rowIndex,
-      COLLECTION_HISTORY_BUSINESS_TYPE_SHOWCASE,
-      'Collection',
-    ),
-    collectionId: resolveTaskCollectionNumber(rowIndex),
-    createdAt: DEMO_LIST_DATETIME,
-    receivedAmount: amount,
-    orderAmount: amount,
-    orderFiat: amountValues.fiatValue,
-    transactionTypeKey: rowIndex === 0 ? 'Send' : 'Deposit',
-    txHash: resolveVerifiedTxHashForRow(rowIndex + 1, addressFamily),
-  };
+  return finalizeWaasTransactionRecordRow(
+    {
+      ...payoutRow,
+      id: `WH-${88001 + rowIndex}`,
+      merchantOrderId: buildDemoHexRecordId(rowIndex, 821),
+      status: resolveShowcaseThenCompletedStatus(
+        rowIndex,
+        TRANSACTION_HISTORY_STATUS_SHOWCASE,
+        'success',
+      ),
+      businessTypeKey: resolveShowcaseThenCompletedStatus(
+        rowIndex,
+        COLLECTION_HISTORY_BUSINESS_TYPE_SHOWCASE,
+        'Collection',
+      ),
+      collectionId: resolveTaskCollectionNumber(rowIndex),
+      createdAt: DEMO_LIST_DATETIME,
+      receivedAmount: amount,
+      orderAmount: amount,
+      orderFiat: resolveDemoRecordOrderFiat(amount, rowIndex),
+      transactionTypeKey: rowIndex === 0 ? 'Send' : 'Deposit',
+      txHash: resolveVerifiedTxHashForRow(rowIndex + 1, addressFamily),
+    },
+    rowIndex,
+  );
 }
 
 function buildTransactionProcessingRow(rowIndex: number): PaymentEngineRecordRow {
+  const historyRow = buildTransactionHistoryRow(rowIndex);
+  if (isPaymentTransactionTrustlineDemoRowIndex(rowIndex)) {
+    return {
+      ...historyRow,
+      status: 'pending',
+    };
+  }
   const transactionTypeKey = resolveWaasTransactionProcessingTypeKey(rowIndex);
   return {
-    ...buildTransactionHistoryRow(rowIndex),
+    ...historyRow,
     transactionTypeKey,
     status: transactionTypeKey === 'Send' ? 'pending' : 'success',
   };
@@ -439,7 +473,7 @@ function buildCollectionHistoryRow(rowIndex: number): PaymentEngineRecordRow {
     createdAt: completionTime,
     receivedAmount: '0',
     orderAmount: amountValues.cryptoValue,
-    orderFiat: amountValues.fiatValue,
+    orderFiat: resolveDemoRecordOrderFiat(amountValues.cryptoValue, rowIndex),
     collectionId,
     completionTime,
     ruleName: resolveDemoRuleName(rowIndex),

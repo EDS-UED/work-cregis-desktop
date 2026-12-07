@@ -4,6 +4,7 @@ import type {
   TagColorfulStyle,
   TagCustomStyle,
   TagSize,
+  TagSystemType,
 } from '@eds/desktop-components';
 import { BLACKLIST_LABEL_KEY, DANGER_LABEL_KEY } from '../shared/hasBlacklistAddressTags';
 import {
@@ -224,11 +225,21 @@ function buildTagSlotArray(
       ),
     };
 
-    if (family === 'colorful') {
+    const systemTypeRaw = String(
+      customize[currencyTagItemKey(side, addressIndex, slot, 'SystemType', tagIndex)] ?? '',
+    ).trim();
+    const resolvedFamily: CryptoAddressTagSlotConfig['family'] =
+      slot === 'system' && systemTypeRaw ? 'system' : family;
+
+    tag.family = resolvedFamily;
+
+    if (resolvedFamily === 'colorful') {
       tag.colorfulStyle = String(
         customize[currencyTagItemKey(side, addressIndex, slot, 'ColorfulStyle', tagIndex)] ??
           defaultTagItemValue(slot, tagIndex, 'ColorfulStyle'),
       ) as TagColorfulStyle;
+    } else if (resolvedFamily === 'system') {
+      tag.systemType = systemTypeRaw as TagSystemType;
     } else {
       tag.customStyle = String(
         customize[currencyTagItemKey(side, addressIndex, slot, 'CustomStyle', tagIndex)] ??
@@ -345,6 +356,64 @@ export function currencyAddressAmlListStatusTagOverrides(
   };
 }
 
+function currencyAddressGraySystemTagOverrides(
+  side: 'from' | 'to',
+  addressIndex: number,
+  labelKey: string,
+): Record<string, unknown> {
+  return {
+    [currencyAddressTagsEnabledKey(side, addressIndex)]: true,
+    [currencyTagShowKey(side, addressIndex, 'system')]: true,
+    [currencyTagShowKey(side, addressIndex, 'custom')]: false,
+    [currencyTagCountKey(side, addressIndex, 'system')]: '1',
+    [currencyTagCountKey(side, addressIndex, 'custom')]: '0',
+    [currencyTagItemKey(side, addressIndex, 'system', 'Label', 1)]: labelKey,
+    [currencyTagItemKey(side, addressIndex, 'system', 'SystemType', 1)]: 'gray',
+  };
+}
+
+/** Stellar/XRPL 演示行：仅灰系统 Tag，清空默认 Coinbase +N（含地址 hover 菜单）。 */
+export function currencyAddressSigningDemoReceiverTagHygiene(
+  side: 'from' | 'to',
+  addressIndex: number,
+): Record<string, unknown> {
+  const entries: Record<string, unknown> = {
+    [currencyTagShowKey(side, addressIndex, 'custom')]: false,
+    [currencyTagCountKey(side, addressIndex, 'custom')]: '0',
+  };
+  for (let tagIndex = 1; tagIndex <= CURRENCY_CUSTOM_TAG_DEFAULT_COUNT; tagIndex += 1) {
+    entries[currencyTagItemKey(side, addressIndex, 'custom', 'Label', tagIndex)] = '';
+    entries[currencyTagItemKey(side, addressIndex, 'custom', 'CustomStyle', tagIndex)] = '';
+  }
+  return entries;
+}
+
+/** 接收方未激活：灰色系统 Tag（与钱包地址列表一致）。 */
+export function currencyAddressReceiverInactiveTagOverrides(
+  side: 'from' | 'to',
+  addressIndex: number,
+): Record<string, unknown> {
+  return currencyAddressGraySystemTagOverrides(side, addressIndex, 'Address Not Activated');
+}
+
+/** 接收方未建立资产信任：灰色系统 Tag。 */
+export function currencyAddressReceiverTrustlineTagOverrides(
+  side: 'from' | 'to',
+  addressIndex: number,
+): Record<string, unknown> {
+  return currencyAddressGraySystemTagOverrides(side, addressIndex, 'Trustline Not Established');
+}
+
+/** @deprecated 使用 currencyAddressReceiverInactiveTagOverrides */
+export function currencyAddressReceiverAnomalyTagOverrides(
+  side: 'from' | 'to',
+  addressIndex: number,
+  kind: 'address-not-activated' = 'address-not-activated',
+): Record<string, unknown> {
+  void kind;
+  return currencyAddressReceiverInactiveTagOverrides(side, addressIndex);
+}
+
 export function currencyAddressDangerTagOverrides(
   side: 'from' | 'to',
   addressIndex: number,
@@ -428,6 +497,21 @@ function resolveCurrencyDemoRowsWithAddressTags(menuItem?: string): Set<number> 
   return rows;
 }
 
+function stripCurrencySideAddressTags(
+  customize: Record<string, unknown>,
+  side: 'from' | 'to',
+): Record<string, unknown> {
+  const next = { ...customize };
+
+  for (let addressIndex = 1; addressIndex <= MAX_CURRENCY_SIDE_ADDRESSES; addressIndex += 1) {
+    next[currencyAddressTagsEnabledKey(side, addressIndex)] = false;
+    next[currencyTagShowKey(side, addressIndex, 'system')] = false;
+    next[currencyTagShowKey(side, addressIndex, 'custom')] = false;
+  }
+
+  return next;
+}
+
 export function applyCurrencyRowTagVisibility(
   customize: Record<string, unknown>,
   rowIndex: number,
@@ -437,15 +521,8 @@ export function applyCurrencyRowTagVisibility(
     return customize;
   }
 
-  const next = { ...customize };
-
-  for (const side of ['from', 'to'] as const) {
-    for (let addressIndex = 1; addressIndex <= MAX_CURRENCY_SIDE_ADDRESSES; addressIndex += 1) {
-      next[currencyAddressTagsEnabledKey(side, addressIndex)] = false;
-      next[currencyTagShowKey(side, addressIndex, 'system')] = false;
-      next[currencyTagShowKey(side, addressIndex, 'custom')] = false;
-    }
-  }
-
-  return next;
+  return stripCurrencySideAddressTags(
+    stripCurrencySideAddressTags(customize, 'from'),
+    'to',
+  );
 }

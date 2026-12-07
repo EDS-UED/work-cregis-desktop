@@ -5,6 +5,7 @@ import {
   syncCurrencyAddressesForSymbol,
 } from './listFieldCurrencyAddressCustomize';
 import {
+  addressMatchesFamily,
   getPinnedAddressForRow,
   resolveAddressFamily,
   resolveSampleAddressForSymbol,
@@ -17,6 +18,8 @@ import {
   type CurrencyRowPreset,
 } from './tasksListFieldCurrencyRowPresets';
 import { resolveSigningBatchDemoCurrencyPreset } from '../signing/batch/signingBatchDemoRowDistribution';
+import { resolveSigningStellarXrplDemoPreset } from '../signing/signingStellarXrplDemoRows';
+import { tasksDataListUsesStellarXrplDemoRows } from '../tasksDataListPageData';
 
 let randomCurrencyPoolCache: string[] | null = null;
 
@@ -61,11 +64,24 @@ function presetToCustomize(preset: CurrencyRowPreset, rowIndex: number): Record<
 
   syncCurrencyAddressesForSymbol(customize, preset.symbol, preset.addressFamily);
 
+  const family = resolveAddressFamily(preset.symbol, preset.addressFamily);
   const fromSlot = sideAddressPoolIndex('from', rowIndex + 1);
+  const toSlot = sideAddressPoolIndex('to', rowIndex + 1);
   const pinnedAddress = getPinnedAddressForRow(rowIndex);
+  const fromResolved = resolveSampleAddressForSymbol(
+    preset.symbol,
+    fromSlot,
+    preset.addressFamily,
+  );
   customize.fromAddress1 =
-    pinnedAddress ??
-    resolveSampleAddressForSymbol(preset.symbol, fromSlot, preset.addressFamily);
+    pinnedAddress && addressMatchesFamily(pinnedAddress, family)
+      ? pinnedAddress
+      : fromResolved;
+  customize.toAddress1 = resolveSampleAddressForSymbol(
+    preset.symbol,
+    toSlot,
+    preset.addressFamily,
+  );
 
   return customize;
 }
@@ -83,16 +99,29 @@ function resolveRandomRowPreset(rowIndex: number): CurrencyRowPreset {
 }
 
 /** 任意行的有效币种 preset（含随机池行与 addressFamily 推断）。 */
-export function resolveCurrencyRowPreset(rowIndex: number): CurrencyRowPreset {
+export function resolveCurrencyRowPreset(
+  rowIndex: number,
+  menuItem?: string,
+): CurrencyRowPreset {
+  if (tasksDataListUsesStellarXrplDemoRows(menuItem)) {
+    const stellarDemo = resolveSigningStellarXrplDemoPreset(rowIndex);
+    if (stellarDemo) return stellarDemo;
+  }
   const demo = resolveSigningBatchDemoCurrencyPreset(rowIndex);
   if (demo) return demo;
   return getCurrencyRowPreset(rowIndex) ?? resolveRandomRowPreset(rowIndex);
 }
 
-export function resolveCurrencySymbolForRow(rowIndex: number): string {
-  return resolveCurrencyRowPreset(rowIndex).symbol;
+export function resolveCurrencySymbolForRow(
+  rowIndex: number,
+  menuItem?: string,
+): string {
+  return resolveCurrencyRowPreset(rowIndex, menuItem).symbol;
 }
 
-export function buildCurrencyRowPresetCustomize(rowIndex: number): Record<string, unknown> {
-  return presetToCustomize(resolveCurrencyRowPreset(rowIndex), rowIndex);
+export function buildCurrencyRowPresetCustomize(
+  rowIndex: number,
+  menuItem?: string,
+): Record<string, unknown> {
+  return presetToCustomize(resolveCurrencyRowPreset(rowIndex, menuItem), rowIndex);
 }

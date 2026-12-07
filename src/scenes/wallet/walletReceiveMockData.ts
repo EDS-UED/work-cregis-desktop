@@ -20,16 +20,38 @@ export type WalletReceiveNetworkOption = {
 
 const USDT_PRESET = FILTER_CURRENCY_PRESETS.find((option) => option.label === 'USDT');
 
-/** 演示：USDT · Avalanche C 合约尾号（与 EDS 网络 key `avax-c` 对齐）。 */
+/** 演示：按币种+网络稳定派生脱敏合约尾号（各组合均展示合约信息行）。 */
 function contractOverlayForNetwork(
   preset: FilterCurrencyPreset,
   networkKey: string,
 ): Pick<WalletReceiveNetworkOption, 'contractMasked' | 'contractAddress'> {
-  if (preset.label !== 'USDT' || networkKey !== 'avax-c') return {};
+  if (preset.label === 'USDT' && networkKey === 'avax-c') {
+    return {
+      contractMasked: '***98877',
+      contractAddress: '0x9887700000000000000000000000000000000000',
+    };
+  }
+
+  const pairKey = `${preset.id}:${networkKey}`;
+  let hash = 0;
+  for (let i = 0; i < pairKey.length; i += 1) {
+    hash = (Math.imul(31, hash) + pairKey.charCodeAt(i)) | 0;
+  }
+  const unsigned = hash >>> 0;
+  const tail = String(10000 + (unsigned % 90000)).padStart(5, '0').slice(-5);
+  const addressBody = unsigned.toString(16).padStart(8, '0').slice(0, 8);
   return {
-    contractMasked: '***98877',
-    contractAddress: '0x9887700000000000000000000000000000000000',
+    contractMasked: `***${tail}`,
+    contractAddress: `0x${addressBody}${'0'.repeat(32)}`.slice(0, 42),
   };
+}
+
+function withContractOverlay(
+  preset: FilterCurrencyPreset,
+  option: WalletReceiveNetworkOption,
+): WalletReceiveNetworkOption {
+  if (option.contractMasked?.trim()) return option;
+  return { ...option, ...contractOverlayForNetwork(preset, option.id) };
 }
 
 export function resolveWalletReceiveCurrencyPreset(
@@ -46,17 +68,22 @@ export function resolveWalletReceiveNetworkOptions(
   if (!preset) return [];
 
   if (preset.multiChain) {
-    return WALLET_RECEIVE_MULTICHAIN_NETWORKS.map((network) => ({
-      id: network.key,
-      label: network.label,
-      cryptoName: network.cryptoName,
-      ...contractOverlayForNetwork(preset, network.key),
-    }));
+    return WALLET_RECEIVE_MULTICHAIN_NETWORKS.map((network) =>
+      withContractOverlay(preset, {
+        id: network.key,
+        label: network.label,
+        cryptoName: network.cryptoName,
+        ...contractOverlayForNetwork(preset, network.key),
+      }),
+    );
   }
 
   return [
-    resolveWalletReceiveNativeNetworkForPreset(preset, (networkKey) =>
-      contractOverlayForNetwork(preset, networkKey),
+    withContractOverlay(
+      preset,
+      resolveWalletReceiveNativeNetworkForPreset(preset, (networkKey) =>
+        contractOverlayForNetwork(preset, networkKey),
+      ),
     ),
   ];
 }

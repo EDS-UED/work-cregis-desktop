@@ -232,6 +232,16 @@
   min-width: 0;
 }
 
+.addressLineHostWithInactiveTag {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-1);
+}
+
+.addressLineMain {
+  min-width: 0;
+}
+
 .addressLineHostAlignEnd {
   justify-content: flex-end;
 }

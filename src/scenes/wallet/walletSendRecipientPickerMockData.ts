@@ -1,6 +1,7 @@
-import { PAYMENT_ENGINE_RECORD_ROW_COUNT } from '@/scenes/payment-engine/paymentEngineOrderRecordData';
+import { resolvePaymentEngineRecordRowCount } from '@/scenes/payment-engine/paymentEngineOrderRecordData';
 import { buildRiskControlRecordRows } from '@/scenes/risk-control/riskControlRecordData';
 import { matchesEgFilterCurrencyValue } from '@/scenes/shared/applyEgFilterConditions';
+import { shouldShowStellarXrplTrustlineMissingTag } from '@/scenes/shared/stellarXrpl/stellarXrplCurrencyContext';
 
 /** 接收方地址浮层固定高度（与 Figma 一致）。 */
 export const WALLET_SEND_RECIPIENT_PICKER_PANEL_HEIGHT = 360;
@@ -18,6 +19,8 @@ export type WalletSendRecipientPickerRow = {
   address: string;
   alias?: string;
   trailingLabelCatalogKey?: string;
+  showInactiveTag?: boolean;
+  showTrustlineMissingTag?: boolean;
 };
 
 export type WalletSendRecipientPickerGroup = {
@@ -38,7 +41,7 @@ export const WALLET_SEND_RECIPIENT_PICKER_TABS: readonly WalletSendRecipientPick
 export function listWalletSendRecipientAddressBookRows(
   currencyId: string | null,
   networkId: string | null,
-  count = PAYMENT_ENGINE_RECORD_ROW_COUNT,
+  count = resolvePaymentEngineRecordRowCount('Whitelist'),
 ): readonly WalletSendRecipientPickerRow[] {
   if (!currencyId?.trim() || !networkId?.trim()) return [];
   const currencyFilterValueKey = `${currencyId.trim()}:${networkId.trim()}`;
@@ -54,10 +57,18 @@ export function listWalletSendRecipientAddressBookRows(
     .map((row) => {
       const address = row.walletToAddress?.trim() ?? '';
       const alias = row.walletToAlias?.trim();
+      const symbol = row.currencySymbol ?? row.orderSymbol ?? '';
+      const networkLabel = row.currencyNetwork ?? row.networkLabel;
       return {
         id: row.id,
         address,
         ...(alias ? { alias } : {}),
+        showInactiveTag: row.nonEvmActivationStatus === 'inactive',
+        showTrustlineMissingTag: shouldShowStellarXrplTrustlineMissingTag(
+          row.nonEvmTrustlineStatus,
+          symbol,
+          networkLabel,
+        ),
       };
     })
     .filter((row) => Boolean(row.address));

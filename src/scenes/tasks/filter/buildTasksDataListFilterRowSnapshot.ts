@@ -124,7 +124,7 @@ export function buildTasksDataListFilterRowSnapshot(
   const locale = options.locale ?? 'en';
   const menuItem = options.menuItem ?? 'Approval';
   const resolvedMenu = resolveTasksDataListFilterMenuItem(menuItem, locale) ?? 'Approval';
-  const currencyPreset = resolveCurrencyRowPreset(rowIndex);
+  const currencyPreset = resolveCurrencyRowPreset(rowIndex, menuItem);
   const currencyCustomize = buildTasksListFieldCurrencyCustomize(rowIndex, '', menuItem);
   const payoutWallet = buildPayoutWalletsColumnValues(rowIndex);
   const progress = buildDetailProgressFields(rowIndex, {

@@ -1,3 +1,8 @@
+/* 搜索头 padding 区点击也应聚焦输入（与 Filter 币种下拉一致）。 */
+.searchHeader {
+  cursor: text;
+}
+
 /* CryptoAddress 浮层菜单：别名 + 地址 + Tag 同一行省略，禁 boxLabelWrap 拆行。 */
 .menu:global(.eds-crypto-address-tooltip-menu) :global(.eds-flotation-menu-item.boxRootLabelWrap) {
   align-items: center;

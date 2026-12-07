@@ -49,7 +49,11 @@ export function buildTasksListFieldBusinessTypeCustomize(
     customize.minWidth = minWidth;
   }
   if (rowIndex != null && Number.isFinite(rowIndex)) {
-    const currencyCustomize = buildTasksListFieldCurrencyCustomize(rowIndex, columnMinWidth);
+    const currencyCustomize = buildTasksListFieldCurrencyCustomize(
+      rowIndex,
+      columnMinWidth,
+      menuItem,
+    );
     const wallet = buildPayoutWalletsColumnValues(rowIndex);
     const fromAddress = buildCurrencySideAddressData('from', currencyCustomize);
 

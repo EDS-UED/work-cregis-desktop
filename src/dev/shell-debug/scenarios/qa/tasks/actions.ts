@@ -70,6 +70,10 @@ export async function applyTaskMinerFeeTronTeamBalanceInsufficientSigningQa() {
   await openSigningDetailForMinerFeeQa(MINER_FEE_QA_SIGNING_ROW.tronTeamBalanceInsufficient);
 }
 
+export async function applyTaskSigningReceiverAnomalyQa(rowIndex: number) {
+  await openSigningDetailForMinerFeeQa(rowIndex);
+}
+
 /** 待签名 · 多发送方地址详情。 */
 export async function applyTaskAddressDetailsMultiSenderSigningQa() {
   resetShellDebugScenarioBaseline();

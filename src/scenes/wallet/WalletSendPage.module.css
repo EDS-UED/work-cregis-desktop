@@ -1,3 +1,9 @@
+.bulkModePlaceholder {
+  composes: typography-body-medium from global;
+  margin: var(--spacing-6) 0 0 var(--spacing-6);
+  color: var(--text-base-tertiary);
+}
+
 .pageNest {
   display: flex;
   flex: 1 1 auto;
@@ -8,19 +14,40 @@
   overflow: hidden;
 }
 
-.pageNest :deep(.eds-layout) {
+.pageNest :global(.eds-layout) {
   flex: 1 1 auto;
   min-height: 0;
   width: 100%;
   height: 100%;
 }
 
-.pageNest :deep(.eds-tool-bar) {
+.pageNest :global(.eds-tool-bar) {
   flex-shrink: 0;
 }
 
 .pageFooter {
   composes: pageFooter from '../project/layoutChromeConfigFormPage.shared.module.css';
+}
+
+.toolbarSkidHost {
+  position: relative;
+  width: 100%;
+}
+
+.paginerSkidHost {
+  position: relative;
+  width: 100%;
+}
+
+.skidDismissBackdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: default;
 }
 
 .scrollBody {
@@ -95,6 +122,14 @@
   composes: stepBody from './walletTransferFlowTimeline.shared.module.css';
 }
 
+.currencyNetworkFields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1-5);
+  width: 100%;
+  min-width: 0;
+}
+
 .stepHeader {
   composes: stepHeader from './walletTransferFlowTimeline.shared.module.css';
 }
@@ -133,8 +168,8 @@
 }
 
 .availableAside {
-  composes: typography-body-small from global;
-  color: var(--text-base-tertiary);
+  composes: typography-footnote-strong from global;
+  color: var(--text-base-secondary);
   white-space: nowrap;
 }
 
@@ -213,12 +248,12 @@
 }
 
 .contractLead {
-  composes: typography-footnote from global;
-  color: var(--text-base-tertiary);
+  composes: typography-footnote-strong from global;
+  color: var(--text-base-primary);
 }
 
 .contractMasked {
-  composes: typography-footnote from global;
+  composes: typography-footnote-strong from global;
   color: var(--text-base-primary);
 }
 
@@ -234,6 +269,40 @@
   align-items: stretch;
   gap: var(--spacing-2);
   min-width: 0;
+}
+
+/* 端点行与信任线提示为一组；组内 6px，组间沿用 endpointStack gap。 */
+.endpointRowGroup {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--spacing-1-5);
+  min-width: 0;
+}
+
+.endpointRowGroup .senderFlotation,
+.endpointRowGroup .recipientRowFlotation {
+  width: 100%;
+  min-width: 0;
+}
+
+.amountFiatHintBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--spacing-4);
+  min-width: 0;
+}
+
+.endpointStellarHint,
+.amountStellarHint {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.endpointStellarHintSender {
+  margin-bottom: var(--spacing-2);
 }
 
 /* 发送方 / 接收方共用三列网格：角色列（文案区 scale-17）· 正文 · 尾列。 */
@@ -462,7 +531,7 @@
   align-items: stretch;
   min-width: 0;
   border-radius: var(--radius-sm);
-  background: var(--material-card-subtle);
+  background: var(--material-card-shallow);
   box-sizing: border-box;
   overflow: clip;
 }
@@ -471,85 +540,104 @@
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: var(--spacing-1);
-  padding: var(--spacing-4) var(--spacing-4) var(--spacing-3);
-  background: var(--material-same-white-tertiary);
+  gap: var(--spacing-2);
+  padding: var(--spacing-5) var(--spacing-7);
   box-sizing: border-box;
 }
 
-.amountInput {
-  composes: typography-display from global;
+.amountCardDivider {
+  box-sizing: border-box;
+  padding-inline: var(--spacing-7);
 }
 
-.amountInput :global(.eds-input) {
-  border: 0;
-  background: transparent;
-  padding-left: 0;
-  padding-right: 0;
-  font: inherit;
+/* 设计稿金额为 Display 字级：经 EgAmountInput 的 headline 变量单轴映射 */
+.amountAmountInput {
+  --eds-headline-size: var(--eds-display-size);
+  --eds-headline-weight: var(--eds-display-weight);
+  --eds-headline-line-height: var(--eds-display-line-height);
+  width: 100%;
+  min-width: 0;
 }
 
-.amountInput :global(input) {
-  font: inherit;
-  color: var(--text-base-primary);
+/* 卡片本身即输入容器：字段去底、去描边、去内边距，金额与卡片内容左缘对齐 */
+.amountCard .amountHero .amountAmountInput :global(.eds-input-field),
+.amountCard .amountHero .amountAmountInput:focus-within :global(.eds-input-field) {
+  height: auto;
+  max-height: none;
+  padding: 0;
+  background-color: transparent;
+  box-shadow: none;
 }
 
-.amountInput :global([class*='unitHost']) {
-  font: inherit;
-  color: var(--text-base-tertiary);
+.amountHero .amountAmountInput :global(.eds-input-unit) {
+  color: var(--text-base-quaternary);
 }
 
 .fiatRow {
   display: flex;
   align-items: center;
-  gap: var(--spacing-1);
+  gap: var(--spacing-1-5);
   min-width: 0;
+}
+
+.fiatToggle {
+  composes: motion-ease is-paint from global;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
 }
 
 .fiatIcon {
   display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: var(--icon-md);
-  height: var(--icon-md);
+  padding: var(--spacing-1-5);
   border-radius: var(--radius-full);
-  background: var(--material-card-subtle);
+  background: var(--material-same-white-primary);
   color: var(--status-success);
+  box-sizing: border-box;
 }
 
-.fiatIcon :global(.eds-icon) {
-  display: block;
-  width: var(--icon-xs);
-  height: var(--icon-xs);
+.fiatIconGlyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .fiatValue {
-  composes: typography-body-small from global;
-  color: var(--text-base-secondary);
+  composes: typography-body-medium from global;
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--text-base-primary);
 }
 
 .amountMetaBlock {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 0;
-  padding: var(--spacing-1) 0;
+  gap: var(--spacing-2);
+  padding: var(--spacing-5) var(--spacing-7) var(--spacing-4);
 }
 
 .amountMetaRow {
   display: flex;
   align-items: center;
-  gap: var(--spacing-3);
+  gap: var(--spacing-2);
   min-width: 0;
-  padding: var(--spacing-2) var(--spacing-4);
-  box-sizing: border-box;
 }
 
 .amountMetaLabel {
   composes: typography-body-small from global;
   flex-shrink: 0;
-  color: var(--text-base-secondary);
-  min-width: var(--scale-24);
+  color: var(--text-base-primary);
 }
 
 .amountMetaInput {
@@ -557,13 +645,21 @@
   min-width: 0;
 }
 
-.amountMetaInput :global(.eds-input) {
-  border: 0;
-  background: transparent;
+.amountCard .amountMetaRow .amountMetaInput :global(.eds-input-field),
+.amountCard .amountMetaRow .amountMetaInput:focus-within :global(.eds-input-field) {
+  height: auto;
+  max-height: none;
   padding: 0;
-  min-height: 0;
+  background-color: transparent;
+  box-shadow: none;
 }
 
-.amountMetaInput :global(input::placeholder) {
-  color: var(--text-base-quaternary);
+.amountMetaRow .amountMetaInput :global(.eds-input-control) {
+  font-size: var(--eds-body-small-size);
+  font-weight: var(--eds-body-small-weight);
+  line-height: var(--eds-body-small-line-height);
+}
+
+.amountMetaRow .amountMetaInput :global(input::placeholder) {
+  color: var(--text-base-tertiary);
 }

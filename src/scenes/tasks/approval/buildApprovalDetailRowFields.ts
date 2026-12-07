@@ -19,10 +19,14 @@ import type { CryptoAddressSideTags } from '@eds/desktop-components';
 import { parseCurrencyAddressCount } from '../list-field/listFieldCurrencyShared';
 import { resolveCurrencyRowPreset } from '../list-field/tasksListFieldCurrencyRowData';
 import { DATA_LIST_FIGMA_COLUMNS } from '../tasksDataListPageData';
+import { applySigningDetailReceiverAnomalyTagOverrides } from '../signing/signingDetailReceiverAnomalyTags';
 import type { ApprovalAddressEntry } from './types';
 
-export function formatApprovalAmountDisplay(rowIndex: number): string {
-  const amount = buildAmountRowValues(rowIndex);
+export function formatApprovalAmountDisplay(
+  rowIndex: number,
+  menuItem?: string,
+): string {
+  const amount = buildAmountRowValues(rowIndex, menuItem);
   return `${amount.cryptoValue} ${amount.cryptoSymbol} ≈ ${amount.fiatValue}`;
 }
 
@@ -87,10 +91,11 @@ function buildSideAddressEntries(
   prefix: 'from' | 'to',
   customize: Record<string, unknown>,
   rowIndex: number,
+  menuItem?: string,
 ): ApprovalAddressEntry[] {
   const side = buildCurrencySideAddressData(prefix, customize);
   const tagCustomize = tagCustomizeForAddressSide(prefix, customize, rowIndex);
-  const amount = buildAmountRowValues(rowIndex);
+  const amount = buildAmountRowValues(rowIndex, menuItem);
   const amountLabel = `${amount.cryptoValue} ${amount.cryptoSymbol}`;
   const entries: ApprovalAddressEntry[] = [];
 
@@ -123,21 +128,24 @@ function buildSideAddressEntries(
 
 /** 与 Data List 同行索引对齐的详情字段（列表有数据源的项）。 */
 export function buildApprovalDetailRowFields(rowIndex: number, menuItem?: string) {
-  const customize = buildTasksListFieldCurrencyCustomize(rowIndex, '', menuItem);
+  let customize = buildTasksListFieldCurrencyCustomize(rowIndex, '', menuItem);
+  if (menuItem === 'Signing') {
+    customize = applySigningDetailReceiverAnomalyTagOverrides(customize, rowIndex);
+  }
   const fromSide = buildCurrencySideAddressData('from', customize);
   const toSide = buildCurrencySideAddressData('to', customize);
-  const senders = buildSideAddressEntries('from', customize, rowIndex);
-  const receivers = buildSideAddressEntries('to', customize, rowIndex);
+  const senders = buildSideAddressEntries('from', customize, rowIndex, menuItem);
+  const receivers = buildSideAddressEntries('to', customize, rowIndex, menuItem);
   const transferType = buildTransferTypeRowValues(rowIndex);
 
-  const amount = buildAmountRowValues(rowIndex);
-  const currencyPreset = resolveCurrencyRowPreset(rowIndex);
+  const amount = buildAmountRowValues(rowIndex, menuItem);
+  const currencyPreset = resolveCurrencyRowPreset(rowIndex, menuItem);
   const networkLabel = String(
     customize.networkLabel ?? currencyPreset.networkLabel ?? '',
   ).trim();
 
   return {
-    amountDisplay: formatApprovalAmountDisplay(rowIndex),
+    amountDisplay: formatApprovalAmountDisplay(rowIndex, menuItem),
     amountColumnLabel: DATA_LIST_FIGMA_COLUMNS.amount.label,
     amountHeadline: `${amount.cryptoValue} ${amount.cryptoSymbol} ≈ ${amount.fiatValue}`,
     amountRowValue: `${amount.cryptoValue} ≈ ${amount.fiatValue}`,

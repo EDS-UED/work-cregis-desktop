@@ -10,6 +10,10 @@ import {
   resolveWalletReceiveCurrencyPreset,
   resolveWalletReceiveNetworkOptions,
 } from './walletReceiveMockData';
+import {
+  convertCryptoAmountToUsdAmount,
+  convertUsdAmountToCryptoAmount,
+} from './walletCryptoUsdRates';
 
 export type WalletSendEndpoint = {
   id: string;
@@ -79,10 +83,6 @@ export const WALLET_SEND_DEMO_RECIPIENT: WalletSendEndpoint = {
 
 const WALLET_SEND_AVAILABLE_BY_PAIR: Record<string, string> = {
   [WALLET_SEND_DEMO_PAIR_KEY]: '8570.076',
-};
-
-const WALLET_SEND_FIAT_RATE_BY_PAIR: Record<string, number> = {
-  [WALLET_SEND_DEMO_PAIR_KEY]: 1.001748,
 };
 
 export const WALLET_SEND_DEMO_AMOUNT = '2346.50003';
@@ -165,15 +165,19 @@ export function resolveWalletSendAvailableBalance(
 export function resolveWalletSendFiatUsdApprox(
   amountRaw: string,
   currencyId: string | null,
-  networkId: string | null,
+  _networkId: string | null,
 ): string | null {
-  const trimmed = amountRaw.trim().replace(/,/g, '');
-  if (!trimmed) return null;
-  const numeric = Number(trimmed);
-  if (!Number.isFinite(numeric) || numeric <= 0) return null;
+  const preset = resolveWalletReceiveCurrencyPreset(currencyId);
+  if (!preset) return null;
+  return convertCryptoAmountToUsdAmount(amountRaw, preset.label);
+}
 
-  const key = resolveWalletSendPairKey(currencyId, networkId);
-  const rate = (key && WALLET_SEND_FIAT_RATE_BY_PAIR[key]) || 1;
-  const usd = numeric * rate;
-  return usd.toFixed(1);
+export function resolveWalletSendCryptoFromFiatUsd(
+  fiatUsdRaw: string,
+  currencyId: string | null,
+  _networkId: string | null,
+): string | null {
+  const preset = resolveWalletReceiveCurrencyPreset(currencyId);
+  if (!preset) return null;
+  return convertUsdAmountToCryptoAmount(fiatUsdRaw, preset.label);
 }

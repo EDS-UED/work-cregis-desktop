@@ -68,6 +68,7 @@ import ManageModuleShell from '@/scenes/manage/ManageModuleShell.vue';
 import WalletModuleShell from '@/scenes/wallet/WalletModuleShell.vue';
 import { DEFAULT_WALLET_MENU_ITEM, isWalletModuleTitle } from '@/scenes/wallet/walletMenuData';
 import { useWalletProjectStore } from '@/scenes/wallet/useWalletProjectStore';
+import { useWalletModuleMenuGroups } from '@/scenes/wallet/useWalletModuleMenuGroups';
 import {
   DEFAULT_MANAGE_MENU_ITEM,
   MANAGE_OVERVIEW_MENU_ITEM,
@@ -174,6 +175,7 @@ const {
   titleFlotationSelectedIndex: walletTitleFlotationSelectedIndex,
   selectWalletByFlotationIndex,
 } = useWalletProjectStore();
+const walletModuleMenuGroups = useWalletModuleMenuGroups();
 
 const moduleMenuGroups = computed(() => resolveShellModuleMenuGroups());
 
@@ -187,7 +189,7 @@ function resolveShellModuleMenuGroups(): ModuleMenuPresetGroup[] | undefined {
     return getCregisModuleMenuGroups('Payment Engine');
   }
   if (isWalletModuleTitle(title)) {
-    return getCregisModuleMenuGroups('Wallet');
+    return walletModuleMenuGroups.value;
   }
   return undefined;
 }

@@ -39,6 +39,7 @@ import SentRequestSenderListCell from './list-field/sentRequest/SentRequestSende
 import SentRequestStatusListCell from './list-field/sentRequest/SentRequestStatusListCell.vue';
 import DataListHeaderSortTrigger from './DataListHeaderSortTrigger.vue';
 import pageStyles from './TasksDataListPage.module.css';
+import { useWalletCryptoUsdRates } from '@/scenes/wallet/useWalletCryptoUsdRates';
 import '@/scenes/tasks/shared/batchAmlDangerGateChrome.css';
 import {
   clearBatchAmlAnchorPressed,
@@ -168,6 +169,7 @@ const props = defineProps<{
 }>();
 
 const { ui, locale } = useAppI18n();
+useWalletCryptoUsdRates();
 const { dataListColumnLabel, timezoneRevision } = useDataListColumnLabel('user');
 
 /** 模块菜单英文 key（兼容 ToolBar / 菜单展示文案反向解析）。 */

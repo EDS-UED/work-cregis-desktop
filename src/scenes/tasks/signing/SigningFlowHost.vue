@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 import TaskAddressDetailsPopup from '../shared/TaskAddressDetailsPopup.vue';
 import TradePasswordVerifyPopup from '../shared/TradePasswordVerifyPopup.vue';
 import MultiSignWaitingPopup from './MultiSignWaitingPopup.vue';
@@ -50,15 +50,12 @@ const detailPopupMounted = computed(
   () => props.flow.detailOpen.value || props.flow.detail.value != null,
 );
 
-const addressRiskAlertOpen = ref(false);
-
 const detailShellSuspended = computed(
   () =>
     props.flow.verifyOpen.value
     || props.flow.progressOpen.value
     || props.flow.multiSignOpen.value
-    || props.flow.viewMoreOpen.value
-    || addressRiskAlertOpen.value,
+    || props.flow.viewMoreOpen.value,
 );
 
 function onVerifyClosed(accepted: boolean) {
@@ -91,7 +88,6 @@ function onMultiSignPopupClosed() {
     @pass-confirm="flow.onDetailPassConfirm($event)"
     @reject-confirm="flow.onDetailRejectConfirm()"
     @view-more="flow.openViewMore"
-    @address-risk-alert-open-change="addressRiskAlertOpen = $event"
   />
 
   <TaskAddressDetailsPopup

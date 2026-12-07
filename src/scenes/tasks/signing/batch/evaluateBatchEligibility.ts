@@ -1,3 +1,4 @@
+import { resolveStellarSigningBatchIneligibleReason } from '@/scenes/shared/stellarXrpl/stellarXrplSigningDemo';
 import { resolveAddressFamily } from '../../list-field/listFieldCryptoSampleAddresses';
 import { resolveCurrencyRowPreset } from '../../list-field/tasksListFieldCurrencyRowData';
 import { buildBatchSigningRowModel } from './buildBatchSigningRowModel';
@@ -10,7 +11,7 @@ function seededFraction(rowIndex: number, salt: number): number {
 }
 
 function isTronFamily(symbol: string, rowIndex: number): boolean {
-  const preset = resolveCurrencyRowPreset(rowIndex);
+  const preset = resolveCurrencyRowPreset(rowIndex, 'Signing');
   const family = preset.addressFamily ?? resolveAddressFamily(symbol, preset.addressFamily);
   return family === 'trx';
 }
@@ -55,6 +56,12 @@ export function evaluateBatchEligibility(
   const deferredBySender = new Map<string, SigningBatchRowModel[]>();
 
   for (const row of rows) {
+    const stellarReason = resolveStellarSigningBatchIneligibleReason(row);
+    if (stellarReason) {
+      ineligible.push({ row, reason: stellarReason });
+      continue;
+    }
+
     const mockReason = isSigningBatchMinerFeeStubDemoRow(row.rowIndex)
       ? null
       : mockReasonForRow(row.rowIndex);
@@ -112,6 +119,8 @@ export const BATCH_INELIGIBLE_REASON_LABELS: Record<BatchIneligibleReason, strin
   blacklist: 'Blacklisted Address',
   'insufficient-balance': 'Insufficient balance',
   'insufficient-miner-fee': 'Insufficient miner fee',
+  'address-not-activated': 'Signing batch ineligible address not activated',
+  'trustline-not-established': 'Signing batch ineligible trustline not established',
 };
 
 /** 不可签名原因分组与列表展示顺序（同类型相邻）。 */
@@ -119,6 +128,8 @@ export const BATCH_INELIGIBLE_REASON_ORDER: readonly BatchIneligibleReason[] = [
   'blacklist',
   'non-whitelist',
   'wallet-shard-missing',
+  'address-not-activated',
+  'trustline-not-established',
   'insufficient-balance',
   'insufficient-miner-fee',
 ];

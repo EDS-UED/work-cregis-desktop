@@ -28,6 +28,9 @@ const receiverTags = computed(() =>
 const addressTooltipTrigger = computed(
   () => String(props.customize.addressTooltipTrigger ?? 'hover') as 'hover' | 'focus',
 );
+const suppressAddressSecondaryWhenAlias = computed(
+  () => props.customize.suppressAddressSecondaryWhenAlias === true,
+);
 const cellMinWidthStyle = computed(() => {
   if (props.alignEnd || parsePreviewMinWidth(props.customize) != null) {
     return { width: '100%', maxWidth: '100%', minWidth: '0' };
@@ -47,6 +50,7 @@ const cellMinWidthStyle = computed(() => {
       :customize="customize"
       :tags="receiverTags"
       :align-end="alignEnd"
+      :suppress-address-secondary-when-alias="suppressAddressSecondaryWhenAlias"
       :tooltip-trigger="addressTooltipTrigger"
     />
   </div>

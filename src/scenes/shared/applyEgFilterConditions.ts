@@ -9,7 +9,7 @@ import {
   type EgFilterFieldKind,
   type EgFilterLogicMode,
 } from '@eds/desktop-components';
-import { FILTER_NETWORK_KEY_TO_ROW_LABEL } from './mapRowNetworkLabelToFilterKey';
+import { resolveFilterNetworkKeyToRowLabel } from './mapRowNetworkLabelToFilterKey';
 
 export type EgFilterRowSnapshot = Record<string, string | undefined>;
 
@@ -156,12 +156,19 @@ function matchCurrencyCondition(
     if (rowSymbol !== normalizeComparableText(symbol)) return false;
     if (!networkKey) return true;
 
-    const expectedNetwork = FILTER_NETWORK_KEY_TO_ROW_LABEL[networkKey] ?? networkKey;
+    const expectedNetwork = resolveFilterNetworkKeyToRowLabel(networkKey);
     return rowNetworkText.includes(normalizeComparableText(expectedNetwork));
   });
 
   if (operatorId === 'not-equals') return !matched;
   return matched;
+}
+
+function resolveRowDropdownOptionIds(rowOptionId: string | undefined): string[] {
+  return String(rowOptionId ?? '')
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean);
 }
 
 function matchDropdownCondition(
@@ -180,8 +187,8 @@ function matchDropdownCondition(
 
   if (selectedValues.length === 0) return true;
 
-  const rowValue = (rowOptionId ?? '').trim();
-  const matched = selectedValues.some((valueKey) => valueKey === rowValue);
+  const rowValues = resolveRowDropdownOptionIds(rowOptionId);
+  const matched = selectedValues.some((valueKey) => rowValues.includes(valueKey));
 
   if (operatorId === 'not-equals') return !matched;
   return matched;

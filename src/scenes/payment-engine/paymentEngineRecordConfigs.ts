@@ -251,8 +251,14 @@ export type PaymentEngineRecordRow = {
   nonEvmTrustlineStatus?: 'missing' | 'established';
   /** Stellar / XRPL 网络（演示 / API 真源）。 */
   nonEvmLedger?: 'stellar' | 'xrpl';
+  /**
+   * 钱包交易记录详情 · 本笔建立的信任线代币符号（详情「建立信任币种」；非列表业务类型）。
+   */
+  walletTrustlineTokenSymbols?: string[];
   /** WaaS 交易记录 · 交易类型 i18n key。 */
   transactionTypeKey?: string;
+  /** 交易类型主行右侧系统 Tag（如建立资产信任）。 */
+  transactionTypeRowTagKey?: string;
   /** WaaS 提币记录 · 类型 i18n key（API / Manual Operation）。 */
   payoutTypeKey?: string;
   /** 钱包提币列表 · 三方业务编号（展示字段，非 i18n）。 */

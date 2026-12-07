@@ -42,7 +42,7 @@ export function buildTasksListFieldCurrencyCustomize(
   if (rowIndex != null) {
     const fromSideVisible = customize.fromSideVisible;
     const toSideVisible = customize.toSideVisible;
-    customize = { ...customize, ...buildCurrencyRowPresetCustomize(rowIndex) };
+    customize = { ...customize, ...buildCurrencyRowPresetCustomize(rowIndex, menuItem) };
     customize = applyCurrencyDemoRowOverrides(customize, rowIndex, menuItem);
     customize = applyCurrencyRowTagVisibility(customize, rowIndex, menuItem);
     if (fromSideVisible !== undefined) {

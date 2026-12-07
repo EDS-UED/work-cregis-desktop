@@ -35,6 +35,7 @@ const emit = defineEmits<{
 const { ui } = useAppI18n();
 
 const searchQuery = ref('');
+const searchInputRef = ref<{ focus: () => void } | null>(null);
 const scrollRef = ref<HTMLElement | null>(null);
 const optionListRef = ref<HTMLElement | null>(null);
 

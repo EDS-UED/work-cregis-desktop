@@ -22,6 +22,11 @@ import {
   RISK_CONTROL_SELECTABLE_MENU_ITEMS,
 } from '@/scenes/risk-control/riskControlMenuData';
 import {
+  DEFAULT_WALLET_MENU_ITEM,
+  WALLET_SEND_MENU_ITEM,
+  isWalletSendMenuItem,
+} from '@/scenes/wallet/walletMenuData';
+import {
   isTasksDataListMenuItem,
   normalizeTasksMenuLabel,
   resolveTasksDataListMenuItem,
@@ -120,6 +125,12 @@ function isRiskControlNavLabel(raw: string | null): boolean {
   return normalized === 'Risk Control' || normalized === '风控';
 }
 
+function isWalletNavLabel(raw: string | null): boolean {
+  if (!raw) return false;
+  const normalized = normalizeModuleMenuLabel(raw);
+  return normalized === 'Wallet' || normalized === '钱包';
+}
+
 function readModuleMenuCrumbText(preview: Element): string {
   const crumb = preview.querySelector('.eds-module-menu [class*="crumb"]');
   return crumb?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
@@ -173,6 +184,14 @@ const WAAS_MENU_ITEM_KEYS = [
 const MANAGE_MENU_ITEM_KEYS = [...MANAGE_SELECTABLE_MENU_ITEMS] as readonly string[];
 
 const RISK_CONTROL_MENU_ITEM_KEYS = [...RISK_CONTROL_SELECTABLE_MENU_ITEMS] as readonly string[];
+
+const WALLET_MENU_ITEM_KEYS = [
+  DEFAULT_WALLET_MENU_ITEM,
+  WALLET_SEND_MENU_ITEM,
+  'Receive',
+  'Address',
+  'Wallet Settings',
+] as const;
 
 function resolvePaymentEngineMenuItemLabel(preview: Element): string | null {
   const locale = readAppLocale();
@@ -277,6 +296,39 @@ function resolveRiskControlPageKeyFromPreview(preview: Element): ShellPageKey | 
   return `Risk Control:${menuItem ?? DEFAULT_RISK_CONTROL_MENU_ITEM}`;
 }
 
+function resolveWalletMenuItemLabel(preview: Element): string | null {
+  const locale = readAppLocale();
+  const menuLabel = readFocusedModuleMenuLabel(preview);
+  if (menuLabel) {
+    return resolveEnglishCatalogMenuItem(menuLabel, locale, WALLET_MENU_ITEM_KEYS);
+  }
+
+  /** 发送页等 ToolBar 无标题（仅 Segmented），勿用工具栏文案误判 pageKey。 */
+  return null;
+}
+
+function resolveWalletPageKeyFromPreview(preview: Element): ShellPageKey | null {
+  if (!isWalletNavLabel(readActiveNavModuleLabel(preview))) {
+    return null;
+  }
+
+  const menuItem = resolveWalletMenuItemLabel(preview);
+  return `Wallet:${menuItem ?? DEFAULT_WALLET_MENU_ITEM}`;
+}
+
+const WALLET_SEND_PAGE_DOM_SELECTOR = '[data-wallet-send-recipient-row-trigger]';
+
+function isWalletSendShellPage(preview: Element): boolean {
+  if (preview.querySelector(WALLET_SEND_PAGE_DOM_SELECTOR)) return true;
+  const menuItem = resolveWalletMenuItemLabel(preview);
+  return Boolean(menuItem && isWalletSendMenuItem(menuItem));
+}
+
+function resolveWalletSendPageKeyFromPreview(preview: Element): ShellPageKey | null {
+  if (!isWalletSendShellPage(preview)) return null;
+  return `Wallet:${WALLET_SEND_MENU_ITEM}`;
+}
+
 function resolveWaasPageKeyFromPreview(preview: Element): ShellPageKey | null {
   if (!isWaasNavLabel(readActiveNavModuleLabel(preview))) {
     return null;
@@ -357,6 +409,16 @@ export function resolvePageKeyFromDom(): ShellPageKey {
     return riskControlPageKey;
   }
 
+  const walletSendPageKey = resolveWalletSendPageKeyFromPreview(preview);
+  if (walletSendPageKey) {
+    return walletSendPageKey;
+  }
+
+  const walletPageKey = resolveWalletPageKeyFromPreview(preview);
+  if (walletPageKey) {
+    return walletPageKey;
+  }
+
   if (preview.querySelector('.eds-data-list')) {
     return resolveTasksPageKeyFromPreview(preview);
   }
@@ -403,6 +465,7 @@ export function resolveShellPageDisplayName(
     || module === 'WaaS'
     || module === 'Manage'
     || module === 'Risk Control'
+    || module === 'Wallet'
   ) {
     return ui(page);
   }
@@ -480,7 +543,13 @@ export function useShellPageContext() {
 
   const effectivePageKey = computed((): ShellPageKey => {
     const key = pageKey.value;
-    if (key !== 'Tasks:unknown') {
+    const preview = document.querySelector('.app-preview');
+    if (preview) {
+      const walletSendKey = resolveWalletSendPageKeyFromPreview(preview);
+      if (walletSendKey) return walletSendKey;
+    }
+
+    if (key !== 'Tasks:unknown' && key !== 'App:Shell' && key !== 'unknown:unknown') {
       return key;
     }
 

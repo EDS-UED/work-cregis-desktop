@@ -4,7 +4,7 @@ import type {
   EgFilterFieldStatusOption,
 } from '@eds/desktop-components';
 import { uniqueDataListFilterOptions } from '../../shared/dataListFilterOptionUtils';
-import { buildWaasStandardRecordRows } from '../waasStandardRecordData';
+import { buildWaasDataListFilterMockRows } from './buildWaasDataListFilterMockRows';
 import type { WaasSubAddressCurrencySelection } from '../waasSubAddressCurrencyPickerData';
 import { buildWaasDataListCurrencyFilterOptions } from './buildWaasDataListCurrencyFilterOptions';
 import { buildWaasDataListStatusFilterOptions } from './buildWaasDataListStatusFilterOptions';
@@ -35,7 +35,11 @@ export function buildWaasDataListFilterOptionsFromRows(
 ): WaasDataListFilterRowOptions {
   const menuItem = options.menuItem;
   const safeRowCount = Math.max(0, rowCount);
-  const rows = buildWaasStandardRecordRows(menuItem, safeRowCount, options.subAddressCurrency);
+  const rows = buildWaasDataListFilterMockRows(
+    menuItem,
+    safeRowCount,
+    options.subAddressCurrency,
+  );
 
   const transactionTypeLabels: string[] = [];
   const incomeExpenseLabels: string[] = [];

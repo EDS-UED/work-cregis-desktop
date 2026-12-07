@@ -12,6 +12,8 @@ import { buildPaymentEnginePaymentExceptionDetailSections } from './buildPayment
 import { buildPaymentEngineRefundRecordDetailSections } from './buildPaymentEngineRefundRecordDetailSections';
 import { buildPaymentEngineWalletPayoutDetailSections } from './buildPaymentEngineWalletPayoutDetailSections';
 import { buildPaymentEngineTransactionRecordDetailSections } from './buildPaymentEngineTransactionRecordDetailSections';
+import { buildWalletTransactionRecordDetailSections } from '@/scenes/wallet/buildWalletTransactionRecordDetailSections';
+import { WALLET_TRANSACTION_RECORD_DETAIL_MENU_ITEMS } from '@/scenes/wallet/walletTransactionHistoryRecordConfigs';
 import { buildPaymentEngineApiCollectionDetailSections } from './buildPaymentEngineApiCollectionDetailSections';
 import { buildPaymentEngineCollectionRecordDetailSections } from './buildPaymentEngineCollectionRecordDetailSections';
 import { buildPaymentEngineRuleConfigurationDetailSections } from './buildPaymentEngineRuleConfigurationDetailSections';
@@ -180,6 +182,8 @@ export function buildPaymentEngineDetailSections(
     );
   } else if (isWalletPayoutRecordMenuItem(menuItem)) {
     return buildPaymentEngineWalletPayoutDetailSections(row, translate);
+  } else if (WALLET_TRANSACTION_RECORD_DETAIL_MENU_ITEMS.has(menuItem)) {
+    return buildWalletTransactionRecordDetailSections(row, menuItem, translate);
   } else if (isTransactionRecordDetailMenuItem(menuItem)) {
     return buildPaymentEngineTransactionRecordDetailSections(row, menuItem, translate);
   } else if (isApiCollectionRecordMenuItem(menuItem)) {

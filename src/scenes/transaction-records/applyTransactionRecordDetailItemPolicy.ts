@@ -1,4 +1,5 @@
 import type { DetailItemData, DetailSectionData } from '@eds/desktop-components';
+import { applyEmptyDetailAddressItemPolicy } from '@/scenes/shared/detailEmptyAddressItemPolicy';
 
 const TRANSACTION_RECORD_MEMBER_DEVICE_INFO = {
   deviceType: 'MacOS(v3.6.0)',
@@ -42,6 +43,7 @@ export function applyTransactionRecordDetailItemPolicy(
   if (isTransactionRecordAddressItem(item)) {
     next.showValueAddressBook = false;
     next.showValueAmlSearch = false;
+    Object.assign(next, applyEmptyDetailAddressItemPolicy(next));
   }
 
   if (isTransactionRecordPersonItem(item)) {

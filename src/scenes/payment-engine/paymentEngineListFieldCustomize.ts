@@ -4,6 +4,7 @@ import {
   buildCurrencyRowPresetCustomize,
   resolveEgDataListDemoRowIndex,
 } from '@/scenes/shared/egDataListMockData';
+import { resolveListCryptoUsdFiatApprox } from '@/scenes/shared/formatCryptoOrderFiatUsd';
 import { resolveDataListCryptoName } from '@/scenes/shared/resolveDataListCryptoName';
 import { buildTasksListFieldBusinessTypeCustomize } from '@/scenes/tasks/list-field/tasksListFieldBusinessTypeDefaults';
 import { buildSenderWalletDisplayName } from '@/scenes/tasks/list-field/tasksListFieldBusinessTypeRowData';
@@ -12,6 +13,10 @@ import {
   CALLBACK_ERROR_WALLET_PAYOUT_SENDER_WALLET_NAME,
   CALLBACK_ERROR_WALLET_PAYOUT_SHOWCASE_ROW_INDEX,
 } from './paymentEngineOrderRecordData';
+import {
+  buildPaymentTransactionEmptyReceiverListFieldOverrides,
+  paymentTransactionRowShowsReceiverAddress,
+} from '@/scenes/shared/paymentTransactionTrustlineDemoRow';
 import type { PaymentEngineRecordRow } from './paymentEngineRecordConfigs';
 
 const CALLBACK_EVENT_LABEL_KEYS: Record<
@@ -104,15 +109,18 @@ export function buildWalletPayoutReceiverCustomize(
 ): Record<string, unknown> {
   const rowIndex = resolveEgDataListDemoRowIndex(row);
   let customize = buildTasksListFieldReceiverCustomize(rowIndex, columnMinWidth, menuItem);
-  if (row.walletToAddress) {
+  if (paymentTransactionRowShowsReceiverAddress(row)) {
     Object.assign(customize, {
       toAddress1: row.walletToAddress,
       toAlias1: isWalletPayoutReadableAlias(row.walletToAlias)
         ? row.walletToAlias!.trim()
         : '',
     });
+  } else {
+    Object.assign(customize, buildPaymentTransactionEmptyReceiverListFieldOverrides());
   }
   customize = applyCurrencyRowTagVisibility(customize, -1);
+  customize.suppressAddressSecondaryWhenAlias = true;
   return customize;
 }
 
@@ -123,13 +131,16 @@ export function buildCallbackReceiverCustomize(
 ): Record<string, unknown> {
   const rowIndex = resolveEgDataListDemoRowIndex(row);
   const customize = buildTasksListFieldReceiverCustomize(rowIndex, columnMinWidth, menuItem);
-  if (row.walletToAddress) {
+  if (paymentTransactionRowShowsReceiverAddress(row)) {
     Object.assign(customize, {
       toAddress1: row.walletToAddress,
       /** 覆盖 Tasks 演示 toAlias；无别名时必须清空，避免非首行仍显示 Alex Mah. 等。 */
       toAlias1: row.walletToAlias?.trim() ?? '',
     });
+  } else {
+    Object.assign(customize, buildPaymentTransactionEmptyReceiverListFieldOverrides());
   }
+  customize.suppressAddressSecondaryWhenAlias = true;
   return customize;
 }
 
@@ -150,14 +161,16 @@ function applyWalletPayoutAddressOverrides(
   if (row.walletFromAddress) {
     customize.fromAddress1 = row.walletFromAddress;
   }
-  if (row.walletToAddress) {
+  if (paymentTransactionRowShowsReceiverAddress(row)) {
     customize.toAddress1 = row.walletToAddress;
+    if (isWalletPayoutReadableAlias(row.walletToAlias)) {
+      customize.toAlias1 = row.walletToAlias!.trim();
+    }
+  } else {
+    Object.assign(customize, buildPaymentTransactionEmptyReceiverListFieldOverrides());
   }
   if (isWalletPayoutReadableAlias(row.walletFromAlias)) {
     customize.fromAlias1 = row.walletFromAlias!.trim();
-  }
-  if (isWalletPayoutReadableAlias(row.walletToAlias)) {
-    customize.toAlias1 = row.walletToAlias!.trim();
   }
 }
 
@@ -295,7 +308,14 @@ export function buildPaymentEngineOrderAmountCustomize(options: {
   alignEnd?: boolean;
 }): Record<string, unknown> {
   const networkLabel = String(options.networkLabel ?? '').trim();
-  const fiat = String(options.fiatAmount ?? '').trim().replace(/^≈\s*/, '');
+  const fiat =
+    options.approximateFiat === false
+      ? String(options.fiatAmount ?? '').trim().replace(/^≈\s*/, '')
+      : resolveListCryptoUsdFiatApprox(
+          options.cryptoAmount,
+          options.cryptoSymbol,
+          options.fiatAmount,
+        ).replace(/^≈\s*/, '');
 
   return {
     amountType: 'conversion',
@@ -412,8 +432,18 @@ export function buildAddressBookCryptoCustomize(
   row: PaymentEngineRecordRow,
   columnMinWidth = '',
 ): Record<string, unknown> {
+  const showNetwork = row.currencyShowNetwork === true;
+  const networkLabel = showNetwork ? String(row.currencyNetwork ?? '').trim() : '';
+
   return {
-    ...buildRefundTokenCryptoCustomize(row, columnMinWidth),
+    symbol: row.currencySymbol ?? row.orderSymbol ?? '',
+    cryptoName: row.currencyCryptoName,
+    showNetwork: showNetwork && Boolean(networkLabel),
+    networkLabel: showNetwork && networkLabel ? networkLabel : '',
+    comboMode: 'currency-only',
+    entryBadgeMode: 'none',
+    fromSideVisible: false,
+    toSideVisible: false,
     minWidth: columnMinWidth,
   };
 }

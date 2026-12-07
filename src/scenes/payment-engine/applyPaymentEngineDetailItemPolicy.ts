@@ -1,4 +1,5 @@
 import type { DetailItemData, DetailSectionData } from '@eds/desktop-components';
+import { applyEmptyDetailAddressItemPolicy } from '@/scenes/shared/detailEmptyAddressItemPolicy';
 
 function isPaymentEngineInitiatorItem(item: DetailItemData): boolean {
   const key = item.key ?? '';
@@ -34,6 +35,7 @@ export function applyPaymentEngineDetailItemPolicy(item: DetailItemData): Detail
   if (isPaymentEngineReceiverItem(item)) {
     next.showValueAddressBook = false;
     next.showValueAmlSearch = false;
+    return applyEmptyDetailAddressItemPolicy(next);
   }
 
   if (isPaymentEngineFeeItem(item)) {

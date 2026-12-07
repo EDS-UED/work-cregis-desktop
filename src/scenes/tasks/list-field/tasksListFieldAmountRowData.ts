@@ -1,5 +1,11 @@
 import { formatGroupedNumber } from '@eds/desktop-components';
-import { formatGroupedDecimalAmount } from '@/utils/formatGroupedDisplay';
+import { formatOrderFiatUsdApprox } from '@/scenes/shared/formatCryptoOrderFiatUsd';
+import {
+  formatGroupedDecimalAmount,
+  formatUsdFiatFixed2Decimals,
+} from '@/utils/formatGroupedDisplay';
+import { resolveSigningStellarXrplDemoAmount } from '../signing/signingStellarXrplDemoRows';
+import { tasksDataListUsesStellarXrplDemoRows } from '../tasksDataListPageData';
 import { resolveCurrencySymbolForRow } from './tasksListFieldCurrencyRowData';
 import { getAmountRowPreset } from './tasksListFieldAmountRowPresets';
 
@@ -80,28 +86,26 @@ function formatCryptoAmount(
   return `${formatGroupedNumber(whole)}.${fraction}`;
 }
 
-function formatFiatAmount(cryptoNumeric: number, profile: AmountVisualProfile, rowIndex: number): string {
-  const fiatAmount = cryptoNumeric * profile.fiatMultiplier;
+function resolveFiatValueFromCrypto(
+  cryptoAmountRaw: string,
+  cryptoSymbol: string,
+  rowIndex: number,
+  profile: AmountVisualProfile,
+  cryptoNumeric: number,
+): string {
+  const fromMarket = formatOrderFiatUsdApprox(cryptoAmountRaw, cryptoSymbol);
+  if (fromMarket) return fromMarket;
+  return formatFiatAmountFallback(cryptoNumeric, profile, rowIndex);
+}
 
-  if (fiatAmount < 1) {
-    const cents = Math.max(1, Math.round(fiatAmount * 100));
-    return `$0.${String(cents).padStart(2, '0')}`;
-  }
-
-  if (fiatAmount < 100) {
-    const rounded = Math.round(fiatAmount * 100) / 100;
-    const [whole, frac = '00'] = rounded.toFixed(2).split('.');
-    return `$${formatGroupedNumber(Number(whole))}.${frac}`;
-  }
-
-  const useWholeFiat = seededFraction(rowIndex, 4) > 0.55;
-  if (useWholeFiat || profile.decimalPlaces === 0) {
-    return `$${formatGroupedNumber(Math.round(fiatAmount))}`;
-  }
-
-  const rounded = Math.round(fiatAmount * 100) / 100;
-  const [whole, frac = '00'] = rounded.toFixed(2).split('.');
-  return `$${formatGroupedNumber(Number(whole))}.${frac}`;
+function formatFiatAmountFallback(
+  cryptoNumeric: number,
+  profile: AmountVisualProfile,
+  rowIndex: number,
+): string {
+  void profile;
+  void rowIndex;
+  return formatUsdFiatFixed2Decimals(String(cryptoNumeric * profile.fiatMultiplier));
 }
 
 function cryptoNumericValue(whole: number, fractionDigits: string, decimalPlaces: number): number {
@@ -116,22 +120,51 @@ function buildRandomAmountRowValues(rowIndex: number, cryptoSymbol: string): Amo
   const fractionDigits = buildFractionDigits(rowIndex, profile);
   const cryptoValue = formatCryptoAmount(whole, fractionDigits, profile);
   const cryptoNumeric = cryptoNumericValue(whole, fractionDigits, profile.decimalPlaces);
-  const fiatValue = formatFiatAmount(cryptoNumeric, profile, rowIndex);
+  const fiatValue = resolveFiatValueFromCrypto(
+    cryptoValue,
+    cryptoSymbol,
+    rowIndex,
+    profile,
+    cryptoNumeric,
+  );
 
   return { cryptoSymbol, cryptoValue, fiatValue };
 }
 
-export function buildAmountRowValues(rowIndex: number): AmountRowValues {
-  const cryptoSymbol = resolveCurrencySymbolForRow(rowIndex);
+export function buildAmountRowValues(
+  rowIndex: number,
+  menuItem?: string,
+): AmountRowValues {
+  const cryptoSymbol = resolveCurrencySymbolForRow(rowIndex, menuItem);
   const preset = getAmountRowPreset(rowIndex);
 
+  let base: AmountRowValues;
   if (preset) {
-    return {
+    const cryptoValue = formatGroupedDecimalAmount(preset.cryptoValue);
+    const fiatValue =
+      formatOrderFiatUsdApprox(String(preset.cryptoValue), cryptoSymbol)
+      || formatGroupedDecimalAmount(preset.fiatValue);
+    base = {
       cryptoSymbol,
-      cryptoValue: formatGroupedDecimalAmount(preset.cryptoValue),
-      fiatValue: formatGroupedDecimalAmount(preset.fiatValue),
+      cryptoValue,
+      fiatValue,
     };
+  } else {
+    base = buildRandomAmountRowValues(rowIndex, cryptoSymbol);
   }
 
-  return buildRandomAmountRowValues(rowIndex, cryptoSymbol);
+  if (tasksDataListUsesStellarXrplDemoRows(menuItem)) {
+    const demoAmount = resolveSigningStellarXrplDemoAmount(rowIndex);
+    if (demoAmount) {
+      const cryptoValue = formatGroupedDecimalAmount(demoAmount);
+      return {
+        cryptoSymbol: base.cryptoSymbol,
+        cryptoValue,
+        fiatValue:
+          formatOrderFiatUsdApprox(demoAmount, base.cryptoSymbol) || base.fiatValue,
+      };
+    }
+  }
+
+  return base;
 }

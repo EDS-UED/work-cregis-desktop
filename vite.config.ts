@@ -108,6 +108,57 @@ function watchEdsDesktopPackages(): Plugin {
   };
 }
 
+/** 与 `src/utils/readClipboardPlainText.ts` 保持一致。 */
+const DEV_CLIPBOARD_BRIDGE_PATH = '/__dev/clipboard-text';
+const DEV_CLIPBOARD_BRIDGE_HEADER = 'x-cregis-dev-clipboard';
+
+/**
+ * Dev-only 剪贴板桥：内嵌浏览器（Cursor）拒绝 `clipboard-read`，桌面端「粘贴」按钮由原生层读系统剪贴板；
+ * dev 下用 `pbpaste` 代替。`host: true` 会暴露到局域网，故仅放行 loopback + 同源 + 自定义头。
+ */
+function devClipboardBridge(): Plugin {
+  const LOOPBACK = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
+  return {
+    name: 'dev-clipboard-bridge',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use(DEV_CLIPBOARD_BRIDGE_PATH, (req, res) => {
+        const remote = req.socket.remoteAddress ?? '';
+        const fetchSite = req.headers['sec-fetch-site'];
+        if (
+          req.method !== 'GET'
+          || !LOOPBACK.has(remote)
+          || req.headers[DEV_CLIPBOARD_BRIDGE_HEADER] !== '1'
+          || (fetchSite !== undefined && fetchSite !== 'same-origin')
+        ) {
+          res.statusCode = 403;
+          res.end();
+          return;
+        }
+        if (process.platform !== 'darwin') {
+          res.statusCode = 501;
+          res.end();
+          return;
+        }
+        const child = spawn('pbpaste', [], { stdio: ['ignore', 'pipe', 'ignore'] });
+        const chunks: Buffer[] = [];
+        child.stdout.on('data', (chunk: Buffer) => chunks.push(chunk));
+        child.on('error', () => {
+          res.statusCode = 500;
+          res.end();
+        });
+        child.on('close', (code) => {
+          if (res.writableEnded) return;
+          res.statusCode = code === 0 ? 200 : 500;
+          res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+          res.setHeader('Cache-Control', 'no-store');
+          res.end(code === 0 ? Buffer.concat(chunks) : undefined);
+        });
+      });
+    },
+  };
+}
+
 const shellDebugEnabled = process.env.VITE_SHELL_DEBUG !== 'false';
 
 const SHIM_ANCHORED_POPOVER = resolve(
@@ -161,7 +212,7 @@ export default defineConfig({
     /** Shell Debug Inspect 依赖 DOM 上的 __vueParentComponent；4173 dev 自带，4174 须开 prod devtools。 */
     __VUE_PROD_DEVTOOLS__: shellDebugEnabled,
   },
-  plugins: [vue(), aliasEdsAnchoredShims(), watchEdsDesktopPackages()],
+  plugins: [vue(), aliasEdsAnchoredShims(), watchEdsDesktopPackages(), devClipboardBridge()],
   resolve: {
     alias: [
       {

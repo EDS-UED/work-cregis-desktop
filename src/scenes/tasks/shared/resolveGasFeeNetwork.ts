@@ -9,6 +9,10 @@ export function resolveGasFeeNetworkFromProfile(
     return 'tron';
   }
   if (profile.kind === 'ton-xrp') {
+    const symbol = profile.symbol.trim().toUpperCase();
+    const network = profile.networkLabel.trim().toLowerCase();
+    if (symbol === 'XLM' || network.includes('stellar')) return 'stellar';
+    if (symbol === 'XRP' || network.includes('xrp')) return 'xrp-ledger';
     return 'ton';
   }
   if (profile.kind === 'evm') {

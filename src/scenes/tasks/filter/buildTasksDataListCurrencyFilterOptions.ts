@@ -21,7 +21,7 @@ export function buildTasksDataListCurrencyFilterOptions(
   const bySymbol = new Map<string, CurrencyFilterAccumulator>();
 
   for (let rowIndex = 0; rowIndex < safeRowCount; rowIndex += 1) {
-    const preset = resolveCurrencyRowPreset(rowIndex);
+    const preset = resolveCurrencyRowPreset(rowIndex, menuItem);
     const customize = buildTasksListFieldCurrencyCustomize(rowIndex, '', menuItem);
     const symbol = preset.symbol;
     const showNetwork = Boolean(customize.showNetwork ?? preset.showNetwork);

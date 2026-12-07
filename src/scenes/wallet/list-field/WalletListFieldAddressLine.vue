@@ -83,7 +83,7 @@ async function onCopy(event: Event) {
         v-if="showInactiveTag"
         :class="styles.addressInlineTag"
         family="system"
-        system-type="solid-red"
+        system-type="gray"
         size="sm"
       >
         {{ ui('Address Not Activated') }}

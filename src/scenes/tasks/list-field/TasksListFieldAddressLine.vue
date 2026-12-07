@@ -14,6 +14,8 @@ import { resolveListFieldAddressLineModel, truncateAddressMiddle } from './listF
 import { useAppI18n } from '@/composables/useAppI18n';
 import { buildCurrencySideAddressData } from './listFieldCurrencyAddressCustomize';
 import TasksListFieldRowTag from './TasksListFieldRowTag.vue';
+import TasksListFieldReceiverAddressTags from './TasksListFieldReceiverAddressTags.vue';
+import { stripReceiverAnomalyTagsFromSideTags } from './listFieldReceiverAnomalyTagLabels';
 import styles from './TasksListFieldAddressLine.module.css';
 
 const props = withDefaults(
@@ -28,6 +30,8 @@ const props = withDefaults(
     /** 发送方列：主行钱包名 + 副行地址（tooltip 仍展示 from 完整地址）。 */
     walletAsPrimary?: boolean;
     walletDisplayName?: string;
+    /** 接收方等：有别名时主行只展示别名，不叠截断地址副行（地址仍在 tooltip / 复制）。 */
+    suppressAddressSecondaryWhenAlias?: boolean;
     tooltipTrigger?: 'hover' | 'focus';
     alignEnd?: boolean;
   }>(),
@@ -38,6 +42,7 @@ const props = withDefaults(
     secondaryText: '',
     walletAsPrimary: false,
     walletDisplayName: '',
+    suppressAddressSecondaryWhenAlias: false,
     tooltipTrigger: 'hover',
     alignEnd: false,
   },
@@ -57,13 +62,11 @@ const useWalletPrimaryLayout = computed(
 const useAliasLayout = computed(
   () => useWalletPrimaryLayout.value || (Boolean(model.value.alias) && sideData.value.count <= 2),
 );
-/** 有别名：主行别名、副行截断地址（与发送方 walletAsPrimary 两行一致）。 */
-const useAliasAsPrimaryStack = computed(
-  () =>
-    Boolean(model.value.alias)
-    && sideData.value.count <= 2
-    && !useWalletPrimaryLayout.value,
-);
+const hideAddressSecondaryForAlias = computed(() => {
+  if (props.suppressAddressSecondaryWhenAlias) return true;
+  // 接收方：有别名时只展示别名（地址在 tooltip / 复制），与支付引擎等列表一致。
+  return props.prefix === 'to' && Boolean(model.value.alias);
+});
 const primaryLineText = computed(() => {
   if (useWalletPrimaryLayout.value) {
     return String(props.walletDisplayName ?? '').trim();
@@ -71,7 +74,10 @@ const primaryLineText = computed(() => {
   return model.value.alias;
 });
 const secondaryLineText = computed(() => {
-  if (useWalletPrimaryLayout.value || useAliasAsPrimaryStack.value) {
+  if (hideAddressSecondaryForAlias.value && !useWalletPrimaryLayout.value) {
+    return '';
+  }
+  if (useWalletPrimaryLayout.value) {
     return truncateAddressMiddle(model.value.address);
   }
   return String(props.secondaryText ?? '').trim();
@@ -115,22 +121,28 @@ const showWalletMetaRow = computed(() => showSecondaryText.value || showTags.val
 
 /** 与 EDS menuNeedsListScroll 对齐：行内已展示的 Tag 不重复进 Menu，仅 +N 隐藏 Tag 需 Menu meta。 */
 const overflowMenuTags = computed(() => (showMoreTag.value ? props.tags : undefined));
+
+const useReceiverAddressTags = computed(() => props.prefix === 'to');
+const listFieldAddressLineTags = computed(() => {
+  if (!useReceiverAddressTags.value) return props.tags;
+  return stripReceiverAnomalyTagsFromSideTags(props.tags, ui);
+});
 </script>
 
 <template>
-  <div v-if="!useAliasLayout" :class="[styles.addressLineHost, alignEnd && styles.addressLineHostAlignEnd]">
-    <EgListFieldAddressLine
-      :text="model.address"
-      :address-count="sideData.count"
-      :addresses="sideData.addresses"
-      :tags="tags"
-      :show-row-tag="showRowTag"
-      :row-tag-label="displayRowTagLabel"
-      :row-tag-system-type="rowTagSystemType"
-      :secondary-text="secondaryText"
-      :tooltip-trigger="tooltipTrigger"
-    />
-  </div>
+  <EgListFieldAddressLine
+    v-if="!useAliasLayout"
+    :class="[alignEnd && styles.addressLineHostAlignEnd]"
+    :text="model.address"
+    :address-count="sideData.count"
+    :addresses="sideData.addresses"
+    :tags="listFieldAddressLineTags"
+    :show-row-tag="showRowTag"
+    :row-tag-label="displayRowTagLabel"
+    :row-tag-system-type="rowTagSystemType"
+    :secondary-text="secondaryText"
+    :tooltip-trigger="tooltipTrigger"
+  />
 
   <div
     v-else-if="useWalletPrimaryLayout"
@@ -169,8 +181,13 @@ const overflowMenuTags = computed(() => (showMoreTag.value ? props.tags : undefi
         {{ secondaryLineText }}
       </EgFieldOvfTooltip>
 
+      <TasksListFieldReceiverAddressTags
+        v-if="useReceiverAddressTags && (showTags || showMoreTag)"
+        :class="styles.walletMetaTags"
+        :tags="tags"
+      />
       <EgCryptoAddressTags
-        v-if="showTags || showMoreTag"
+        v-else-if="showTags || showMoreTag"
         :class="styles.walletMetaTags"
         :tags="tags"
       />
@@ -179,11 +196,7 @@ const overflowMenuTags = computed(() => (showMoreTag.value ? props.tags : undefi
 
   <div
     v-else
-    :class="[
-      styles.aliasHost,
-      useAliasAsPrimaryStack && styles.walletAliasHost,
-      alignEnd && styles.aliasHostAlignEnd,
-    ]"
+    :class="[styles.aliasHost, alignEnd && styles.aliasHostAlignEnd]"
   >
     <EgFieldOvfTooltip
       :tooltip-text="model.address"
@@ -225,7 +238,11 @@ const overflowMenuTags = computed(() => (showMoreTag.value ? props.tags : undefi
         </span>
 
         <div v-if="showTags || showMoreTag" :class="[styles.metaRow, styles.metaRowInteractive]">
-          <EgCryptoAddressTags v-if="showTags || showMoreTag" :tags="tags" />
+          <TasksListFieldReceiverAddressTags
+            v-if="useReceiverAddressTags && (showTags || showMoreTag)"
+            :tags="tags"
+          />
+          <EgCryptoAddressTags v-else-if="showTags || showMoreTag" :tags="tags" />
         </div>
       </div>
     </EgFieldOvfTooltip>

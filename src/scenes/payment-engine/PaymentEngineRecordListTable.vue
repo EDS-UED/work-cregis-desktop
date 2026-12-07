@@ -10,6 +10,8 @@ import {
   type DataListItem,
 } from '@eds/desktop-components';
 import { useAppI18n } from '@/composables/useAppI18n';
+import { resolveListCryptoUsdFiatApprox } from '@/scenes/shared/formatCryptoOrderFiatUsd';
+import { walletCryptoUsdLiveRates } from '@/scenes/wallet/walletCryptoUsdRates';
 import { useDataListColumnLabel } from '@/composables/useDataListColumnLabel';
 import DataListHeaderSortTrigger from '@/scenes/tasks/DataListHeaderSortTrigger.vue';
 import TasksListFieldCurrency from '@/scenes/tasks/list-field/TasksListFieldCurrency.vue';
@@ -140,6 +142,10 @@ import {
   isPaymentSettlementRecordMenuItem,
   isWaasTransactionRecordListMenuItem,
 } from './paymentEngineOrderRecordData';
+import {
+  isWalletTransactionHistoryMenuItem,
+  isWalletTransactionRecordListMenuItem,
+} from '@/scenes/wallet/walletTransactionHistoryRecordData';
 import {
   type PaymentEngineRecordColumnConfig,
   type PaymentEngineRecordRow,
@@ -361,17 +367,31 @@ function columnAlign(column: PaymentEngineRecordColumnConfig): 'left' | 'center'
   return 'left';
 }
 
+function isTransactionRecordHistoryListMenuItem(menuItem: string): boolean {
+  return (
+    isWaasTransactionRecordListMenuItem(menuItem)
+    || isWalletTransactionRecordListMenuItem(menuItem)
+  );
+}
+
 function usesWalletPayoutAddressColumns(menuItem: string): boolean {
   return (
     isWalletPayoutMenuItem(menuItem)
-    || isWaasTransactionRecordListMenuItem(menuItem)
+    || isTransactionRecordHistoryListMenuItem(menuItem)
     || isWaasApiCollectionMenuItem(menuItem)
     || isWaasCollectionRecordListMenuItem(menuItem)
   );
 }
 
+const walletCryptoUsdRateRevision = computed(() => walletCryptoUsdLiveRates.value);
+
 function formatWaasTransactionAmountSecondaryLine(row: PaymentEngineRecordRow): string {
-  const fiat = String(row.orderFiat ?? '').trim();
+  void walletCryptoUsdRateRevision.value;
+  const fiat = resolveListCryptoUsdFiatApprox(
+    row.orderAmount,
+    row.orderSymbol ?? row.currencySymbol,
+    row.orderFiat,
+  );
   if (!fiat) return '';
   return fiat.startsWith('≈') ? fiat : `≈ ${fiat}`;
 }
@@ -380,7 +400,10 @@ function resolveRecordListAmountTimeDatetime(
   row: PaymentEngineRecordRow,
   menuItem: string,
 ): string {
-  if (isWaasTransactionRecordListMenuItem(menuItem)) {
+  if (
+    isWalletTransactionHistoryMenuItem(menuItem)
+    || isWaasTransactionRecordListMenuItem(menuItem)
+  ) {
     return formatWaasTransactionAmountSecondaryLine(row);
   }
   if (isWaasCollectionRecordListMenuItem(menuItem)) {
@@ -407,7 +430,7 @@ function shouldTruncateStatusTagColumn(menuItem: string, columnKey: string): boo
 
 /** 交易历史/处理中 · 发送方/接收方 list-field 与钱包提币同构。 */
 function resolveWalletPayoutAddressCustomizeMenuItem(menuItem: string): string {
-  return isWaasTransactionRecordListMenuItem(menuItem) ? 'Wallet Payout' : menuItem;
+  return isTransactionRecordHistoryListMenuItem(menuItem) ? 'Wallet Payout' : menuItem;
 }
 
 /** 异常回调 · 金额|时间：列表左对齐，批选右对齐。 */
@@ -420,7 +443,7 @@ function resolveCallbackAmountTimeAlignEnd(column: PaymentEngineRecordColumnConf
   }
   if (
     isWalletPayoutMenuItem(props.menuItem)
-    || isWaasTransactionRecordListMenuItem(props.menuItem)
+    || isTransactionRecordHistoryListMenuItem(props.menuItem)
     || isWaasCollectionRecordListMenuItem(props.menuItem)
     || isWaasApiCollectionMenuItem(props.menuItem)
   ) {
@@ -1044,12 +1067,16 @@ function resolveColumnFlexGrow(column: PaymentEngineRecordColumnConfig): boolean
 
               <template v-else-if="column.key === 'callbackAmountTime'">
                 <PaymentEngineListFieldCallbackAmountTime
+                  :key="`${recordRow(data).id}-${JSON.stringify(walletCryptoUsdRateRevision)}`"
                   :amount="recordRow(data).orderAmount"
                   :symbol="recordRow(data).orderSymbol"
                   :crypto-name="recordRow(data).currencyCryptoName"
                   :network-label="
-                    recordRow(data).currencyNetwork
-                    ?? recordRow(data).networkLabel
+                    recordRow(data).currencyShowNetwork
+                      ? (recordRow(data).currencyNetwork
+                        ?? recordRow(data).networkLabel
+                        ?? '')
+                      : ''
                   "
                   :datetime="resolveRecordListAmountTimeDatetime(recordRow(data), menuItem)"
                   :align-end="resolveCallbackAmountTimeAlignEnd(column)"
@@ -1138,6 +1165,17 @@ function resolveColumnFlexGrow(column: PaymentEngineRecordColumnConfig): boolean
                 <RiskControlListFieldAddressBookAddress
                   :address="recordRow(data).walletToAddress ?? recordRow(data).id"
                   :tag-label="recordRow(data).walletToAlias"
+                  :show-inactive-tag="recordRow(data).nonEvmActivationStatus === 'inactive'"
+                  :show-trustline-missing-tag="
+                    shouldShowStellarXrplTrustlineMissingTag(
+                      recordRow(data).nonEvmTrustlineStatus,
+                      recordRow(data).orderSymbol
+                        ?? recordRow(data).currencySymbol
+                        ?? '',
+                      recordRow(data).currencyNetwork
+                        ?? recordRow(data).networkLabel,
+                    )
+                  "
                 />
               </template>
 
@@ -1272,13 +1310,14 @@ function resolveColumnFlexGrow(column: PaymentEngineRecordColumnConfig): boolean
                 <div :class="columnCellStyles.listFieldCell">
                   <PaymentEngineListFieldTransactionTypeHash
                     :transaction-type-key="recordRow(data).transactionTypeKey ?? 'Deposit'"
+                    :transaction-type-tag-key="recordRow(data).transactionTypeRowTagKey"
                     :tx-hash="
-                      isWaasTransactionRecordListMenuItem(menuItem)
+                      isTransactionRecordHistoryListMenuItem(menuItem)
                         ? undefined
                         : (recordRow(data).txHash ?? '')
                     "
                     :transaction-time="
-                      isWaasTransactionRecordListMenuItem(menuItem)
+                      isTransactionRecordHistoryListMenuItem(menuItem)
                         ? recordRow(data).createdAt
                         : undefined
                     "

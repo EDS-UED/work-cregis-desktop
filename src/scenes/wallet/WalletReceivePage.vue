@@ -4,10 +4,6 @@ import {
   EgButton,
   EgCrypto,
   EgCryptoTooltip,
-  EgFlotation,
-  EgFlotationMenu,
-  EgFlotationMenuItem,
-  EgFlotationTrigger,
   EgFormSubmission,
   EgIcon,
   EgTag,
@@ -18,9 +14,10 @@ import {
   closeAllAnchoredTooltips,
   type CryptoName,
 } from '@eds/desktop-components';
+import { parseFilterCurrencyValue } from '@eds/desktop-components/organisms/filter/filterCurrencyPresets';
 import StellarXrplTrustlineSkidPanel from '@/scenes/shared/stellarXrpl/StellarXrplTrustlineSkidPanel.vue';
-import { useStellarXrplOverlayFlow } from '@/scenes/shared/stellarXrpl/useStellarXrplOverlayFlow';
-import { buildWalletReceiveCurrencyFilterOptions } from './buildWalletReceiveCurrencyFilterOptions';
+import { useStellarXrplTrustlineSkidHost } from '@/scenes/shared/stellarXrpl/useStellarXrplTrustlineSkidHost';
+import { buildWalletSendCurrencyNetworkFilterOptions } from './buildWalletReceiveCurrencyFilterOptions';
 import { useAppI18n } from '@/composables/useAppI18n';
 import { useCopyableValue } from '@/composables/useCopyableValue';
 import { useScrollChromeScrim } from '@/scenes/tasks/shared/useScrollChromeScrim';
@@ -41,18 +38,8 @@ import styles from './WalletReceivePage.module.css';
 
 const { ui } = useAppI18n();
 const { copied, copyValue } = useCopyableValue();
-const stellarXrplFlow = useStellarXrplOverlayFlow();
-
-const stellarTrustlineSkidOpen = computed({
-  get: () => stellarXrplFlow.session.value?.kind === 'trustline',
-  set: (open: boolean) => {
-    if (!open) stellarXrplFlow.clearSession();
-  },
-});
-
-function closeStellarTrustlineSkid() {
-  stellarTrustlineSkidOpen.value = false;
-}
+const { stellarXrplFlow, stellarTrustlineSkidOpen, closeStellarTrustlineSkid } =
+  useStellarXrplTrustlineSkidHost();
 
 const scrollRef = ref<HTMLElement | null>(null);
 const contentRef = ref<HTMLElement | null>(null);
@@ -62,16 +49,61 @@ const { canScroll, topScrim, update } = useScrollChromeScrim(scrollRef, {
 
 const toolbarScrimActive = computed(() => canScroll.value && topScrim.value);
 
-const walletReceiveCurrencyOptions = buildWalletReceiveCurrencyFilterOptions();
+const walletReceiveCurrencyOptions = buildWalletSendCurrencyNetworkFilterOptions();
 
 const selectedCurrencyId = ref<string | null>(null);
 const selectedNetworkId = ref<string | null>(null);
 
-const currencyPickerValue = computed({
-  get: () => selectedCurrencyId.value ?? '',
+const applyingCurrencyNetworkPickerSync = ref(false);
+
+const currencyNetworkPickerValue = computed({
+  get: () => {
+    const currencyId = selectedCurrencyId.value ?? '';
+    const networkId = selectedNetworkId.value ?? '';
+    if (!currencyId) return '';
+    if (!networkId) return currencyId;
+    return `${currencyId}:${networkId}`;
+  },
   set: (raw: string) => {
-    const trimmed = raw.trim();
-    selectedCurrencyId.value = trimmed || null;
+    const { currencyId, networkKey } = parseFilterCurrencyValue(raw);
+    const nextCurrency = currencyId.trim() || null;
+    const nextNetwork = networkKey.trim() || null;
+
+    if (!nextCurrency) {
+      selectedCurrencyId.value = null;
+      selectedNetworkId.value = null;
+      return;
+    }
+
+    const currencyChanged = nextCurrency !== selectedCurrencyId.value;
+
+    if (!currencyChanged && nextNetwork) {
+      selectedNetworkId.value = nextNetwork;
+      return;
+    }
+
+    applyingCurrencyNetworkPickerSync.value = true;
+    try {
+      if (nextNetwork) {
+        selectedNetworkId.value = nextNetwork;
+        selectedCurrencyId.value = nextCurrency;
+        return;
+      }
+
+      selectedCurrencyId.value = nextCurrency;
+
+      const preset = resolveWalletReceiveCurrencyPreset(nextCurrency);
+      if (preset?.multiChain) {
+        selectedNetworkId.value = null;
+        return;
+      }
+
+      const options = resolveWalletReceiveNetworkOptions(nextCurrency);
+      selectedNetworkId.value =
+        options.length === 1 ? options[0]?.id ?? null : null;
+    } finally {
+      applyingCurrencyNetworkPickerSync.value = false;
+    }
   },
 });
 
@@ -152,49 +184,52 @@ const qrCenterCryptoName = computed(() => selectedCurrency.value?.cryptoName ?? 
 type ReceiveStepMarker = 'processing' | 'completed' | 'waiting';
 
 const receiveSteps = computed(() => {
-  const currencyDone = Boolean(selectedCurrencyId.value);
-  const networkDone = Boolean(selectedNetworkId.value);
+  const currencyNetworkDone =
+    Boolean(selectedCurrencyId.value) && Boolean(selectedNetworkId.value);
 
   const markerFor = (index: number): ReceiveStepMarker => {
     if (index === 0) {
-      return currencyDone ? 'completed' : 'processing';
+      return currencyNetworkDone ? 'completed' : 'processing';
     }
-    if (index === 1) {
-      if (!currencyDone) return 'waiting';
-      return networkDone ? 'completed' : 'processing';
-    }
-    if (!networkDone) return 'waiting';
+    if (!currencyNetworkDone) return 'waiting';
     return depositAddress.value ? 'completed' : 'processing';
   };
 
   return [
     {
-      id: 'currency',
+      id: 'currencyNetwork',
       label: ui('Wallet Receive Select Currency'),
       marker: markerFor(0),
     },
     {
-      id: 'network',
-      label: ui('Wallet Receive Select Network'),
-      marker: markerFor(1),
-    },
-    {
       id: 'address',
       label: ui('Wallet Receive Address Step'),
-      marker: markerFor(2),
+      marker: markerFor(1),
     },
   ] as const;
 });
 
-watch(selectedCurrencyId, (currencyId) => {
-  if (applyingReceivePrefill.value) return;
+watch(selectedCurrencyId, (currencyId, prevCurrencyId) => {
+  if (applyingReceivePrefill.value || applyingCurrencyNetworkPickerSync.value) return;
+  if (currencyId === prevCurrencyId) return;
+
+  if (!currencyId) {
+    selectedNetworkId.value = null;
+    return;
+  }
+
+  const options = resolveWalletReceiveNetworkOptions(currencyId);
+  const networkStillValid =
+    Boolean(selectedNetworkId.value)
+    && options.some((row) => row.id === selectedNetworkId.value);
+
+  if (networkStillValid) return;
+
   selectedNetworkId.value = null;
-  if (!currencyId) return;
 
   const preset = resolveWalletReceiveCurrencyPreset(currencyId);
   if (preset?.multiChain) return;
 
-  const options = resolveWalletReceiveNetworkOptions(currencyId);
   if (options.length === 1) {
     selectedNetworkId.value = options[0]?.id ?? null;
   }
@@ -203,15 +238,6 @@ watch(selectedCurrencyId, (currencyId) => {
 watch([selectedCurrencyId, selectedNetworkId], () => {
   void nextTick(() => update());
 });
-
-function onNetworkSelect(networkId: string, close: () => void) {
-  selectedNetworkId.value = networkId;
-  close();
-}
-
-function networkTriggerLabel(): string {
-  return selectedNetwork.value?.label ?? ui('Please Select');
-}
 
 function onCopyDepositAddress(event: MouseEvent) {
   const value = depositAddress.value;
@@ -339,103 +365,43 @@ onMounted(() => {
                   </p>
                 </div>
 
-                <div
-                  v-if="step.id === 'currency'"
-                  :class="styles.selectHost"
-                >
-                  <EgCryptoTooltip
-                    v-model="currencyPickerValue"
-                    :class="styles.currencyPicker"
-                    :currency-options="walletReceiveCurrencyOptions"
-                    :placeholder="ui('Please Select')"
-                    trigger-style="subtle"
-                    trigger-width-mode="trigger"
-                    boundary-selector=".app-preview"
-                    picker-align="start"
-                    :close-on-scroll="false"
-                  />
-                </div>
-
-                <template v-else-if="step.id === 'network' && step.marker !== 'waiting'">
-                  <div :class="styles.selectHost">
-                    <EgFlotation
-                      :class="styles.scopeFlotationHost"
-                      placement="bottom"
-                      align="start"
-                      width-mode="trigger"
-                      :show-add="false"
-                      :show-menu-divider="false"
-                      :disabled="!selectedCurrencyId"
-                      :close-on-scroll="false"
-                      flip
+                <template v-if="step.id === 'currencyNetwork'">
+                  <div :class="styles.currencyNetworkFields">
+                    <div :class="styles.selectHost">
+                      <EgCryptoTooltip
+                        v-model="currencyNetworkPickerValue"
+                        :class="styles.currencyPicker"
+                        :currency-options="walletReceiveCurrencyOptions"
+                        :placeholder="ui('Please Select')"
+                        trigger-style="subtle"
+                        trigger-width-mode="trigger"
+                        boundary-selector=".app-preview"
+                        cascade-placement="auto"
+                        picker-align="start"
+                        :close-on-scroll="false"
+                      />
+                    </div>
+                    <p
+                      v-if="selectedNetworkId && selectedNetwork"
+                      :class="styles.contractRow"
                     >
-                      <template #trigger="{ expanded }">
-                        <EgFlotationTrigger
-                          :class="styles.scopeFlotationTrigger"
-                          trigger-style="subtle"
-                          size="md"
-                          width-mode="adaptive"
-                          :label="networkTriggerLabel()"
-                          :expanded="expanded"
-                          :disabled="!selectedCurrencyId"
-                          :show-symbol="Boolean(selectedNetwork?.cryptoName)"
-                        >
-                          <template
-                            v-if="selectedNetwork?.cryptoName"
-                            #symbol
-                          >
-                            <span :class="styles.networkTriggerSymbol">
-                              <EgCrypto
-                                :name="selectedNetwork.cryptoName as CryptoName"
-                                size="md"
-                                fit
-                              />
-                            </span>
-                          </template>
-                        </EgFlotationTrigger>
-                      </template>
-                      <template #content="{ menuWidth, menuWidthMode, close }">
-                        <EgFlotationMenu
-                          panel-radius="radius-md"
-                          :width-mode="menuWidthMode"
-                          :width="menuWidth"
-                          height-mode="adaptive"
-                          :show-add="false"
-                          :show-divider="false"
-                        >
-                          <EgFlotationMenuItem
-                            v-for="network in networkOptions"
-                            :key="network.id"
-                            box-type="image-text"
-                            :label="network.label"
-                            :symbol-icon="network.cryptoName"
-                            :focused="selectedNetworkId === network.id"
-                            @click="onNetworkSelect(network.id, close)"
-                          />
-                        </EgFlotationMenu>
-                      </template>
-                    </EgFlotation>
+                      <span :class="styles.contractLead">{{
+                        ui('Wallet Receive Contract Info')
+                      }}</span>
+                      <span :class="styles.contractMasked">{{
+                        selectedNetwork.contractMasked
+                      }}</span>
+                      <EgLinkButton
+                        :class="styles.contractView"
+                        tone="brand"
+                        size="sm"
+                        href="#"
+                        @click.prevent
+                      >
+                        {{ ui('Wallet Receive Contract View') }}
+                      </EgLinkButton>
+                    </p>
                   </div>
-                  <p
-                    v-if="selectedNetwork?.contractMasked"
-                    :class="styles.contractRow"
-                  >
-                    <span :class="styles.contractLead">{{
-                      ui('Wallet Receive Contract Info')
-                    }}</span>
-                    <span :class="styles.contractMasked">{{
-                      selectedNetwork.contractMasked
-                    }}</span>
-                    <EgLinkButton
-                      :class="styles.contractView"
-                      tone="brand"
-                      size="sm"
-                      href="#"
-                      @click.prevent
-                    >
-                      {{ ui('Wallet Receive Contract View') }}
-                    </EgLinkButton>
-                  </p>
                 </template>
 
                 <div
@@ -484,7 +450,7 @@ onMounted(() => {
                             v-if="showAddressInactiveTag"
                             :class="styles.addressInactiveTag"
                             family="system"
-                            system-type="solid-red"
+                            system-type="gray"
                             size="sm"
                           >
                             {{ ui('Address Not Activated') }}

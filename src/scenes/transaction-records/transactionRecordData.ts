@@ -266,7 +266,7 @@ export function buildTransactionRecordRow(index: number): TransactionRecordRow {
     networkLabel: preset.networkLabel ?? '',
     fromAlias: resolveFromAlias(index),
     fromAddress,
-    toAddress: transactionType === TRANSACTION_RECORD_DETAIL_ESTABLISH_TRUSTLINE ? '—' : toAddress,
+    toAddress: transactionType === TRANSACTION_RECORD_DETAIL_ESTABLISH_TRUSTLINE ? '' : toAddress,
     txHash: resolveTransactionHash(index, preset.addressFamily),
     walletName: resolveWalletName(index),
     transactionType,

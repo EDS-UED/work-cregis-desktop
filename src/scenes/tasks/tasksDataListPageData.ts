@@ -168,6 +168,16 @@ export const TASKS_MODULE_MENU_ITEMS_WITH_DATA_LIST = [
 
 export type TasksDataListMenuItemLabel = (typeof TASKS_MODULE_MENU_ITEMS_WITH_DATA_LIST)[number];
 
+/** 协作模块六类列表（待审批 / 待签名 / 已审批 / 已签名 / 全部 / 我发起的）共用 Stellar·XRPL 演示行。 */
+export function tasksDataListUsesStellarXrplDemoRows(
+  menuItem?: string,
+  locale: AppLocale = 'en',
+): boolean {
+  const resolved = resolveTasksDataListMenuItem(menuItem, locale);
+  if (!resolved) return false;
+  return TASKS_MODULE_MENU_ITEMS_WITH_DATA_LIST.includes(resolved);
+}
+
 /** 模块菜单展示 key：路由仍用 `Approval`，中文展示对齐 `Pending Approval` → 待审批。 */
 export const TASKS_MODULE_MENU_DISPLAY_LABEL: Partial<
   Record<TasksDataListMenuItemLabel, string>

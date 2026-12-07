@@ -17,6 +17,10 @@ import { resolveDemoAmlEntityTags } from './riskControlAmlQueryRecordDetailData'
 import { resolveRiskControlDemoPolicyName } from './riskControlDemoPolicyNames';
 import { resolveRiskControlRecordMenuItem } from './riskControlMenuData';
 import {
+  buildRiskControlWhitelistRows,
+  RISK_CONTROL_WHITELIST_RECORD_ROW_COUNT,
+} from './riskControlWhitelistMockData';
+import {
   isRiskControlLogTriggeredAction,
   RISK_CONTROL_LOG_TRIGGER_MEMBER,
   RISK_CONTROL_LOG_TRIGGER_STRATEGY_NAME,
@@ -662,7 +666,9 @@ export function buildRiskControlRecordRows(
   }
 
   if (resolvedMenuItem === 'Whitelist') {
-    return Array.from({ length: count }, (_, rowIndex) => buildAddressBookRow(rowIndex, 'WL'));
+    return buildRiskControlWhitelistRows(
+      Math.max(count, RISK_CONTROL_WHITELIST_RECORD_ROW_COUNT),
+    );
   }
 
   if (resolvedMenuItem === 'Blacklist') {

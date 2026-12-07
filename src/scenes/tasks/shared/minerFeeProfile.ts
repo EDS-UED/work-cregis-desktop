@@ -52,10 +52,10 @@ export function resolveMinerFeeProfileKind(family: CryptoAddressFamily): MinerFe
 }
 
 export function resolveMinerFeeProfile(rowIndex: number): MinerFeeProfile {
-  const preset = resolveCurrencyRowPreset(rowIndex);
+  const preset = resolveCurrencyRowPreset(rowIndex, 'Signing');
   const family = preset.addressFamily ?? 'evm';
   const kind = resolveMinerFeeProfileKind(family);
-  const customize = buildTasksListFieldCurrencyCustomize(rowIndex);
+  const customize = buildTasksListFieldCurrencyCustomize(rowIndex, '', 'Signing');
   const networkLabel = String(customize.networkLabel ?? preset.networkLabel ?? '').trim();
 
   return {

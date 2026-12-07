@@ -45,10 +45,6 @@ import type {
   SigningProgressPhase,
 } from './types';
 import { useAppI18n } from '@/composables/useAppI18n';
-import {
-  formatStellarXrplSigningPassErrorMessage,
-  validateStellarXrplSigningPass,
-} from '@/scenes/shared/stellarXrpl/stellarXrplSigningDemo';
 
 export const SIGNING_BATCH_MAX = 100;
 
@@ -199,15 +195,6 @@ export function useSigningFlow(options: {
       remark.value = '';
       confirmRemarkStep('pass');
       return;
-    }
-    const activeDetail = detail.value;
-    if (activeDetail && currentSigningId.value) {
-      const rowIndex = parseRowIndexFromSigningId(currentSigningId.value);
-      const stellarCheck = validateStellarXrplSigningPass(activeDetail, rowIndex);
-      if (!stellarCheck.ok) {
-        options.showError(formatStellarXrplSigningPassErrorMessage(ui, stellarCheck));
-        return;
-      }
     }
     selectedMinerFeeDisplay.value = selection?.displayValue ?? null;
     confirmRemarkStep('pass');

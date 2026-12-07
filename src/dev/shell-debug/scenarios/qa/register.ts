@@ -4,8 +4,9 @@ import { registerRiskControlQueryRecordsQaPack } from './riskControlQueryRecords
 import { registerWebhookConfigQaPack } from './webhookConfig/pack';
 import { registerWebhookPushRecordsQaPack } from './webhookPushRecords/pack';
 import { registerTasksQaPacks } from './tasks/pack';
+import { registerWalletSendQaPack } from './walletSend/pack';
 
-/** 查询记录 / 自动规则 / 总览 / Webhook 配置 / 推送记录 / 协作 · QA 场景统一注册。 */
+/** 查询记录 / 自动规则 / 总览 / Webhook / 协作 / 钱包发送 · QA 场景统一注册。 */
 export function registerModuleQaScenarioPacks() {
   registerRiskControlQueryRecordsQaPack();
   registerRiskControlAutoRulesQaPack();
@@ -13,6 +14,24 @@ export function registerModuleQaScenarioPacks() {
   registerWebhookConfigQaPack();
   registerWebhookPushRecordsQaPack();
   registerTasksQaPacks();
+  registerWalletSendQaPack();
 }
 
 registerModuleQaScenarioPacks();
+
+if (import.meta.hot) {
+  import.meta.hot.accept(
+    [
+      './manageOverview/pack',
+      './riskControlAutoRules/pack',
+      './riskControlQueryRecords/pack',
+      './webhookConfig/pack',
+      './webhookPushRecords/pack',
+      './tasks/pack',
+      './walletSend/pack',
+    ],
+    () => {
+      registerModuleQaScenarioPacks();
+    },
+  );
+}

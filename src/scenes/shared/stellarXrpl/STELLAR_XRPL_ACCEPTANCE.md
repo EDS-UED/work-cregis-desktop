@@ -5,7 +5,7 @@
 ## 钱包
 
 - [x] **币种管理**：可搜索添加 XLM（名称 Stellar Lumens，网络 Stellar）及 XRPL 代币（演示 catalog 含 Stellar 网络项 · `FILTER_CURRENCY_PRESETS`）。
-- [x] **地址列表 Tag**：「未激活」`solid-red`；「未建立资产信任」`stroke-subtle`（灰）；顺序在地址后：默认收款 → 默认付款 → 未激活 → 未建立资产信任 → 隔离见证 → 复制。
+- [x] **地址列表 Tag**：「未激活」与「未建立资产信任」均为灰色系统 Tag（`system-type="gray"`）；顺序在地址后：默认收款 → 默认付款 → 未激活 → 未建立资产信任 → 隔离见证 → 复制。
 - [x] **更多 · 接收 / 温馨提示**：`EgDialog` standard 弹窗（非 Detail 大壳），仅标题 + 说明 + 确定。
 - [x] **建立资产信任**：`EgSkid` 侧滑（代币多选 + Stellar / XRPL 矿工费预览 + 确认/取消）。
 - [x] **更多菜单**：Stellar/XRPL 币种出现「建立资产信任」；「接收」仅未激活/缺信任线打开温馨提示（正常收款无该弹层）。
@@ -16,8 +16,9 @@
 
 ## 协作 · 签名
 
-- [x] 待签名列表：第 23 行（index 22）· USDT / Stellar · 接收方「未激活」Tag。
-- [x] 点击签名通过：`validateStellarXrplSigningPass` → 与 PRD 文案一致（列表 Toast 错误）。
+- [x] 协作六类列表（待审批 / 待签名 / 已审批 / 已签名 / 全部 / 我发起的）：第 1 / 5 / 9 / 10 条 · USDT（XRPL）/ USDT（Stellar）/ XLM / XRP；第 5 条接收方「未激活」Tag。
+- [x] 点击「签名」：`validateStellarXrplSigningPass` / `validateStellarSigningSend`（Stellar · XLM 与代币余额 / 矿工费 / 接收方激活与信任线；文案含「了解更多」）。
+- [x] 批量签名不可签原因：`address-not-activated` · `trustline-not-established`（与单笔校验同源映射）。
 
 ## WaaS
 

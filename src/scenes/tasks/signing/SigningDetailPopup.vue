@@ -2,11 +2,11 @@
 import { computed, ref, toRef, watch } from 'vue';
 import {
   EgButton,
-  EgConfirmPopover,
   EgDetail,
   EgDetailPopup,
   type TagStatus,
 } from '@eds/desktop-components';
+import { resolveSigningReceiverSignIntercept } from '../shared/receiverAddressAnomaly';
 import { useAppI18n } from '@/composables/useAppI18n';
 import {
   formatGroupedAmountText,
@@ -28,11 +28,6 @@ import { isTaskAmlRiskDemoRowIndex } from '../list-field/tasksListFieldStatusRow
 import { buildSigningDetailSections } from './buildSigningDetailSections';
 import { parseRowIndexFromSigningId } from './signingStore';
 import {
-  resolveDetailTaskAmlInterceptFromReceivers,
-  resolveDetailTaskAmlPassInterceptKind,
-} from '../shared/detailTaskAmlIntercept';
-import SigningAddressRiskAlertPopup from './SigningAddressRiskAlertPopup.vue';
-import {
   resolveDetailMinerFeePopoverContext,
   resolveMinerFeeProfileFromDetail,
 } from '../shared/minerFeeProfile';
@@ -49,6 +44,9 @@ import remarkTriggerStyles from '../shared/remarkPopoverTrigger.module.css';
 import { useDetailAmlSearchFlow } from '../shared/useDetailAmlSearchFlow';
 import { applyDetailAmlSearchSectionOverlay } from '../shared/applyDetailAmlSearchSectionOverlay';
 import DetailAmlSearchToastHost from '../shared/DetailAmlSearchToastHost.vue';
+import SigningDetailReceiverItemValue from './SigningDetailReceiverItemValue.vue';
+import { signingDetailRowHasReceiverAnomalyTags } from './signingDetailReceiverAnomalyTags';
+import SigningDetailSignRiskConfirmHost from './SigningDetailSignRiskConfirmHost.vue';
 
 const props = withDefaults(
   defineProps<{
@@ -76,7 +74,6 @@ const emit = defineEmits<{
   'update:open': [value: boolean];
   'popup-closed': [];
   'shell-opened': [];
-  'address-risk-alert-open-change': [open: boolean];
   prev: [];
   next: [];
   passConfirm: [selection: MinerFeeSelection | null];
@@ -111,53 +108,54 @@ const signingThresholdDisplay = computed(() =>
 );
 const isMultiSign = computed(() => isMultiSignSigningDetail(props.detail));
 const showDetailToolbar = computed(() => !props.readOnly);
-const amlIntercept = computed(() =>
-  props.detail
-    ? resolveDetailTaskAmlInterceptFromReceivers(props.detail.receivers, ui)
-    : resolveDetailTaskAmlInterceptFromReceivers([], ui),
+
+const signingReceiverRowIndex = computed(() =>
+  props.detail ? parseRowIndexFromSigningId(props.detail.id) : 0,
 );
 
-const addressRiskAlertOpen = ref(false);
-const riskAcknowledgedDetailId = ref<string | null>(null);
-let pendingPassAfterRiskAck: (() => void) | null = null;
+const signRiskAcknowledgedDetailId = ref<string | null>(null);
+const signRiskGateToken = ref(0);
+let pendingSignAfterRiskAck: (() => void) | null = null;
 
-const TASK_AML_DANGER_CONFIRM_WIDTH = 365;
+const signRiskIntercept = computed(() => {
+  if (!props.detail) return null;
+  return resolveSigningReceiverSignIntercept(
+    props.detail,
+    signingReceiverRowIndex.value,
+    ui,
+  );
+});
 
-const passInterceptKind = computed(() =>
-  resolveDetailTaskAmlPassInterceptKind(
-    amlIntercept.value,
-    props.detail?.id === riskAcknowledgedDetailId.value,
-  ),
-);
+const showSignRiskPopover = computed(() => {
+  const intercept = signRiskIntercept.value;
+  if (!intercept) return false;
+  if (!intercept.continueAfterConfirm) return true;
+  return props.detail?.id !== signRiskAcknowledgedDetailId.value;
+});
 
-function needsSignRiskAck(): boolean {
-  return passInterceptKind.value === 'blacklist-dialog';
-}
-
-function runPassWithRiskGate(run: () => void) {
-  if (!needsSignRiskAck()) {
-    run();
+function onSignActionClick(continueSign: () => void) {
+  if (showSignRiskPopover.value && signRiskIntercept.value) {
+    pendingSignAfterRiskAck = continueSign;
+    signRiskGateToken.value += 1;
     return;
   }
-  pendingPassAfterRiskAck = run;
-  addressRiskAlertOpen.value = true;
+  continueSign();
 }
 
-function onAddressRiskAlertContinue() {
-  riskAcknowledgedDetailId.value = props.detail?.id ?? null;
-  const run = pendingPassAfterRiskAck;
-  pendingPassAfterRiskAck = null;
+function onSignRiskHostConfirm() {
+  const intercept = signRiskIntercept.value;
+  if (!intercept?.continueAfterConfirm) {
+    pendingSignAfterRiskAck = null;
+    return;
+  }
+  signRiskAcknowledgedDetailId.value = props.detail?.id ?? null;
+  const run = pendingSignAfterRiskAck;
+  pendingSignAfterRiskAck = null;
   run?.();
 }
 
-function onAddressRiskAlertReject() {
-  pendingPassAfterRiskAck = null;
-  void onRejectClick();
-}
-
-function onDangerConfirmPass(run: () => void) {
-  riskAcknowledgedDetailId.value = props.detail?.id ?? null;
-  run();
+function onSignRiskHostDismiss() {
+  pendingSignAfterRiskAck = null;
 }
 
 const detailHostRef = ref<HTMLElement | null>(null);
@@ -175,19 +173,26 @@ const {
   ui,
 });
 
-watch(addressRiskAlertOpen, (open) => {
-  emit('address-risk-alert-open-change', open);
-});
-
 watch(
   () => props.detail?.id,
   () => {
-    riskAcknowledgedDetailId.value = null;
-    pendingPassAfterRiskAck = null;
-    addressRiskAlertOpen.value = false;
+    signRiskAcknowledgedDetailId.value = null;
+    pendingSignAfterRiskAck = null;
     expandedAddressKeys.value = new Set();
   },
 );
+
+const signingReceiverUsesCustomValue = computed(() =>
+  props.detail
+    ? signingDetailRowHasReceiverAnomalyTags(
+        parseRowIndexFromSigningId(props.detail.id),
+      )
+    : false,
+);
+
+function onReceiverAmlSearchClick() {
+  onItemValueAmlSearchClick('receiver');
+}
 
 const sections = computed(() => {
   void locale.value;
@@ -266,7 +271,7 @@ async function executeMultiSignPass() {
 }
 
 function onMultiSignPassClick() {
-  runPassWithRiskGate(() => {
+  onSignActionClick(() => {
     void executeMultiSignPass();
   });
 }
@@ -290,15 +295,11 @@ async function executePassClick() {
 }
 
 function onPassClick() {
-  runPassWithRiskGate(() => {
-    void executePassClick();
-  });
+  void executePassClick();
 }
 
 function onMinerFeeSignTriggerClick(openMinerFeePanel: () => void) {
-  runPassWithRiskGate(() => {
-    openMinerFeePanel();
-  });
+  openMinerFeePanel();
 }
 
 async function onMultiSignRejectClick() {
@@ -321,7 +322,11 @@ function onDetailClose() {
     v-model:open="popupOpen"
     @close="onPopupClosed"
   >
-    <div ref="detailHostRef" :class="detailChromeStyles.detailHost">
+    <div
+      ref="detailHostRef"
+      :class="detailChromeStyles.detailHost"
+      data-signing-detail-sign-risk-host
+    >
     <EgDetail
       v-if="detail"
       :toolbar-page-key="detailToolbarPageKey"
@@ -371,39 +376,8 @@ function onDetailClose() {
               {{ ui('Reject') }}
             </EgButton>
 
-            <EgConfirmPopover
-              v-if="isMultiSign && passInterceptKind === 'danger-popover'"
-              :title="ui('Task AML dangerous address confirm title')"
-              :message="ui('Task AML dangerous address confirm message')"
-              :confirm-label="ui('Task AML dangerous address confirm acknowledge')"
-              :close-label="ui('Close')"
-              placement="top"
-              height-mode="adaptive"
-              :width="TASK_AML_DANGER_CONFIRM_WIDTH"
-              boundary-selector=".eds-popup"
-              @confirm="onDangerConfirmPass(() => void executeMultiSignPass())"
-            >
-              <template #trigger="{ onClick, active }">
-                <span
-                  :class="[
-                    remarkTriggerStyles.remarkTrigger,
-                    active && remarkTriggerStyles.remarkTriggerPassPressed,
-                  ]"
-                >
-                  <EgButton
-                    tone="decor"
-                    variant="solid"
-                    size="md"
-                    :aria-expanded="active"
-                    @click.stop="onClick"
-                  >
-                    {{ ui('Sign') }}
-                  </EgButton>
-                </span>
-              </template>
-            </EgConfirmPopover>
             <EgButton
-              v-else-if="isMultiSign"
+              v-if="isMultiSign"
               tone="decor"
               variant="solid"
               size="md"
@@ -426,39 +400,7 @@ function onDetailClose() {
               @confirm="emit('passConfirm', $event)"
             >
               <template #trigger="{ active, onClick: openMinerFeePanel }">
-                <EgConfirmPopover
-                  v-if="passInterceptKind === 'danger-popover'"
-                  :title="ui('Task AML dangerous address confirm title')"
-                  :message="ui('Task AML dangerous address confirm message')"
-                  :confirm-label="ui('Task AML dangerous address confirm acknowledge')"
-                  :close-label="ui('Close')"
-                  placement="top"
-                  height-mode="adaptive"
-                  :width="TASK_AML_DANGER_CONFIRM_WIDTH"
-                  boundary-selector=".eds-popup"
-                  @confirm="onDangerConfirmPass(() => openMinerFeePanel())"
-                >
-                  <template #trigger="{ onClick: openDangerConfirm, active: dangerActive }">
-                    <span
-                      :class="[
-                        remarkTriggerStyles.remarkTrigger,
-                        (active || dangerActive) && remarkTriggerStyles.remarkTriggerPassPressed,
-                      ]"
-                    >
-                      <EgButton
-                        tone="decor"
-                        variant="solid"
-                        size="md"
-                        :aria-expanded="active || dangerActive"
-                        @click.stop="openDangerConfirm"
-                      >
-                        {{ ui('Sign') }}
-                      </EgButton>
-                    </span>
-                  </template>
-                </EgConfirmPopover>
                 <span
-                  v-else
                   :class="[
                     remarkTriggerStyles.remarkTrigger,
                     active && remarkTriggerStyles.remarkTriggerPassPressed,
@@ -469,7 +411,11 @@ function onDetailClose() {
                     variant="solid"
                     size="md"
                     :aria-expanded="active"
-                    @click.stop="onMinerFeeSignTriggerClick(openMinerFeePanel)"
+                    @click.stop="
+                      onSignActionClick(() =>
+                        onMinerFeeSignTriggerClick(openMinerFeePanel),
+                      )
+                    "
                   >
                     {{ ui('Sign') }}
                   </EgButton>
@@ -477,48 +423,33 @@ function onDetailClose() {
               </template>
             </ApprovalRemarkPopover>
 
-            <EgConfirmPopover
-              v-else-if="passInterceptKind === 'danger-popover'"
-              :title="ui('Task AML dangerous address confirm title')"
-              :message="ui('Task AML dangerous address confirm message')"
-              :confirm-label="ui('Task AML dangerous address confirm acknowledge')"
-              :close-label="ui('Close')"
-              placement="top"
-              height-mode="adaptive"
-              :width="TASK_AML_DANGER_CONFIRM_WIDTH"
-              boundary-selector=".eds-popup"
-              @confirm="onDangerConfirmPass(() => void executePassClick())"
-            >
-              <template #trigger="{ onClick, active }">
-                <span
-                  :class="[
-                    remarkTriggerStyles.remarkTrigger,
-                    active && remarkTriggerStyles.remarkTriggerPassPressed,
-                  ]"
-                >
-                  <EgButton
-                    tone="decor"
-                    variant="solid"
-                    size="md"
-                    :aria-expanded="active"
-                    @click.stop="onClick"
-                  >
-                    {{ ui('Sign') }}
-                  </EgButton>
-                </span>
-              </template>
-            </EgConfirmPopover>
-            <EgButton
+            <span
               v-else
-              tone="decor"
-              variant="solid"
-              size="md"
-              @click="onPassClick"
+              :class="remarkTriggerStyles.remarkTrigger"
             >
-              {{ ui('Sign') }}
-            </EgButton>
+              <EgButton
+                tone="decor"
+                variant="solid"
+                size="md"
+                @click="onSignActionClick(() => onPassClick())"
+              >
+                {{ ui('Sign') }}
+              </EgButton>
+            </span>
           </template>
         </DetailToolbarSlot>
+      </template>
+
+      <template v-if="signingReceiverUsesCustomValue && detail" #item-value-receiver="{ item }">
+        <SigningDetailReceiverItemValue
+          :item="item"
+          :detail="detail"
+          :row-index="signingReceiverRowIndex"
+          :copy-label="ui('Copy')"
+          :address-book-label="ui('Add to address book')"
+          :aml-search-label="ui('AML Search')"
+          @aml-search="onReceiverAmlSearchClick"
+        />
       </template>
 
       <template v-if="detail?.expiryCountdownMinutes" #item-value-expiry>
@@ -551,12 +482,13 @@ function onDetailClose() {
       :motion-active="amlToastMotionActive"
       :text="amlToastText"
     />
-    <SigningAddressRiskAlertPopup
-      v-model:open="addressRiskAlertOpen"
-      :title-key="amlIntercept.alertTitleKey"
-      :message-key="amlIntercept.alertMessageKey"
-      @continue="onAddressRiskAlertContinue"
-      @reject="onAddressRiskAlertReject"
+    <SigningDetailSignRiskConfirmHost
+      v-if="signRiskIntercept"
+      :activate-token="signRiskGateToken"
+      :intercept="signRiskIntercept"
+      :sign-label="ui('Sign')"
+      @confirm="onSignRiskHostConfirm"
+      @dismiss="onSignRiskHostDismiss"
     />
     </div>
   </EgDetailPopup>

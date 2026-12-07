@@ -11,7 +11,6 @@ import {
   currencyTagItemKey,
   currencyTagShowKey,
 } from './listFieldCurrencyTagCustomize';
-import { STELLAR_XRPL_SIGNING_DEMO_ROW_INDEX } from '@/scenes/shared/stellarXrpl/stellarXrplSigningDemo';
 import { DANGER_LABEL_KEY } from '../shared/hasBlacklistAddressTags';
 import { TASK_ADDRESS_DETAILS_MOCK_ROW_COUNT } from '../shared/taskAddressDetailsPopup.constants';
 import {
@@ -29,7 +28,6 @@ import {
   TASK_AML_RISK_QUERY_DEMO_ROW_INDEX,
   TASK_AML_RISK_QUERY_STATUS_LABEL,
 } from './tasksListFieldStatusRowData';
-
 function seededFraction(seed: number): number {
   const x = Math.sin(seed * 9973) * 10000;
   return x - Math.floor(x);
@@ -90,16 +88,6 @@ export function applyCurrencyDemoRowOverrides(
   menuItem?: string,
 ): Record<string, unknown> {
   const showBlacklist = tasksDataListShowsAddressBlacklist(menuItem);
-
-  if (menuItem === 'Signing' && rowIndex === STELLAR_XRPL_SIGNING_DEMO_ROW_INDEX) {
-    return {
-      ...customize,
-      [currencyTagShowKey('to', 1, 'system')]: true,
-      [currencyTagCountKey('to', 1, 'system')]: '1',
-      [currencyTagItemKey('to', 1, 'system', 'Label', 1)]: 'Address Not Activated',
-      [currencyTagItemKey('to', 1, 'system', 'SystemType', 1)]: 'solid-red',
-    };
-  }
 
   if (rowIndex === CURRENCY_DEMO_ROW_FIRST_TO_ALIAS_INDEX) {
     return {

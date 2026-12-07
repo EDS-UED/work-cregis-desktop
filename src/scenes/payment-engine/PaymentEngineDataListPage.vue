@@ -11,6 +11,7 @@ import {
 } from '@eds/desktop-components';
 import { showAppEndFeedbackAfterOverlay } from '@/composables/appEndFeedback';
 import { useAppI18n } from '@/composables/useAppI18n';
+import { useWalletCryptoUsdRates } from '@/scenes/wallet/useWalletCryptoUsdRates';
 import {
   applyEgFilterConditions,
   hasActiveEgFilterConditions,
@@ -157,6 +158,7 @@ import {
   resolveWalletAddressRecordRowCount,
 } from '@/scenes/wallet/walletAddressRecordData';
 import { useWalletAddressCurrencySelection } from '@/scenes/wallet/useWalletAddressCurrencySelection';
+import { isWalletTransactionRecordListMenuItem } from '@/scenes/wallet/walletTransactionHistoryRecordData';
 import { isWaasApiCollectionMenuItem } from '@/scenes/waas-project/waasStandardMenuData';
 import type { PaymentEngineRecordSortTarget } from './paymentEngineRecordSort';
 import { isManageWebhookPushRecordsMenuItem } from '@/scenes/manage/manageMenuData';
@@ -166,7 +168,7 @@ import { riskControlAutoRulePageStackKey } from '@/scenes/risk-control/auto-rule
 import { riskControlAmlManualQueryPageStackKey } from '@/scenes/risk-control/aml-manual-query/riskControlAmlManualQueryPageStackContext';
 import { riskControlBlacklistPageStackKey } from '@/scenes/risk-control/blacklist/riskControlBlacklistPageStackContext';
 import StellarXrplTrustlineSkidPanel from '@/scenes/shared/stellarXrpl/StellarXrplTrustlineSkidPanel.vue';
-import { useStellarXrplOverlayFlow } from '@/scenes/shared/stellarXrpl/useStellarXrplOverlayFlow';
+import { useStellarXrplTrustlineSkidHost } from '@/scenes/shared/stellarXrpl/useStellarXrplTrustlineSkidHost';
 import styles from './PaymentEngineDataListPage.module.css';
 
 const props = withDefaults(
@@ -199,23 +201,14 @@ const amlManualQueryPageStack = inject(riskControlAmlManualQueryPageStackKey, nu
 const blacklistPageStack = inject(riskControlBlacklistPageStackKey, null);
 
 const { ui } = useAppI18n();
-const stellarXrplFlow = useStellarXrplOverlayFlow();
-
+useWalletCryptoUsdRates();
 const usesStellarTrustlineSkidLayout = computed(
   () => props.menuItem === 'Address' || props.menuItem === 'Sub-Address',
 );
 
-const stellarTrustlineSkidOpen = computed({
-  get: () =>
-    usesStellarTrustlineSkidLayout.value && stellarXrplFlow.session.value?.kind === 'trustline',
-  set: (open: boolean) => {
-    if (!open) stellarXrplFlow.clearSession();
-  },
+const { stellarTrustlineSkidOpen, closeStellarTrustlineSkid } = useStellarXrplTrustlineSkidHost({
+  enabled: usesStellarTrustlineSkidLayout,
 });
-
-function closeStellarTrustlineSkid() {
-  stellarTrustlineSkidOpen.value = false;
-}
 
 const pageConfig = computed(() =>
   (props.resolveConfig ?? resolvePaymentEngineRecordConfig)(props.menuItem),
@@ -262,7 +255,10 @@ const usesPaymentEngineEgFilter = computed(() =>
   paymentEngineDataListShowsEgFilter(props.menuItem),
 );
 const usesWaasEgFilter = computed(
-  () => waasDataListShowsEgFilter(props.menuItem) || props.menuItem === 'Address',
+  () =>
+    waasDataListShowsEgFilter(props.menuItem)
+    || props.menuItem === 'Address'
+    || isWalletTransactionRecordListMenuItem(props.menuItem),
 );
 const usesRiskControlEgFilter = computed(() => riskControlDataListShowsEgFilter(props.menuItem));
 const usesManageWebhookEgFilter = computed(() =>

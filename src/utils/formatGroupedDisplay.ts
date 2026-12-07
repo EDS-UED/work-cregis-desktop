@@ -37,6 +37,41 @@ export function formatGroupedDecimalAmount(raw: string): string {
  * 展示用数值：千分位 + 去掉小数末尾 0（`888888.88` → `888,888.88`，`88.8000000` → `88.8`，`5.000` → `5`）。
  * 字符串运算、不经 Number，大数与长小数不丢精度。支持 `$` / `±` 前缀。
  */
+/** 法币 / USD：`$` + 千分位 + 固定 2 位小数（列表 `≈ $`、资产估值等统一口径）。 */
+export function formatUsdFiatFixed2Decimals(raw: string | number): string {
+  const text = String(raw).trim();
+  if (!text) return '';
+
+  let sign = '';
+  let body = text.replace(/^\$/, '').trim();
+  const signed = /^([+-])(.+)$/.exec(body);
+  if (signed) {
+    sign = signed[1]!;
+    body = signed[2]!.trim();
+  }
+
+  const normalized = body.replace(/,/g, '');
+  if (!normalized || !/^\d+(\.\d+)?$/.test(normalized)) {
+    return text.startsWith('$') ? text : `$${text}`;
+  }
+
+  const [wholePart = '0', fractionPart = ''] = normalized.split('.');
+  const frac3 = `${fractionPart}000`.slice(0, 3);
+  let whole = BigInt(wholePart || '0');
+  let cents = BigInt(frac3.slice(0, 2) || '0');
+  if (frac3[2] !== undefined && frac3[2]! >= '5') {
+    cents += 1n;
+  }
+  if (cents >= 100n) {
+    whole += 1n;
+    cents -= 100n;
+  }
+
+  const groupedWhole = formatGroupedNumber(String(whole));
+  const frac = cents.toString().padStart(2, '0');
+  return `${sign}$${groupedWhole}.${frac}`;
+}
+
 export function formatGroupedTrimmedAmount(raw: string | number): string {
   const text = String(raw).trim();
   if (!text) return text;

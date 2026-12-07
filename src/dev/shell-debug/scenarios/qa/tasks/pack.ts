@@ -14,10 +14,11 @@ import {
   applyTaskAddressDetailsMultiSenderSigningQa,
 } from './actions';
 import { TASKS_MINER_FEE_QA_SCENARIOS } from './minerFeeQaScenarios';
+import { TASKS_RECEIVER_ANOMALY_QA_SCENARIOS } from './receiverAnomalyQaScenarios';
 import { TASKS_APPROVAL_PAGE_KEY, TASKS_SIGNING_PAGE_KEY } from './pageKeys';
 
 const ADDRESS_DETAILS_MULTI_SENDER_DESCRIPTION =
-  '协作详情发送方「23 笔」：960×596 EgPopup + Address / Amount / Memo / Remark 标准 EgDataList 与分页。';
+  '发送方 23 笔 · 地址明细 Popup + 分页列表。';
 
 export function registerTasksQaPacks() {
   replaceShellDebugScenariosForPage(TASKS_APPROVAL_PAGE_KEY, [
@@ -47,6 +48,7 @@ export function registerTasksQaPacks() {
       apply: applyTaskAddressDetailsMultiSenderSigningQa,
     },
     ...TASKS_MINER_FEE_QA_SCENARIOS,
+    ...TASKS_RECEIVER_ANOMALY_QA_SCENARIOS,
   ]);
 }
 

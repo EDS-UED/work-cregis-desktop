@@ -8,7 +8,12 @@ import {
   type CryptoName,
 } from '@eds/desktop-components';
 import { useAppI18n } from '@/composables/useAppI18n';
-import { formatGroupedDecimalAmount } from '@/utils/formatGroupedDisplay';
+import { resolveListCryptoUsdFiatApprox } from '@/scenes/shared/formatCryptoOrderFiatUsd';
+import { walletCryptoUsdLiveRates } from '@/scenes/wallet/walletCryptoUsdRates';
+import {
+  formatGroupedDecimalAmount,
+  formatUsdFiatFixed2Decimals,
+} from '@/utils/formatGroupedDisplay';
 import { resolveDataListCryptoName } from '@/scenes/shared/resolveDataListCryptoName';
 import amountStyles from '@/scenes/tasks/list-field/TasksListFieldAmount.module.css';
 
@@ -40,12 +45,19 @@ const primaryText = computed(() => {
     : formattedAmount;
 });
 const secondaryText = computed(() => {
-  const fiat = String(props.fiatAmount ?? '').trim();
-  if (!fiat) return '';
+  void walletCryptoUsdLiveRates.value;
   if (props.approximateFiat === false) {
+    const fiat = String(props.fiatAmount ?? '').trim();
     return fiat;
   }
-  return fiat.startsWith('≈') ? fiat : `≈ ${fiat}`;
+  const fiat = resolveListCryptoUsdFiatApprox(
+    props.cryptoAmount,
+    props.cryptoSymbol,
+    props.fiatAmount,
+  );
+  if (!fiat) return '';
+  const normalized = fiat.startsWith('$') ? formatUsdFiatFixed2Decimals(fiat) : fiat;
+  return normalized.startsWith('≈') ? normalized : `≈ ${normalized}`;
 });
 const resolvedCryptoName = computed((): CryptoName =>
   resolveDataListCryptoName(props.cryptoSymbol, props.cryptoName),

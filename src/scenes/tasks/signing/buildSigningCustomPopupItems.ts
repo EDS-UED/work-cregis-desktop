@@ -25,7 +25,7 @@ export function resolveSigningCustomPopupCurrencyMeta(
   detail: SigningDetail,
 ): SigningCustomPopupCurrencyMeta {
   const rowIndex = parseRowIndexFromSigningId(detail.id);
-  const preset = resolveCurrencyRowPreset(rowIndex);
+  const preset = resolveCurrencyRowPreset(rowIndex, 'Signing');
   const customize = buildTasksListFieldCurrencyCustomize(rowIndex);
   const networkLabel = String(customize.networkLabel ?? preset.networkLabel ?? '').trim();
 

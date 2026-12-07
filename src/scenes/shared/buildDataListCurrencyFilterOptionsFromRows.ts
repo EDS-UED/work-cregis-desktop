@@ -1,8 +1,36 @@
 import type { EgFilterFieldCurrencyOption } from '@eds/desktop-components';
+import { FILTER_CURRENCY_NETWORK_OPTIONS } from '@eds/desktop-components/organisms/filter/filterCurrencyPresets';
 import { compareDataListFilterCurrencyLabels } from './dataListFilterOptionUtils';
 import { mapRowNetworkLabelToFilterKey } from './mapRowNetworkLabelToFilterKey';
 import type { PaymentEngineRecordRow } from '../payment-engine/paymentEngineRecordConfigs';
 import { resolveDataListCryptoName } from './resolveDataListCryptoName';
+
+/** 行 networkKey 与 EgCryptoTooltip catalog 对齐（如 xlm → stellar）。 */
+const LEGACY_ROW_NETWORK_KEY_TO_FILTER_KEY: Record<string, string> = {
+  xlm: 'stellar',
+  xrp: 'xrp-ledger',
+};
+
+function resolveCanonicalFilterNetworkKey(networkKey: string): string {
+  return LEGACY_ROW_NETWORK_KEY_TO_FILTER_KEY[networkKey] ?? networkKey;
+}
+
+function resolveFilterNetworkCryptoName(
+  networkKey: string,
+  networkLabel: string,
+): EgFilterFieldCurrencyOption['cryptoName'] {
+  const canonicalKey = resolveCanonicalFilterNetworkKey(networkKey);
+  const fromKey = FILTER_CURRENCY_NETWORK_OPTIONS.find((item) => item.key === canonicalKey);
+  if (fromKey) return fromKey.cryptoName;
+
+  const normalizedLabel = networkLabel.trim().toLowerCase();
+  const fromLabel = FILTER_CURRENCY_NETWORK_OPTIONS.find(
+    (item) => item.label.trim().toLowerCase() === normalizedLabel,
+  );
+  if (fromLabel) return fromLabel.cryptoName;
+
+  return resolveDataListCryptoName(networkLabel, undefined);
+}
 
 type CurrencyFilterAccumulator = {
   id: string;
@@ -51,12 +79,19 @@ function accumulateRowCurrency(
 
   if (!showNetwork || !networkLabel) return;
 
-  const networkKey = mapRowNetworkLabelToFilterKey(networkLabel);
-  if (!networkKey) return;
+  const rowNetworkKey = mapRowNetworkLabelToFilterKey(networkLabel);
+  if (!rowNetworkKey) return;
+
+  const networkKey = resolveCanonicalFilterNetworkKey(rowNetworkKey);
+  const catalog = FILTER_CURRENCY_NETWORK_OPTIONS.find((item) => item.key === networkKey);
 
   const entry = bySymbol.get(symbol)!;
   if (!entry.networks.has(networkKey)) {
-    entry.networks.set(networkKey, { key: networkKey, label: networkLabel, cryptoName });
+    entry.networks.set(networkKey, {
+      key: networkKey,
+      label: catalog?.label ?? networkLabel,
+      cryptoName: resolveFilterNetworkCryptoName(rowNetworkKey, networkLabel),
+    });
   }
 }
 
@@ -72,7 +107,12 @@ export function buildDataListCurrencyFilterOptionsFromRows(
 
   return [...bySymbol.values()]
     .map((entry) => {
-      const networks = [...entry.networks.values()];
+      const networks = [...entry.networks.values()].sort((left, right) =>
+        left.label.localeCompare(right.label, undefined, {
+          sensitivity: 'base',
+          numeric: true,
+        }),
+      );
 
       if (networks.length > 1) {
         return {

@@ -59,8 +59,10 @@ export function buildSenderItem(
 export function buildReceiverItem(
   detail: SigningDetail,
   translate: (key: string) => string,
+  menuItem = 'Signing',
 ): DetailItemData {
   const primary = detail.receivers[0];
+  const rowIndex = parseRowIndexFromSigningId(detail.id);
   return buildDetailAddressSideItem('receiver', {
     key: 'receiver',
     title: translate(DETAIL_ITEM_TITLES.receiver),
@@ -72,6 +74,7 @@ export function buildReceiverItem(
     expandLabel: translate('Expand {count}'),
     ordersLabel: translate('{count} Orders'),
     translate,
+    receiverFeedback: { detail, rowIndex, menuItem },
   });
 }
 

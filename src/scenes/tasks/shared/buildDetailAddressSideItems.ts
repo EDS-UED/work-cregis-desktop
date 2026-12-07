@@ -4,12 +4,8 @@ import {
   type DetailItemData,
 } from '@eds/desktop-components';
 import { localizeCurrencyAddressTags } from '../list-field/listFieldCurrencyTagCustomize';
-import {
-  addressEntryHasBlacklist,
-  addressEntryHasDangerRisk,
-  RECEIVER_BLACKLIST_FEEDBACK_UI_KEY,
-  RECEIVER_DANGER_FEEDBACK_UI_KEY,
-} from './hasBlacklistAddressTags';
+import { resolveReceiverAddressSideFeedback } from './receiverAddressAnomaly';
+import type { SigningDetail } from '../signing/types';
 
 export type DetailAddressSideKey = 'sender' | 'receiver';
 
@@ -47,39 +43,44 @@ function resolveAddressTag(_variantId: DetailAddressSideKey, alias?: string): st
   return alias?.trim() ?? '';
 }
 
+type ReceiverFeedbackContext = {
+  detail: SigningDetail;
+  rowIndex: number;
+  menuItem?: string;
+};
+
 function buildAddressValueEntries(
   entries: AddressEntry[],
   variantId: DetailAddressSideKey,
   translate: (text: string) => string,
-  options?: { dashed?: boolean },
+  options?: { dashed?: boolean; receiverFeedback?: ReceiverFeedbackContext },
 ) {
-  return entries.map((entry, index) => ({
-    value: entry.address,
-    tag: resolveAddressTag(variantId, entry.alias),
-    tagBeforeValue: true as const,
-    valueAddressSideTags: resolveAddressSideTags(entry.addressTags, translate),
-    valueAddressSideTagsRevealAll: true as const,
-    valueAddressSideTagsBelow: true as const,
-    ...(variantId === 'receiver' && addressEntryHasBlacklist(entry, translate)
-      ? {
-          valueAddressSideFeedback: {
-            type: 'danger' as const,
-            text: translate(RECEIVER_BLACKLIST_FEEDBACK_UI_KEY),
-            showLink: false,
-          },
-        }
-      : {}),
-    ...(variantId === 'receiver' && addressEntryHasDangerRisk(entry, translate)
-      ? {
-          valueAddressSideFeedback: {
-            type: 'danger' as const,
-            text: translate(RECEIVER_DANGER_FEEDBACK_UI_KEY),
-            showLink: false,
-          },
-        }
-      : {}),
-    ...(options?.dashed && index < entries.length - 1 ? { dashed: true as const } : {}),
-  }));
+  return entries.map((entry, index) => {
+    /** 灰 Tag（未激活 / 信任线）hover 由 Signing 详情 slot 承接；此处仅 AML 风险 Tag tooltip。 */
+    const hoverFeedback =
+      variantId === 'receiver'
+        ? resolveReceiverAddressSideFeedback(entry.addressTags, translate)
+        : undefined;
+
+    return {
+      value: entry.address,
+      tag: resolveAddressTag(variantId, entry.alias),
+      tagBeforeValue: true as const,
+      valueAddressSideTags: resolveAddressSideTags(entry.addressTags, translate),
+      valueAddressSideTagsRevealAll: true as const,
+      valueAddressSideTagsBelow: true as const,
+      ...(hoverFeedback
+        ? {
+            valueAddressSideFeedback: {
+              type: hoverFeedback.type,
+              text: hoverFeedback.text,
+              showLink: hoverFeedback.showLink,
+            },
+          }
+        : {}),
+      ...(options?.dashed && index < entries.length - 1 ? { dashed: true as const } : {}),
+    };
+  });
 }
 
 function withAddressSideTags(
@@ -88,8 +89,11 @@ function withAddressSideTags(
   entries: AddressEntry[],
   variantId: DetailAddressSideKey,
   translate: (text: string) => string,
+  receiverFeedback?: ReceiverFeedbackContext,
 ): DetailItemData {
-  const valueEntries = buildAddressValueEntries(entries, variantId, translate);
+  const valueEntries = buildAddressValueEntries(entries, variantId, translate, {
+    receiverFeedback,
+  });
   const primaryTags = resolveAddressSideTags(primary?.addressTags, translate);
 
   if (!primaryTags && valueEntries.every((entry) => !entry.valueAddressSideTags)) {
@@ -117,11 +121,14 @@ export function buildDetailAddressSideItem(
     expandLabel: string;
     ordersLabel: string;
     translate?: (key: string) => string;
+    receiverFeedback?: ReceiverFeedbackContext;
   },
 ): DetailItemData {
   const translate = options.translate ?? ((key) => key);
   const address = options.primary?.address ?? options.summary;
   const orderCount = options.orderCount ?? 0;
+  const receiverFeedback =
+    variantId === 'receiver' ? options.receiverFeedback : undefined;
 
   if (orderCount > 1) {
     return withAddressSideTags(
@@ -136,6 +143,7 @@ export function buildDetailAddressSideItem(
           options.entries.slice(0, 1),
           variantId,
           translate,
+          { receiverFeedback },
         ),
         addressViewMoreLabel: options.ordersLabel,
       }),
@@ -143,6 +151,7 @@ export function buildDetailAddressSideItem(
       options.entries.slice(0, 1),
       variantId,
       translate,
+      receiverFeedback,
     );
   }
 
@@ -155,13 +164,16 @@ export function buildDetailAddressSideItem(
         tag: resolveAddressTag(variantId, options.primary?.alias),
         addressLayout: 'multi-collapsed',
         addressCount: options.count,
-        valueEntries: buildAddressValueEntries(options.entries, variantId, translate),
+        valueEntries: buildAddressValueEntries(options.entries, variantId, translate, {
+          receiverFeedback,
+        }),
         addressViewMoreLabel: options.expandLabel,
       }),
       options.primary,
       options.entries,
       variantId,
       translate,
+      receiverFeedback,
     );
   }
 
@@ -176,5 +188,6 @@ export function buildDetailAddressSideItem(
     options.entries,
     variantId,
     translate,
+    receiverFeedback,
   );
 }

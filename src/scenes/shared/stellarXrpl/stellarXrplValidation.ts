@@ -8,6 +8,34 @@ export type StellarXrplSendValidationResult =
   | { ok: true }
   | { ok: false; messageCatalogKey: string; messageParams?: Record<string, string> };
 
+export const STELLAR_XRPL_SEND_RECIPIENT_TRUSTLINE_MISSING_CATALOG_KEY =
+  'Stellar Xrpl Send Recipient Trustline Missing';
+
+export const STELLAR_XRPL_SEND_SENDER_TRUSTLINE_MISSING_CATALOG_KEY =
+  'Stellar Xrpl Send Sender Trustline Missing';
+
+export const STELLAR_SIGNING_INSUFFICIENT_BALANCE_CATALOG_KEY = 'Insufficient balance';
+
+export const STELLAR_SIGNING_INSUFFICIENT_MINER_FEE_CATALOG_KEY = 'Insufficient miner fee';
+
+export const STELLAR_XRPL_SEND_RECIPIENT_INACTIVE_TOKEN_CATALOG_KEY =
+  'Stellar Xrpl Send Recipient Inactive Token';
+
+export const STELLAR_XRPL_BATCH_INELIGIBLE_ADDRESS_NOT_ACTIVATED_CATALOG_KEY =
+  'Signing batch ineligible address not activated';
+
+export const STELLAR_XRPL_BATCH_INELIGIBLE_TRUSTLINE_CATALOG_KEY =
+  'Signing batch ineligible trustline not established';
+
+export function isStellarXrplSendRecipientTrustlineMissingValidation(
+  result: StellarXrplSendValidationResult,
+): boolean {
+  return (
+    !result.ok
+    && result.messageCatalogKey === STELLAR_XRPL_SEND_RECIPIENT_TRUSTLINE_MISSING_CATALOG_KEY
+  );
+}
+
 function activationThreshold(ledger: StellarXrplAddressContext['ledger']): number {
   return Number(stellarXrplActivationReserveAmount(ledger));
 }
@@ -40,7 +68,7 @@ export function validateStellarXrplSendToRecipient(options: {
   if (recipient.activation === 'inactive') {
     return {
       ok: false,
-      messageCatalogKey: 'Stellar Xrpl Send Recipient Inactive Token',
+      messageCatalogKey: STELLAR_XRPL_SEND_RECIPIENT_INACTIVE_TOKEN_CATALOG_KEY,
     };
   }
 
@@ -53,6 +81,68 @@ export function validateStellarXrplSendToRecipient(options: {
   }
 
   return { ok: true };
+}
+
+/** Stellar · 协作签名（XLM 主网币 / Stellar 代币）：发送方余额 → 代币矿工费 → 接收方。 */
+export function validateStellarSigningSend(options: {
+  recipient: StellarXrplAddressContext;
+  amountNative: number;
+  tokenSymbol?: string;
+  senderAssetBalanceSufficient?: boolean;
+  senderMinerFeeBalanceSufficient?: boolean;
+}): StellarXrplSendValidationResult {
+  const {
+    recipient,
+    amountNative,
+    tokenSymbol,
+    senderAssetBalanceSufficient = true,
+    senderMinerFeeBalanceSufficient = true,
+  } = options;
+
+  if (recipient.ledger !== 'stellar') {
+    return validateStellarXrplSendToRecipient({
+      recipient,
+      amountNative,
+      tokenSymbol,
+    });
+  }
+
+  if (!senderAssetBalanceSufficient) {
+    return { ok: false, messageCatalogKey: STELLAR_SIGNING_INSUFFICIENT_BALANCE_CATALOG_KEY };
+  }
+
+  if (recipient.kind === 'token' && !senderMinerFeeBalanceSufficient) {
+    return { ok: false, messageCatalogKey: STELLAR_SIGNING_INSUFFICIENT_MINER_FEE_CATALOG_KEY };
+  }
+
+  return validateStellarXrplSendToRecipient({
+    recipient,
+    amountNative,
+    tokenSymbol,
+  });
+}
+
+export function mapStellarSigningValidationToBatchReason(
+  result: Exclude<StellarXrplSendValidationResult, { ok: true }>,
+):
+  | 'address-not-activated'
+  | 'trustline-not-established'
+  | 'insufficient-balance'
+  | 'insufficient-miner-fee'
+  | null {
+  switch (result.messageCatalogKey) {
+    case STELLAR_SIGNING_INSUFFICIENT_BALANCE_CATALOG_KEY:
+      return 'insufficient-balance';
+    case STELLAR_SIGNING_INSUFFICIENT_MINER_FEE_CATALOG_KEY:
+      return 'insufficient-miner-fee';
+    case STELLAR_XRPL_SEND_RECIPIENT_INACTIVE_TOKEN_CATALOG_KEY:
+    case 'Stellar Xrpl Send Recipient Inactive Min Native':
+      return 'address-not-activated';
+    case STELLAR_XRPL_SEND_RECIPIENT_TRUSTLINE_MISSING_CATALOG_KEY:
+      return 'trustline-not-established';
+    default:
+      return null;
+  }
 }
 
 export function formatStellarXrplValidationMessage(

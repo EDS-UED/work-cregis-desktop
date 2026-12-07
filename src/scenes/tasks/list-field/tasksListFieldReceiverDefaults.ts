@@ -6,5 +6,7 @@ export function buildTasksListFieldReceiverCustomize(
   columnMinWidth = '',
   menuItem?: string,
 ): Record<string, unknown> {
-  return buildTasksListFieldCurrencyCustomize(rowIndex, columnMinWidth, menuItem);
+  const customize = buildTasksListFieldCurrencyCustomize(rowIndex, columnMinWidth, menuItem);
+  customize.suppressAddressSecondaryWhenAlias = true;
+  return customize;
 }

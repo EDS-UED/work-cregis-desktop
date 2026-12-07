@@ -70,14 +70,6 @@ export const FIXED_CURRENCY_PRESET_ROW_COUNT = CURRENCY_ROW_PRESETS.length;
 
 /** 指定行币种覆盖（0-based rowIndex；矿工费 QA 见 `minerFeeQaSigningRows.ts`）。 */
 const CURRENCY_ROW_PRESET_OVERRIDES: Partial<Record<number, CurrencyRowPreset>> = {
-  /** 第 5 条 · EVM 矿工费 QA（未开启代付 · 地址支付档位列表） */
-  4: {
-    symbol: 'USDT',
-    cryptoName: 'eds-usdt-tether usd',
-    showNetwork: true,
-    networkLabel: 'BNB Smart Chain',
-    addressFamily: 'evm',
-  },
   /** 第 12 条 · EVM 矿工费 QA（代付 Gas 余额不足） */
   11: {
     symbol: 'USDT',
@@ -110,13 +102,21 @@ const CURRENCY_ROW_PRESET_OVERRIDES: Partial<Record<number, CurrencyRowPreset>> 
     showNetwork: false,
     addressFamily: 'btc',
   },
-  /** Stellar / XRPL · 待签名演示行（接收方未激活 Tag + 通过校验拦截）。 */
+  /** 第 22 条 · EVM 矿工费 QA（代付正常 · BSC USDT） */
+  21: {
+    symbol: 'USDT',
+    cryptoName: 'eds-usdt-tether usd',
+    showNetwork: true,
+    networkLabel: 'BNB Smart Chain',
+    addressFamily: 'evm',
+  },
+  /** 第 23 条 · EVM 矿工费 QA（未开启代付 · 地址支付档位列表） */
   22: {
     symbol: 'USDT',
     cryptoName: 'eds-usdt-tether usd',
     showNetwork: true,
-    networkLabel: 'Stellar',
-    addressFamily: 'xlm',
+    networkLabel: 'BNB Smart Chain',
+    addressFamily: 'evm',
   },
 };
 

@@ -3,7 +3,7 @@ import type { TagStatus } from '@eds/desktop-components';
 import { resolveDataListFilterOptionId } from '../../shared/dataListFilterOptionUtils';
 import { buildPaymentEngineRecordStatusCustomize } from '../../payment-engine/paymentEngineRecordStatusCustomize';
 import type { PaymentEngineRecordRow } from '../../payment-engine/paymentEngineRecordConfigs';
-import { buildWaasStandardRecordRows } from '../waasStandardRecordData';
+import { buildWaasDataListFilterMockRows } from './buildWaasDataListFilterMockRows';
 import type { WaasSubAddressCurrencySelection } from '../waasSubAddressCurrencyPickerData';
 
 const WAAS_STATUS_FILTER_NAMESPACE = 'waas-status';
@@ -94,7 +94,11 @@ export function buildWaasDataListStatusFilterOptions(
     return [...TASK_RECORD_STATUS_OPTIONS];
   }
 
-  const rows = buildWaasStandardRecordRows(menuItem, Math.max(0, rowCount), subAddressCurrency);
+  const rows = buildWaasDataListFilterMockRows(
+    menuItem,
+    Math.max(0, rowCount),
+    subAddressCurrency,
+  );
   return uniqueStatusOptionsFromRows(rows, menuItem);
 }
 

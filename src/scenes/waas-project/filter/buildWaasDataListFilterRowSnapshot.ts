@@ -4,6 +4,7 @@ import { resolvePaymentCallbackErrorRecordDetail } from '../../payment-engine/pa
 import { resolvePaymentCollectionRecordDetail } from '../../payment-engine/paymentEngineCollectionRecordDetailData';
 import type { PaymentEngineRecordRow } from '../../payment-engine/paymentEngineRecordConfigs';
 import { resolvePaymentTransactionRecordDetail } from '../../payment-engine/paymentEngineTransactionRecordDetailData';
+import { resolveWalletTransactionMemoSupported } from '../../wallet/resolveWalletTransactionMemoSupported';
 import { resolvePaymentWalletPayoutRecordDetail } from '../../payment-engine/paymentEngineWalletPayoutDetailData';
 import { resolveWaasFilterStatusOptionId } from './buildWaasDataListStatusFilterOptions';
 import {
@@ -100,6 +101,18 @@ function buildWalletPayoutSnapshot(
   };
 }
 
+function resolveTransactionRecordFilterAddresses(
+  row: PaymentEngineRecordRow,
+  detail: ReturnType<typeof resolvePaymentTransactionRecordDetail>,
+) {
+  return {
+    senderAddress: row.walletFromAddress ?? detail.senderAddress,
+    senderAlias: row.walletFromAlias ?? detail.senderAlias,
+    receiverAddress: row.walletToAddress ?? detail.receiverAddress,
+    receiverAlias: row.walletToAlias ?? detail.receiverAlias,
+  };
+}
+
 function buildTransactionRecordSnapshot(
   rowIndex: number,
   row: PaymentEngineRecordRow,
@@ -107,17 +120,15 @@ function buildTransactionRecordSnapshot(
   options: { includeTransactionStatus: boolean },
 ): EgFilterRowSnapshot {
   const detail = resolvePaymentTransactionRecordDetail(row, menuItem);
-  const businessTypeLabel = resolveWaasBusinessTypeLabel(row);
+  const addresses = resolveTransactionRecordFilterAddresses(row, detail);
 
   return {
     ...buildCurrencySnapshot(row),
+    ...buildDropdownSnapshot(row),
     amount: row.orderAmount,
     collectionId: row.collectionId ?? row.id,
-    txHash: detail.txHash ?? '',
+    txHash: row.txHash ?? detail.txHash ?? '',
     initiationTime: detail.createdAt,
-    businessType: businessTypeLabel
-      ? resolveWaasFilterDropdownOptionId('waas-business-type', businessTypeLabel)
-      : undefined,
     ...(options.includeTransactionStatus
       ? {
           transactionStatus: resolveWaasFilterStatusOptionId(
@@ -129,10 +140,50 @@ function buildTransactionRecordSnapshot(
         }
       : {}),
     ...buildAddressPairSnapshot(
-      detail.senderAddress,
-      detail.senderAlias,
-      detail.receiverAddress,
-      detail.receiverAlias,
+      addresses.senderAddress,
+      addresses.senderAlias,
+      addresses.receiverAddress,
+      addresses.receiverAlias,
+    ),
+  };
+}
+
+function buildWalletTransactionRecordFilterSnapshot(
+  rowIndex: number,
+  row: PaymentEngineRecordRow,
+  menuItem: string,
+  options: { includeTransactionStatus: boolean },
+): EgFilterRowSnapshot {
+  const detail = resolvePaymentTransactionRecordDetail(row, menuItem);
+  const addresses = resolveTransactionRecordFilterAddresses(row, detail);
+
+  return {
+    ...buildCurrencySnapshot(row),
+    ...buildDropdownSnapshot(row),
+    amount: row.orderAmount,
+    txHash: row.txHash ?? detail.txHash ?? '',
+    transactionTime: row.createdAt ?? detail.createdAt,
+    addressAlias: joinWaasFilterSearchParts([
+      addresses.senderAlias,
+      addresses.receiverAlias,
+    ]),
+    memo: resolveWalletTransactionMemoSupported(row) ? (detail.memo ?? '') : '',
+    remark: detail.remark ?? '',
+    ...(options.includeTransactionStatus
+      ? {
+          transactionStatus: resolveWaasFilterStatusOptionId(
+            row,
+            menuItem,
+            'transactionStatus',
+            rowIndex,
+          ),
+        }
+      : {}),
+    ...buildAddressPairSnapshot(
+      addresses.senderAddress,
+      addresses.senderAlias,
+      addresses.receiverAddress,
+      addresses.receiverAlias,
     ),
   };
 }
@@ -292,6 +343,14 @@ export function buildWaasDataListFilterRowSnapshot(
       return buildWalletPayoutSnapshot(rowIndex, row, menuItem);
     case 'Sub-Address Payout':
       return buildWalletPayoutSnapshot(rowIndex, row, menuItem);
+    case 'Wallet Transaction History':
+      return buildWalletTransactionRecordFilterSnapshot(rowIndex, row, menuItem, {
+        includeTransactionStatus: true,
+      });
+    case 'Wallet Transaction Processing':
+      return buildWalletTransactionRecordFilterSnapshot(rowIndex, row, menuItem, {
+        includeTransactionStatus: false,
+      });
     case 'History':
       return buildTransactionHistorySnapshot(rowIndex, row, menuItem);
     case 'Processing':

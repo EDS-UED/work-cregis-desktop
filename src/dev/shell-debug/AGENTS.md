@@ -201,3 +201,4 @@ EDS 组件识别用 dev 下 plugin-vue 注入的 `__file`（含 `eds-desktop/pac
 
 - Inspect：`inspect/buildElementInspectInfo.ts` · `inspect/developerInspectSession.ts`
 - Scenario：`registry.ts` + `scenarios/*.ts`
+- QA pack 改列表：**必须**在 `pack.ts` 末尾调用 `register*QaPack()`（或 `replaceShellDebugScenariosForPage`），并对已删 id 调 `removeShellDebugScenariosByIds`；仅改数组而不重跑注册时，dev HMR 会长期显示旧「XRP」等项。`scenarios/qa/register.ts` 含 `import.meta.hot.accept` 兜底。

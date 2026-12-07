@@ -107,6 +107,10 @@
   composes: stepBody from './walletTransferFlowTimeline.shared.module.css';
 }
 
+.currencyNetworkFields {
+  composes: currencyNetworkFields from './walletTransferFlowTimeline.shared.module.css';
+}
+
 .stepHeader {
   composes: stepHeader from './walletTransferFlowTimeline.shared.module.css';
 }
@@ -180,12 +184,12 @@
 }
 
 .contractLead {
-  composes: typography-footnote from global;
-  color: var(--text-base-tertiary);
+  composes: typography-footnote-strong from global;
+  color: var(--text-base-primary);
 }
 
 .contractMasked {
-  composes: typography-footnote from global;
+  composes: typography-footnote-strong from global;
   color: var(--text-base-primary);
 }
 

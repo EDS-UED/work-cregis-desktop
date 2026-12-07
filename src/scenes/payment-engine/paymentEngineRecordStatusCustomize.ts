@@ -3,9 +3,11 @@ import {
   isPaymentCallbackRecordMenuItem,
   isPaymentExceptionRecordMenuItem,
   isPaymentOrderRecordMenuItem,
+  isTransactionRecordProcessingDetailMenuItem,
 } from './paymentEngineOrderRecordData';
 import type { PaymentEngineRecordRow } from './paymentEngineRecordConfigs';
 import { resolvePaymentEngineOrderStatusLabelKey } from './paymentEngineOrderStatusLabels';
+import { isWalletTransactionHistoryMenuItem } from '@/scenes/wallet/walletTransactionHistoryRecordData';
 
 type PaymentEngineRecordStatusCustomize = {
   status: TagStatus;
@@ -174,7 +176,7 @@ export function buildPaymentEngineRecordStatusCustomize(
     return { status: 'success', label: 'Success' };
   }
 
-  if (menuItem === 'History') {
+  if (menuItem === 'History' || isWalletTransactionHistoryMenuItem(menuItem)) {
     if (status === 'failed' || status === 'transaction-failed') {
       return { status: 'danger', label: 'Failed' };
     }
@@ -184,7 +186,7 @@ export function buildPaymentEngineRecordStatusCustomize(
     return { status: 'success', label: 'Success' };
   }
 
-  if (menuItem === 'Processing') {
+  if (isTransactionRecordProcessingDetailMenuItem(menuItem)) {
     return { status: 'warning', label: 'Pending Confirmation' };
   }
 
@@ -266,7 +268,7 @@ export function resolvePaymentEngineRecordStatusDetailLabel(
     return translate(item?.label ?? row.status);
   }
 
-  if (menuItem === 'History') {
+  if (menuItem === 'History' || isWalletTransactionHistoryMenuItem(menuItem)) {
     if (row.status === 'failed' || row.status === 'transaction-failed') {
       return translate('Failed');
     }
@@ -276,7 +278,7 @@ export function resolvePaymentEngineRecordStatusDetailLabel(
     return translate('Success');
   }
 
-  if (menuItem === 'Processing') {
+  if (isTransactionRecordProcessingDetailMenuItem(menuItem)) {
     return translate('Pending Confirmation');
   }
 
@@ -318,7 +320,7 @@ export function resolvePaymentEngineRecordStatusDetailTagStatus(
     return 'success';
   }
 
-  if (menuItem === 'Processing') {
+  if (isTransactionRecordProcessingDetailMenuItem(menuItem)) {
     return 'warning';
   }
 

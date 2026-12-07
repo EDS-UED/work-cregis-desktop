@@ -1,3 +1,5 @@
+import { FILTER_CURRENCY_NETWORK_OPTIONS } from '@eds/desktop-components/organisms/filter/filterCurrencyPresets';
+
 /** 列表 networkLabel → EgFilter 币种条件 networkKey（与 applyEgFilterConditions 对齐）。 */
 const ROW_NETWORK_LABEL_TO_FILTER_KEY: Record<string, string> = {
   aptos: 'aptos',
@@ -82,6 +84,8 @@ export const FILTER_NETWORK_KEY_TO_ROW_LABEL: Record<string, string> = {
   'tron-trc20': 'Tron',
   sol: 'Solana',
   'avax-c': 'Avalanche',
+  stellar: 'Stellar',
+  'xrp-ledger': 'XRP Ledger',
   near: 'Near',
   linea: 'Linea',
   sei: 'Sei',
@@ -93,3 +97,13 @@ export const FILTER_NETWORK_KEY_TO_ROW_LABEL: Record<string, string> = {
   polygon: 'Polygon',
   optimism: 'Optimism',
 };
+
+/** EgFilter / 发送页地址簿：networkKey → 列表行 networkLabel 匹配文案。 */
+export function resolveFilterNetworkKeyToRowLabel(networkKey: string): string {
+  const trimmed = networkKey.trim();
+  if (!trimmed) return '';
+  const mapped = FILTER_NETWORK_KEY_TO_ROW_LABEL[trimmed];
+  if (mapped) return mapped;
+  const catalog = FILTER_CURRENCY_NETWORK_OPTIONS.find((item) => item.key === trimmed);
+  return catalog?.label ?? trimmed;
+}

@@ -2,28 +2,26 @@
 import { computed, nextTick, ref, watch } from 'vue';
 import type { TooltipWidthMode } from '@eds/desktop-components';
 import {
+  ADDRESS_DROPDOWN_MENU_MAX_HEIGHT,
+  ADDRESS_DROPDOWN_MENU_MAX_WIDTH,
+  EgAddressDropdownMenu,
+  EgAddressDropdownMenuBody,
+  EgAddressDropdownMenuItem,
   EgDivider,
-  EgFlotationMenu,
-  EgFlotationMenuItem,
   EgIcon,
-  EgTabs,
-  EgTag,
 } from '@eds/desktop-components';
-import {
-  COPYABLE_OVERFLOW_MENU_CLASS,
-  COPYABLE_OVERFLOW_TOOLTIP_MAX_WIDTH,
-} from '@eds/desktop-components/molecules/tooltip/textOverflowTooltipConstants';
 import { useAppI18n } from '@/composables/useAppI18n';
 import {
   listWalletSendRecipientAddressBookRows,
   WALLET_SEND_RECIPIENT_INTERNAL_GROUPS,
-  WALLET_SEND_RECIPIENT_PICKER_PANEL_HEIGHT,
   WALLET_SEND_RECIPIENT_PICKER_TABS,
   WALLET_SEND_RECIPIENT_RECENT_ROWS,
   type WalletSendRecipientPickerRow,
   type WalletSendRecipientPickerTabId,
 } from './walletSendRecipientPickerMockData';
+import FilterSearchPickerEmpty from '@eds/desktop-components/organisms/filter/FilterSearchPickerEmpty.vue';
 import styles from './WalletSendRecipientAddressPickerMenu.module.css';
+import shellStyles from './walletFilterSearchPickerShell.module.css';
 
 const props = defineProps<{
   menuWidth?: number;
@@ -34,7 +32,13 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-  select: [payload: { address: string; alias?: string }];
+  select: [
+    payload: {
+      address: string;
+      alias?: string;
+      showEndpointStatusTags?: boolean;
+    },
+  ];
   /** 切换 Tab 时保持接收方输入框聚焦（光标闪烁）。 */
   retainInputFocus: [];
 }>();
@@ -43,8 +47,12 @@ const { ui } = useAppI18n();
 
 const activeTabIndex = ref(0);
 
-const tabLabels = computed(() =>
-  WALLET_SEND_RECIPIENT_PICKER_TABS.map((tab) => ui(tab.labelCatalogKey)),
+const pickerTabs = computed(() =>
+  WALLET_SEND_RECIPIENT_PICKER_TABS.map((tab) => ({
+    id: tab.id,
+    icon: tab.icon,
+    label: ui(tab.labelCatalogKey),
+  })),
 );
 
 const activeTabId = computed((): WalletSendRecipientPickerTabId => {
@@ -56,7 +64,16 @@ const addressBookRows = computed(() =>
   listWalletSendRecipientAddressBookRows(props.currencyId, props.networkId),
 );
 
-const listRef = ref<HTMLElement | null>(null);
+const activeTabRows = computed((): readonly WalletSendRecipientPickerRow[] => {
+  if (activeTabId.value === 'address-book') return addressBookRows.value;
+  if (activeTabId.value === 'recent') return WALLET_SEND_RECIPIENT_RECENT_ROWS;
+  return WALLET_SEND_RECIPIENT_INTERNAL_GROUPS.flatMap((group) => group.rows);
+});
+
+const showListEmpty = computed(() => activeTabRows.value.length === 0);
+
+const inactiveTagLabel = computed(() => ui('Address Not Activated'));
+const trustlineTagLabel = computed(() => ui('Trustline Not Established'));
 
 let recipientPickInFlight = false;
 
@@ -64,7 +81,10 @@ function pickRow(row: WalletSendRecipientPickerRow) {
   const address = row.address.trim();
   if (!address || recipientPickInFlight) return;
   recipientPickInFlight = true;
-  emit('select', { address, alias: row.alias });
+  const showEndpointStatusTags =
+    activeTabId.value === 'address-book'
+    && Boolean(row.showInactiveTag || row.showTrustlineMissingTag);
+  emit('select', { address, alias: row.alias, showEndpointStatusTags });
   void nextTick(() => {
     props.closeMenu();
     recipientPickInFlight = false;
@@ -75,35 +95,6 @@ function onRecipientItemActivate(row: WalletSendRecipientPickerRow, event: Mouse
   event.preventDefault();
   event.stopPropagation();
   pickRow(row);
-}
-
-function onRowPointerDown(event: PointerEvent) {
-  if (event.button !== 0) return;
-  const target = event.target;
-  if (!(target instanceof Element)) return;
-  const rowEl = target.closest('[data-wallet-send-recipient-row-id]');
-  if (!rowEl || !listRef.value?.contains(rowEl)) return;
-  const rowId = rowEl.getAttribute('data-wallet-send-recipient-row-id');
-  if (!rowId) return;
-  const row = resolveRowById(rowId);
-  if (!row) return;
-  event.preventDefault();
-  event.stopPropagation();
-  pickRow(row);
-}
-
-function resolveRowById(rowId: string): WalletSendRecipientPickerRow | null {
-  if (activeTabId.value === 'address-book') {
-    return addressBookRows.value.find((row) => row.id === rowId) ?? null;
-  }
-  if (activeTabId.value === 'recent') {
-    return WALLET_SEND_RECIPIENT_RECENT_ROWS.find((row) => row.id === rowId) ?? null;
-  }
-  for (const group of WALLET_SEND_RECIPIENT_INTERNAL_GROUPS) {
-    const match = group.rows.find((row) => row.id === rowId);
-    if (match) return match;
-  }
-  return null;
 }
 
 function onPickerOpened() {
@@ -120,130 +111,84 @@ defineExpose({
 </script>
 
 <template>
-  <EgFlotationMenu
-    :class="[COPYABLE_OVERFLOW_MENU_CLASS, 'eds-flotation-menu--scene-address']"
+  <EgAddressDropdownMenu
+    :class="[
+      shellStyles.menu,
+      styles.menu,
+      menuWidthMode === 'adaptive' && shellStyles.menuAdaptive,
+      'desktopTokens',
+    ]"
     data-eds-anchored-tooltip-dismiss-safe
     data-no-corner-smoothing
     panel-flush
     panel-radius="radius-md"
     :width-mode="menuWidthMode"
     :width="menuWidth"
-    :max-width="COPYABLE_OVERFLOW_TOOLTIP_MAX_WIDTH"
+    :max-width="ADDRESS_DROPDOWN_MENU_MAX_WIDTH"
     height-mode="adaptive"
-    :max-height="WALLET_SEND_RECIPIENT_PICKER_PANEL_HEIGHT"
+    :max-height="ADDRESS_DROPDOWN_MENU_MAX_HEIGHT"
     :show-add="false"
     :show-divider="false"
     scrollable
     list-scroll
   >
-    <template #header>
-      <div :class="styles.filterHeader">
-        <div :class="styles.tabsHost">
-          <EgTabs
-            v-model="activeTabIndex"
-            :labels="tabLabels"
-            horizontal-gap="md"
-            vertical-gap="md"
-          />
-        </div>
-        <div :class="styles.headerDivider">
-          <EgDivider type="module" direction="horizontal" />
-        </div>
-      </div>
-    </template>
-
     <div
-      :class="styles.root"
+      :class="styles.panelRoot"
       data-eds-anchored-tooltip-dismiss-safe
-      @pointerdown.capture="onRowPointerDown"
+      @pointerdown.stop
     >
-      <div
-        ref="listRef"
-        :class="styles.list"
-        data-eds-anchored-tooltip-dismiss-safe
+      <EgAddressDropdownMenuBody
+        v-model:active-tab-index="activeTabIndex"
+        :tabs="pickerTabs"
+        list-padding
       >
-          <template v-if="activeTabId === 'internal'">
-            <div
-              v-for="(group, groupIndex) in WALLET_SEND_RECIPIENT_INTERNAL_GROUPS"
-              :key="group.id"
-              :class="styles.groupBlock"
-            >
-              <div :class="styles.groupHeader">
-                <span :class="styles.groupHeaderIcon" aria-hidden="true">
-                  <EgIcon name="eds-wallet" size="sm" fit />
-                </span>
-                <span :class="styles.groupHeaderLabel">{{ group.walletLabel }}</span>
-              </div>
-              <EgFlotationMenuItem
-                v-for="row in group.rows"
-                :key="row.id"
-                :data-wallet-send-recipient-row-id="row.id"
-                box-type="text"
-                label-wrap
-                host-tag="div"
-                :label="row.address"
-                @click="onRecipientItemActivate(row, $event)"
-              >
-                <span :class="styles.rowContent">
-                  <span :class="styles.rowMain">
-                    <EgTag
-                      v-if="row.alias"
-                      family="system"
-                      system-type="solid-brand"
-                      size="sm"
-                    >
-                      {{ row.alias }}
-                    </EgTag>
-                    <span :class="styles.address">{{ row.address }}</span>
-                  </span>
-                </span>
-              </EgFlotationMenuItem>
-              <div
-                v-if="groupIndex < WALLET_SEND_RECIPIENT_INTERNAL_GROUPS.length - 1"
-                :class="styles.groupDivider"
-              >
-                <EgDivider type="module" direction="horizontal" />
-              </div>
+        <FilterSearchPickerEmpty v-if="showListEmpty" />
+        <template v-else-if="activeTabId === 'internal'">
+          <div
+            v-for="(group, groupIndex) in WALLET_SEND_RECIPIENT_INTERNAL_GROUPS"
+            :key="group.id"
+            :class="styles.groupBlock"
+          >
+            <div :class="styles.groupHeader">
+              <span :class="styles.groupHeaderIcon" aria-hidden="true">
+                <EgIcon name="eds-wallet" size="sm" fit />
+              </span>
+              <span :class="styles.groupHeaderLabel">{{ group.walletLabel }}</span>
             </div>
-          </template>
-
-          <template v-else>
-            <EgFlotationMenuItem
-              v-for="row in activeTabId === 'address-book'
-                ? addressBookRows
-                : WALLET_SEND_RECIPIENT_RECENT_ROWS"
+            <EgAddressDropdownMenuItem
+              v-for="row in group.rows"
               :key="row.id"
               :data-wallet-send-recipient-row-id="row.id"
-              box-type="text"
-              label-wrap
-              host-tag="div"
-              :label="row.address"
+              :address="row.address"
+              :alias="row.alias"
               @click="onRecipientItemActivate(row, $event)"
+            />
+            <div
+              v-if="groupIndex < WALLET_SEND_RECIPIENT_INTERNAL_GROUPS.length - 1"
+              :class="styles.groupDivider"
             >
-              <span :class="styles.rowContent">
-                <span :class="styles.rowMain">
-                  <EgTag
-                    v-if="row.alias"
-                    family="system"
-                    system-type="solid-brand"
-                    size="sm"
-                  >
-                    {{ row.alias }}
-                  </EgTag>
-                  <span :class="styles.address">{{ row.address }}</span>
-                </span>
-                <span
-                  v-if="row.trailingLabelCatalogKey"
-                  :class="styles.rowTags"
-                >
-                  <EgTag family="system" system-type="stroke-subtle" size="sm">
-                    {{ ui(row.trailingLabelCatalogKey) }}
-                  </EgTag>
-                </span>
-              </span>
-            </EgFlotationMenuItem>
-          </template>
-      </div>
+              <EgDivider type="module" direction="horizontal" />
+            </div>
+          </div>
+        </template>
+        <template v-else>
+          <EgAddressDropdownMenuItem
+            v-for="row in activeTabRows"
+            :key="row.id"
+            :data-wallet-send-recipient-row-id="row.id"
+            :address="row.address"
+            :alias="row.alias"
+            :trailing-label="
+              row.trailingLabelCatalogKey ? ui(row.trailingLabelCatalogKey) : undefined
+            "
+            :show-inactive-tag="Boolean(row.showInactiveTag)"
+            :show-trustline-missing-tag="Boolean(row.showTrustlineMissingTag)"
+            :inactive-tag-label="inactiveTagLabel"
+            :trustline-missing-tag-label="trustlineTagLabel"
+            @click="onRecipientItemActivate(row, $event)"
+          />
+        </template>
+      </EgAddressDropdownMenuBody>
     </div>
-  </EgFlotationMenu>
+  </EgAddressDropdownMenu>
 </template>

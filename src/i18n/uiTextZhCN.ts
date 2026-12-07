@@ -919,6 +919,12 @@ export const UI_TEXT_ZH_CN: Record<string, string> = {
   'Sub-Address': '子地址管理',
   'Sub-Address Payout': '子地址提币',
   History: '历史记录',
+  'Wallet Transaction History': '历史记录',
+  'Wallet Transaction Processing': '处理中',
+  'Wallet Transaction History List Type': '业务类型',
+  'Wallet Transaction Record Initiator': '发起人',
+  'Wallet Transaction History List Time': '时间',
+  'Wallet Transaction History List Time UTC+08:00': '时间 UTC+08:00',
   Processing: '处理中',
   'In Progress': '进行中',
   Collection: '归集',
@@ -1212,7 +1218,10 @@ export const UI_TEXT_ZH_CN: Record<string, string> = {
   'Wallet Receive Select Network': '网络',
   'Wallet Receive Address Step': '地址',
   'Wallet Send Amount Step': '金额',
+  'Wallet Send Toggle Amount Unit': '切换金额显示',
   'Wallet Send Bulk Transfer': '批量转账',
+  'Wallet Send Mode Single': '单笔',
+  'Wallet Send Mode Bulk': '批量',
   'Wallet Send Internal Address': '内部地址',
   'Wallet Send Recent Transactions': '最近交易',
   'Wallet Send Memo On Chain': 'Memo(上链)',
@@ -1236,6 +1245,7 @@ export const UI_TEXT_ZH_CN: Record<string, string> = {
   'Stellar Xrpl Trustline Inactive Alert':
     '该地址尚未被激活，请先向该地址转入至少 {amount} {unit} 激活账户。',
   'Stellar Xrpl Trustline Select Hint': '请选择需要建立资产信任关系的代币',
+  'Stellar Xrpl Trustline Select All': '全选',
   'Stellar Xrpl Receive Native Inactive Hint':
     '该地址尚未被激活，本次转入金额必须大于等于 1 XLM。',
   'Stellar Xrpl Receive Native Active Hint': '该地址仅用于 XLM 收款，勿用于其他币种。',
@@ -1247,9 +1257,18 @@ export const UI_TEXT_ZH_CN: Record<string, string> = {
   'Stellar Xrpl Send Recipient Inactive Min Native':
     '接收方地址尚未激活，本次转账不能小于 {amount} {unit}',
   'Stellar Xrpl Send Recipient Inactive Token':
-    '接收方地址尚未激活，无法接收该资产。请联系接收方先激活地址后再进行转账。',
+    '接收方地址尚未激活，无法接收该资产。请联系接收方先激活地址后再进行转账。了解更多',
   'Stellar Xrpl Send Recipient Trustline Missing':
-    '接收方地址尚未与「{token}」建立资产信任关系，无法接收该资产。请联系收款方先建立资产信任关系后再进行转账。',
+    '接收方地址尚未与 {token} 建立资产信任关系，无法接收该资产。请联系收款方先建立资产信任关系后再进行转账。了解更多',
+  'Signing batch ineligible address not activated': '地址未激活',
+  'Signing batch ineligible trustline not established': '未建立资产信任',
+  'Signing receiver sign blocked blacklist': '地址为黑名单',
+  'Signing receiver sign blocked danger': '地址危险',
+  'Signing receiver sign blocked address not activated': '地址未激活',
+  'Signing receiver detail XLM inactive activation ok':
+    '接收方地址尚未激活；本次转账金额已不少于 1 XLM，可正常签名。',
+  'Stellar Xrpl Send Sender Trustline Missing':
+    '发送方地址尚未与 {token} 建立资产信任关系，无法发送该资产。',
   'Stellar Miner Fee Unit Label': '手续费单价',
   'Stellar Miner Fee Preview Label': '预览',
   'Xrpl Miner Fee Unit Label': '手续费单价',
@@ -1444,6 +1463,8 @@ export const UI_TEXT_ZH_CN: Record<string, string> = {
   'Estimated total miner fee': '预计总矿工费',
   'Miner fee batch total suffix': '共',
   'Miner fee batch transaction suffix': '笔交易',
+  'Miner fee operations rate unit xlm': 'Stroops / 操作',
+  'Miner fee operations rate unit xrp': 'Drops / 操作',
   'Miner fee batch stub btc':
     'BTC 网络的矿工费与交易实际占用的链上空间及网络费率有关，批量签名包含多笔交易，无法准确计算总矿工费，具体费用以实际链上执行结果为准。',
   'Miner fee batch stub ada':

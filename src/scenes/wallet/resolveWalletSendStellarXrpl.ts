@@ -11,6 +11,7 @@ import {
   resolveWalletSendAddressCurrencySelection,
   type WalletSendEndpoint,
 } from './walletSendMockData';
+import { listWalletSendRecipientAddressBookRows } from './walletSendRecipientPickerMockData';
 
 export type WalletSendRecipientDisplayMeta = Pick<
   WalletSendEndpoint,

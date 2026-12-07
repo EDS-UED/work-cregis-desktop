@@ -6,6 +6,7 @@ import {
   resolveEgDataListDemoRowIndex,
   resolveShowcaseThenCompletedStatus,
 } from '@/scenes/shared/egDataListMockData';
+import { formatOrderFiatUsdApprox } from '@/scenes/shared/formatCryptoOrderFiatUsd';
 import { formatGroupedDecimalAmount } from '@/utils/formatGroupedDisplay';
 import type {
   PaymentEngineCallbackEventType,
@@ -17,6 +18,7 @@ import type {
 import { resolveCallbackEventLabelKey } from './paymentEngineListFieldCustomize';
 import { buildPaymentExceptionId } from './paymentEnginePaymentExceptionDetailData';
 import { buildWalletPayoutThirdPartyBusinessNo } from './paymentEngineWalletPayoutDetailData';
+import { RISK_CONTROL_WHITELIST_RECORD_ROW_COUNT } from '@/scenes/risk-control/riskControlWhitelistMockData';
 /** @deprecated 使用 resolveEgDataListDemoRowIndex */
 export const resolvePaymentEngineDemoRowIndex = resolveEgDataListDemoRowIndex;
 
@@ -67,7 +69,23 @@ export const PAYMENT_WALLET_PAYOUT_RECORD_MENU_ITEMS = new Set([
 export const PAYMENT_TRANSACTION_RECORD_MENU_ITEMS = new Set([
   'History',
   'Processing',
+  'Wallet Transaction History',
+  'Wallet Transaction Processing',
 ]);
+
+/** WaaS / 钱包交易历史、交易中列表：详情顶栏「下载凭证」等（Processing 另含加速操作）。 */
+export function isTransactionRecordDetailToolbarMenuItem(menuItem: string): boolean {
+  return (
+    menuItem === 'History'
+    || menuItem === 'Processing'
+    || menuItem === 'Wallet Transaction History'
+    || menuItem === 'Wallet Transaction Processing'
+  );
+}
+
+export function isTransactionRecordProcessingDetailMenuItem(menuItem: string): boolean {
+  return menuItem === 'Processing' || menuItem === 'Wallet Transaction Processing';
+}
 
 export const PAYMENT_RULE_CONFIGURATION_MENU_ITEMS = new Set(['Rule Configuration']);
 
@@ -655,7 +673,7 @@ function buildBulkTransferRows(
       receivedSymbol: crypto.symbol,
       orderAmount: amount,
       orderSymbol: crypto.symbol,
-      orderFiat: amountRow.fiatValue,
+      orderFiat: formatOrderFiatUsdApprox(amount, crypto.symbol),
       currencySymbol: crypto.symbol,
       currencyNetwork: crypto.network,
       currencyShowNetwork: crypto.showNetwork,
@@ -699,7 +717,7 @@ function buildPaymentExceptionRows(
       receivedSymbol: crypto.symbol,
       orderAmount: amount,
       orderSymbol: crypto.symbol,
-      orderFiat: amountRow.fiatValue,
+      orderFiat: formatOrderFiatUsdApprox(amount, crypto.symbol),
       currencySymbol: crypto.symbol,
       currencyNetwork: crypto.network,
       currencyShowNetwork: crypto.showNetwork,
@@ -727,7 +745,7 @@ function buildRefundRecordRows(count = PAYMENT_ENGINE_RECORD_ROW_COUNT): Payment
       receivedFiat: amountRow.fiatValue,
       orderAmount: amount,
       orderSymbol: crypto.symbol,
-      orderFiat: amountRow.fiatValue,
+      orderFiat: formatOrderFiatUsdApprox(amount, crypto.symbol),
       currencySymbol: crypto.symbol,
       currencyNetwork: crypto.network,
       currencyShowNetwork: crypto.showNetwork,
@@ -771,7 +789,7 @@ export function buildCallbackRecordRows(
       receivedSymbol: crypto.symbol,
       orderAmount: amount,
       orderSymbol: crypto.symbol,
-      orderFiat: amountRow.fiatValue,
+      orderFiat: formatOrderFiatUsdApprox(amount, crypto.symbol),
       networkLabel: crypto.showNetwork ? crypto.network : seed.networkLabel,
       currencySymbol: crypto.symbol,
       currencyCryptoName: crypto.cryptoName,
@@ -881,7 +899,10 @@ export function isCollectionRecordDetailMenuItem(menuItem: string): boolean {
   return PAYMENT_COLLECTION_RECORD_MENU_ITEMS.has(menuItem);
 }
 
-export function resolvePaymentEngineRecordRowCount(_menuItem?: string): number {
+export function resolvePaymentEngineRecordRowCount(menuItem?: string): number {
+  if (menuItem === 'Whitelist') {
+    return RISK_CONTROL_WHITELIST_RECORD_ROW_COUNT;
+  }
   return PAYMENT_ENGINE_RECORD_ROW_COUNT;
 }
 

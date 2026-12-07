@@ -39,7 +39,8 @@ import {
   isPaymentSettlementRecordMenuItem,
   isWalletPayoutRecordMenuItem,
   isTransactionRecordDetailMenuItem,
-  isWaasTransactionRecordListMenuItem,
+  isTransactionRecordDetailToolbarMenuItem,
+  isTransactionRecordProcessingDetailMenuItem,
   isApiCollectionRecordMenuItem,
   isCollectionRecordDetailMenuItem,
   isRuleConfigurationRecordMenuItem,
@@ -83,6 +84,10 @@ import {
 import { useDetailAmlSearchFlow } from '@/scenes/tasks/shared/useDetailAmlSearchFlow';
 import { applyDetailAmlSearchSectionOverlay } from '@/scenes/tasks/shared/applyDetailAmlSearchSectionOverlay';
 import DetailAmlSearchToastHost from '@/scenes/tasks/shared/DetailAmlSearchToastHost.vue';
+import { WALLET_TRANSACTION_RECORD_DETAIL_MENU_ITEMS } from '@/scenes/wallet/walletTransactionHistoryRecordConfigs';
+import { applyWalletTransactionRecordDetailSectionsPolicy } from '@/scenes/wallet/applyWalletTransactionRecordDetailItemPolicy';
+import WalletTransactionTrustlineTokensDetailValue from '@/scenes/wallet/WalletTransactionTrustlineTokensDetailValue.vue';
+import { resolveWalletTransactionTrustlineDetailTokens } from '@/scenes/wallet/resolveWalletTransactionTrustlineDetailTokens';
 import { applyPaymentEngineDetailSectionsPolicy } from './applyPaymentEngineDetailItemPolicy';
 import { applyRiskControlAmlDetailSectionsPolicy } from '@/scenes/risk-control/applyRiskControlAmlDetailItemPolicy';
 
@@ -150,11 +155,14 @@ const isCallbackRecordDetail = computed(() => isCallbackRecordDetailMenuItem(pro
 const isSettlementRecordDetail = computed(() => isPaymentSettlementRecordMenuItem(props.menuItem));
 const isWalletPayoutRecordDetail = computed(() => isWalletPayoutRecordMenuItem(props.menuItem));
 const isTransactionRecordDetail = computed(() => isTransactionRecordDetailMenuItem(props.menuItem));
-const showWaasTransactionRecordDetailToolbar = computed(() =>
-  isWaasTransactionRecordListMenuItem(props.menuItem),
+const isWalletTransactionRecordDetail = computed(() =>
+  WALLET_TRANSACTION_RECORD_DETAIL_MENU_ITEMS.has(props.menuItem),
 );
-const showWaasTransactionProcessingToolbarActions = computed(
-  () => props.menuItem === 'Processing',
+const showWaasTransactionRecordDetailToolbar = computed(() =>
+  isTransactionRecordDetailToolbarMenuItem(props.menuItem),
+);
+const showWaasTransactionProcessingToolbarActions = computed(() =>
+  isTransactionRecordProcessingDetailMenuItem(props.menuItem),
 );
 const isApiCollectionRecordDetail = computed(() => isApiCollectionRecordMenuItem(props.menuItem));
 const isCollectionRecordDetail = computed(() => isCollectionRecordDetailMenuItem(props.menuItem));
@@ -494,6 +502,20 @@ const detailEyebrowKey = computed(() => {
   return 'Amount';
 });
 
+const detailEyebrow = computed(() => {
+  if (!props.detail) return '';
+  if (isWalletTransactionRecordDetail.value) {
+    const businessTypeKey = props.detail.transactionTypeKey?.trim() || 'Send';
+    return ui(businessTypeKey);
+  }
+  return ui(detailEyebrowKey.value);
+});
+
+const transactionRecordTrustlineDetailTokens = computed(() => {
+  if (!props.detail || !isTransactionRecordDetail.value) return [];
+  return resolveWalletTransactionTrustlineDetailTokens(props.detail) ?? [];
+});
+
 const showDetailHeadlineStatus = computed(() => {
   if (isAmlRecordDetail.value || detailHeadlineStatus.value == null) return false;
   return true;
@@ -584,7 +606,9 @@ const sections = computed(() => {
     translate: ui,
   });
 
-  if (applyPaymentEngineDetailChromePolicy.value) {
+  if (isWalletTransactionRecordDetail.value) {
+    result = applyWalletTransactionRecordDetailSectionsPolicy(result);
+  } else if (applyPaymentEngineDetailChromePolicy.value) {
     result = applyPaymentEngineDetailSectionsPolicy(result);
   } else if (applyRiskControlAmlDetailChromePolicy.value) {
     result = applyRiskControlAmlDetailSectionsPolicy(result);
@@ -616,7 +640,7 @@ function onDetailClose() {
         v-model:active-tab="activeTab"
         :toolbar-page-key="detailToolbarPageKey"
         :toolbar-current="activeTab"
-        :eyebrow="ui(detailEyebrowKey)"
+        :eyebrow="detailEyebrow"
         :headline="headline"
         :show-eyebrow="showDetailEyebrow"
         :show-status-tag="showDetailHeadlineStatus"
@@ -651,6 +675,22 @@ function onDetailClose() {
             v-if="headlineParts.fiat"
             :class="detailChromeStyles.headlineFiat"
           >{{ headlineParts.fiat }}</span>
+        </template>
+        <template
+          v-if="transactionRecordTrustlineDetailTokens.length"
+          #item-value-wallet-transaction-record-trustline-tokens
+        >
+          <WalletTransactionTrustlineTokensDetailValue
+            :tokens="transactionRecordTrustlineDetailTokens"
+          />
+        </template>
+        <template
+          v-if="transactionRecordTrustlineDetailTokens.length"
+          #item-value-transaction-record-trustline-tokens
+        >
+          <WalletTransactionTrustlineTokensDetailValue
+            :tokens="transactionRecordTrustlineDetailTokens"
+          />
         </template>
         <template v-if="amlRiskProfileTabAppendVisible && amlRecordDetail" #append>
           <RiskControlAmlRecordDetailRiskProfileTabAppend

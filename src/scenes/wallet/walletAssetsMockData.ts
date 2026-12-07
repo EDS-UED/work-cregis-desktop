@@ -1,5 +1,6 @@
 import type { CryptoName } from '@eds/desktop-components';
 import {
+  formatGroupedNumber,
   formatGroupedTrimmedAmount,
 } from '@/utils/formatGroupedDisplay';
 
@@ -52,13 +53,13 @@ export function parseFiatUsdToCents(display: string): bigint {
   return whole * 100n + cents;
 }
 
-/** 列表法币：`$ ` + 千分位 + 去尾 0（`$ 0` · `$ 2` · `$ 2.3`）。 */
+/** 列表法币：`$ ` + 千分位 + 固定 2 位小数。 */
 export function formatFiatUsdDisplayFromCents(cents: bigint): string {
   const dollars = cents / 100n;
   const frac = cents % 100n;
-  const amount =
-    frac === 0n ? String(dollars) : `${dollars}.${frac.toString().padStart(2, '0')}`;
-  return `$ ${formatGroupedTrimmedAmount(amount)}`;
+  const groupedWhole = formatGroupedNumber(String(dollars));
+  const fracText = frac.toString().padStart(2, '0');
+  return `$ ${groupedWhole}.${fracText}`;
 }
 
 /** 将 mock / API 折合约 `$` 串规范为展示形态（余额行 `≈ $`）。 */
@@ -218,11 +219,7 @@ export function formatWalletAssetsTotalFiatDisplay(
     (sum, row) => sum + parseFiatUsdToCents(row.fiatApprox),
     0n,
   );
-  const dollars = totalCents / 100n;
-  const cents = totalCents % 100n;
-  const amount =
-    cents === 0n ? String(dollars) : `${dollars}.${cents.toString().padStart(2, '0')}`;
-  return `$ ${formatGroupedTrimmedAmount(amount)}`;
+  return formatFiatUsdDisplayFromCents(totalCents);
 }
 
 export const WALLET_ASSETS_LIST_ROWS: readonly WalletAssetListRow[] = [

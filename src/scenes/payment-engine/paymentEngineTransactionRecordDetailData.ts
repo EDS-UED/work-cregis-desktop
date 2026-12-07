@@ -3,8 +3,15 @@ import {
   resolveDemoWalletAddress,
   resolveEgDataListDemoRowIndex,
 } from '@/scenes/shared/egDataListMockData';
-import { resolveVerifiedTxHashForRow } from '@/scenes/tasks/list-field/listFieldCryptoSampleAddresses';
+import { resolveWalletTransactionMemoSupported } from '@/scenes/wallet/resolveWalletTransactionMemoSupported';
+import { WALLET_TRANSACTION_RECORD_DETAIL_MENU_ITEMS } from '@/scenes/wallet/walletTransactionHistoryRecordConfigs';
+import {
+  resolveSubAddressAddressFamily,
+  resolveVerifiedTxHashForRow,
+} from '@/scenes/tasks/list-field/listFieldCryptoSampleAddresses';
+import { formatInitiatorValue } from '@/scenes/tasks/list-field/tasksListFieldGeneralStructureRowData';
 import { formatGroupedDecimalAmount } from '@/utils/formatGroupedDisplay';
+import { paymentTransactionRowShowsReceiverAddress } from '@/scenes/shared/paymentTransactionTrustlineDemoRow';
 import type {
   PaymentEngineRecordRow,
   PaymentEngineTransactionRecordDetail,
@@ -14,6 +21,12 @@ const SUBMITTED_BY_SAMPLES = [
   'Ethan Davis',
   'Cregis Robot',
   'Merchant API',
+] as const;
+
+const WALLET_TRANSACTION_INITIATOR_SAMPLES = [
+  formatInitiatorValue('Ethan Davis', 'ethan.davis@cregis.com'),
+  formatInitiatorValue('Name', 'testabc@gmail.com'),
+  formatInitiatorValue('Chris', 'chris@proton.me'),
 ] as const;
 
 const MEMO_SAMPLES = [
@@ -52,28 +65,50 @@ function buildTransactionRecordDetail(
 ): PaymentEngineTransactionRecordDetail {
   const currencyPreset = resolveCurrencyRowPreset(rowIndex);
   const addressOffset = rowIndex + 12;
-  const addressFamily = row.orderSymbol === 'TON' ? 'ton' as const : 'evm';
   const symbol = row.currencySymbol ?? row.orderSymbol;
-  const showChainOutcome = menuItem === 'History' || menuItem === 'Processing';
+  const networkLabel = row.currencyNetwork ?? row.networkLabel ?? '';
+  const addressFamily =
+    resolveSubAddressAddressFamily(symbol, networkLabel)
+    ?? currencyPreset.addressFamily
+    ?? (row.orderSymbol === 'TON' ? ('ton' as const) : ('evm' as const));
+  const showChainOutcome =
+    menuItem === 'History'
+    || menuItem === 'Processing'
+    || menuItem === 'Wallet Transaction History'
+    || menuItem === 'Wallet Transaction Processing';
+  const isWalletTransactionDetail = WALLET_TRANSACTION_RECORD_DETAIL_MENU_ITEMS.has(menuItem);
 
   return {
     cregisId: row.id,
     thirdPartyBusinessNo: buildThirdPartyBusinessNo(rowIndex),
-    submittedBy: SUBMITTED_BY_SAMPLES[rowIndex % SUBMITTED_BY_SAMPLES.length],
+    submittedBy: isWalletTransactionDetail
+      ? WALLET_TRANSACTION_INITIATOR_SAMPLES[rowIndex % WALLET_TRANSACTION_INITIATOR_SAMPLES.length]
+      : SUBMITTED_BY_SAMPLES[rowIndex % SUBMITTED_BY_SAMPLES.length],
     createdAt: row.createdAt,
     senderAddress: row.walletFromAddress
       ?? resolveDemoWalletAddress(addressOffset, currencyPreset, 'from'),
     senderAlias: row.walletFromAlias,
-    receiverAddress: row.walletToAddress
-      ?? resolveDemoWalletAddress(addressOffset, currencyPreset, 'to'),
-    receiverAlias: row.walletToAlias,
+    receiverAddress: paymentTransactionRowShowsReceiverAddress(row)
+      ? (row.walletToAddress
+        ?? resolveDemoWalletAddress(addressOffset, currencyPreset, 'to'))
+      : '',
+    receiverAlias: paymentTransactionRowShowsReceiverAddress(row)
+      ? row.walletToAlias
+      : undefined,
     txHash: showChainOutcome
-      ? resolveVerifiedTxHashForRow(rowIndex + 61, addressFamily)
+      ? (row.txHash ?? resolveVerifiedTxHashForRow(rowIndex + 61, addressFamily))
       : undefined,
     blockNumber: showChainOutcome ? buildBlockNumber(rowIndex) : undefined,
     minerFee: showChainOutcome ? buildMinerFeeDisplay(row.orderAmount, symbol) : undefined,
-    completionTime: menuItem === 'History' ? buildCompletionTime(rowIndex) : undefined,
-    memo: MEMO_SAMPLES[rowIndex % MEMO_SAMPLES.length],
+    completionTime:
+      menuItem === 'History' || menuItem === 'Wallet Transaction History'
+        ? buildCompletionTime(rowIndex)
+        : undefined,
+    memo: isWalletTransactionDetail
+      ? resolveWalletTransactionMemoSupported(row)
+        ? MEMO_SAMPLES[rowIndex % MEMO_SAMPLES.length]
+        : undefined
+      : MEMO_SAMPLES[rowIndex % MEMO_SAMPLES.length],
     remark: rowIndex % 5 === 0 ? 'This is a text.' : '',
   };
 }

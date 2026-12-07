@@ -1,3 +1,5 @@
+import { EMPTY_DISPLAY } from '@/utils/formatEmptyDisplay';
+import { TRANSACTION_RECORD_DETAIL_ESTABLISH_TRUSTLINE } from './transactionRecordDetailTypes';
 import type { TransactionRecordRow } from './transactionRecordTypes';
 
 /** Showcase list-field-time · 单行 body-medium。 */
@@ -11,6 +13,7 @@ export function buildReportTimeCustomize(row: TransactionRecordRow): Record<stri
 
 /** Showcase list-field-currency · 币种图标 + 网络 Tag + 双地址（交易记录自有组合）。 */
 export function buildReportCurrencyCustomize(row: TransactionRecordRow): Record<string, unknown> {
+  const isEstablishTrustline = row.transactionType === TRANSACTION_RECORD_DETAIL_ESTABLISH_TRUSTLINE;
   return {
     symbol: row.symbol,
     cryptoName: row.cryptoName,
@@ -21,7 +24,8 @@ export function buildReportCurrencyCustomize(row: TransactionRecordRow): Record<
     fromAlias1: row.fromAlias,
     fromAddress1: row.fromAddress,
     fromAddressCount: '1',
-    toAddress1: row.toAddress,
+    toAddress1: isEstablishTrustline ? EMPTY_DISPLAY : row.toAddress,
+    toAlias1: isEstablishTrustline ? '' : (row.toAlias?.trim() ?? ''),
     toAddressCount: '1',
     fromSideVisible: true,
     toSideVisible: true,

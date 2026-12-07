@@ -38,8 +38,8 @@ export function buildTasksListFieldAmountCustomize(
     customize.alignEnd = true;
   }
   if (rowIndex != null && Number.isFinite(rowIndex)) {
-    const currencyPreset = resolveCurrencyRowPreset(rowIndex);
-    const rowAmount = buildAmountRowValues(rowIndex);
+    const currencyPreset = resolveCurrencyRowPreset(rowIndex, menuItem);
+    const rowAmount = buildAmountRowValues(rowIndex, menuItem);
     customize.cryptoSymbol = rowAmount.cryptoSymbol;
     customize.cryptoName = currencyPreset.cryptoName;
     customize.cryptoValue = rowAmount.cryptoValue;

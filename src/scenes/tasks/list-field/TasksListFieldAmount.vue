@@ -9,7 +9,12 @@ import {
   type CryptoName,
 } from '@eds/desktop-components';
 import { useAppI18n } from '@/composables/useAppI18n';
-import { formatGroupedDecimalAmount } from '@/utils/formatGroupedDisplay';
+import { resolveListCryptoUsdFiatApprox } from '@/scenes/shared/formatCryptoOrderFiatUsd';
+import { walletCryptoUsdLiveRates } from '@/scenes/wallet/walletCryptoUsdRates';
+import {
+  formatGroupedDecimalAmount,
+  formatUsdFiatFixed2Decimals,
+} from '@/utils/formatGroupedDisplay';
 import {
   formatExpiryCountdownHms,
   parseExpiryCountdownTotal,
@@ -65,9 +70,16 @@ const amountSingleAddressDisplayText = computed(() => {
   return truncateAddressMiddle(amountFromAddress.value.address);
 });
 const addressMinWidth = computed(() => parsePreviewMinWidth(props.customize));
-const fiatValue = computed(() =>
-  formatGroupedDecimalAmount(String(props.customize.fiatValue ?? '$10')),
-);
+const fiatValue = computed(() => {
+  void walletCryptoUsdLiveRates.value;
+  const raw = resolveListCryptoUsdFiatApprox(
+    String(props.customize.cryptoValue ?? ''),
+    cryptoSymbol.value,
+    String(props.customize.fiatValue ?? ''),
+  );
+  if (!raw) return '';
+  return raw.startsWith('$') ? formatUsdFiatFixed2Decimals(raw) : formatGroupedDecimalAmount(raw);
+});
 const cryptoValue = computed(() =>
   formatGroupedDecimalAmount(String(props.customize.cryptoValue ?? '12,500.000001')),
 );

@@ -3,7 +3,9 @@ export type BatchIneligibleReason =
   | 'non-whitelist'
   | 'blacklist'
   | 'insufficient-balance'
-  | 'insufficient-miner-fee';
+  | 'insufficient-miner-fee'
+  | 'address-not-activated'
+  | 'trustline-not-established';
 
 export type BatchAddressDisplay = {
   alias: string;

@@ -12,6 +12,15 @@ import {
   type WaasStandardDataListMenuItem,
 } from '../waasStandardMenuData';
 import { resolveWaasStandardRecordRowCount } from '../waasStandardRecordData';
+import {
+  isWalletTransactionHistoryMenuItem,
+  isWalletTransactionProcessingMenuItem,
+  isWalletTransactionRecordListMenuItem,
+} from '@/scenes/wallet/walletTransactionHistoryRecordData';
+import {
+  WALLET_TRANSACTION_HISTORY_FILTER_FIELD_IDS,
+  WALLET_TRANSACTION_PROCESSING_FILTER_FIELD_IDS,
+} from '@/scenes/wallet/walletTransactionHistoryRecordConfigs';
 import type { WaasSubAddressCurrencySelection } from '../waasSubAddressCurrencyPickerData';
 import {
   buildWaasCallbackBusinessTypeFilterOptions,
@@ -362,16 +371,34 @@ function buildFieldCatalog(
   };
 }
 
+function resolveWaasDataListFilterSchemaMenu(menuItem: string): WaasStandardDataListMenuItem {
+  if (menuItem === 'Wallet Transaction History') return 'History';
+  if (menuItem === 'Wallet Transaction Processing') return 'Processing';
+  return menuItem as WaasStandardDataListMenuItem;
+}
+
+function resolveWaasDataListFilterFieldIds(menuItem: string): readonly string[] {
+  if (isWalletTransactionHistoryMenuItem(menuItem)) {
+    return WALLET_TRANSACTION_HISTORY_FILTER_FIELD_IDS;
+  }
+  if (isWalletTransactionProcessingMenuItem(menuItem)) {
+    return WALLET_TRANSACTION_PROCESSING_FILTER_FIELD_IDS;
+  }
+  const resolvedMenu = resolveWaasDataListFilterSchemaMenu(menuItem);
+  return (
+    WAAS_DATA_LIST_FILTER_FIELD_IDS_BY_MENU[resolvedMenu]
+    ?? WAAS_DATA_LIST_FILTER_FIELD_IDS_BY_MENU.History
+  );
+}
+
 export function buildWaasDataListFilterFields(
   menuItem: string,
   translate: (key: string) => string,
   rowCount?: number,
   subAddressCurrency?: WaasSubAddressCurrencySelection,
 ): EgFilterField[] {
-  const resolvedMenu = menuItem as WaasStandardDataListMenuItem;
-  const fieldIds =
-    WAAS_DATA_LIST_FILTER_FIELD_IDS_BY_MENU[resolvedMenu]
-    ?? WAAS_DATA_LIST_FILTER_FIELD_IDS_BY_MENU.History;
+  const resolvedMenu = resolveWaasDataListFilterSchemaMenu(menuItem);
+  const fieldIds = resolveWaasDataListFilterFieldIds(menuItem);
 
   const sourceRowCount = resolveDataListFilterSourceRowCount(
     false,
@@ -390,9 +417,15 @@ export function buildWaasDataListFilterFields(
 
       const field = baseField;
 
-      if (fieldId === 'transactionStatus' && resolvedMenu === 'History') {
+      if (
+        fieldId === 'transactionStatus'
+        && (resolvedMenu === 'History' || isWalletTransactionHistoryMenuItem(menuItem))
+      ) {
         return {
           ...field,
+          label: isWalletTransactionHistoryMenuItem(menuItem)
+            ? translate('Status')
+            : field.label,
           selectionMode: 'multi' as const,
           statusOptions: buildWaasDataListStatusFilterOptions(
             sourceRowCount,
@@ -400,6 +433,14 @@ export function buildWaasDataListFilterFields(
             'transactionStatus',
             subAddressCurrency,
           ),
+        };
+      }
+
+      if (fieldId === 'transactionType' && isWalletTransactionRecordListMenuItem(menuItem)) {
+        return {
+          ...field,
+          label: translate('Wallet Transaction History List Type'),
+          selectionMode: 'multi' as const,
         };
       }
 

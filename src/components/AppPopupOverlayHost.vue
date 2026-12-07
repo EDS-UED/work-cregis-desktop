@@ -36,6 +36,7 @@ import { manageOverviewOverlayRegistry } from '@/scenes/manage/overview/manageOv
 import ManageOrderManagementOverlayHost from '@/scenes/manage/order-management/ManageOrderManagementOverlayHost.vue';
 import { manageOrderManagementOverlayRegistry } from '@/scenes/manage/order-management/manageOrderManagementOverlayContext';
 import StellarXrplAlertDialogHost from '@/scenes/shared/stellarXrpl/StellarXrplAlertDialogHost.vue';
+import StellarXrplTrustlineOverlayHost from '@/scenes/shared/stellarXrpl/StellarXrplTrustlineOverlayHost.vue';
 
 const approvalFlow = computed(() => approvalFlowRegistry.value);
 const signingFlow = computed(() => signingFlowRegistry.value);
@@ -93,6 +94,7 @@ const manageOrderManagementOverlay = computed(
       <ManageGasProxyPaymentRecordsOverlayHost v-if="manageGasProxyPaymentRecordsOverlay" />
       <ManageOrderManagementOverlayHost v-if="manageOrderManagementOverlay" />
       <StellarXrplAlertDialogHost />
+      <StellarXrplTrustlineOverlayHost />
       <SigningBatchGlobalProgressHost />
     </div>
   </div>

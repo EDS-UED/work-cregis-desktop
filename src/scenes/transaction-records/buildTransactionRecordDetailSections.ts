@@ -253,7 +253,8 @@ function buildEstablishTrustlineDetailItems(
     createDetailApplyItemRow('receiver', {
       key: 'receiving-address',
       title: translate('Receiving Address'),
-      value: row.toAddress,
+      value: formatEmptyDisplayValue(row.toAddress),
+      tag: '',
     }),
     ...buildTransactionOutcomeItems(row, translate),
     createDetailApplyItemRow('initiated-by', {
