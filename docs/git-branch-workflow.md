@@ -51,7 +51,7 @@ PR 习惯：
 - **jojo → yang**：至少 **1 Approve**（维护者审）后 merge。
 - **yang → main**：**0 review**；维护者 merge；等 **Pages CI** 绿。
 
-仓库内可选脚本：`scripts/github-rulesets/work-cregis-desktop.json`（`gh ruleset create` / API 参考）。
+Ruleset 已配置（2026-12-08）：`work-main`、`work-yang`、`work-jojo`（业务仓与 eds-desktop 各一套）。`work-jojo` bypass：**theyangsong**、**lulujj123**。说明见 `scripts/github-rulesets/README.md`。
 
 ## 4. Agent 关键词
 
