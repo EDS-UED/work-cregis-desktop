@@ -3,7 +3,11 @@ import { closeAllAnchoredTooltips } from '@eds/desktop-components';
 import { showAppEndFeedbackAfterOverlay } from '@/composables/appEndFeedback';
 import { formatGroupedTrimmedAmount } from '@/utils/formatGroupedDisplay';
 import { resolveVerifiedTxHashForRow } from '@/scenes/shared/egDataListMockData';
-import { prependFeeRecordSessionRows, patchFeeRecordSessionRow } from '../fee-records/feeRecordSessionStore';
+import {
+  allocateFeeRecordTransferSessionId,
+  prependFeeRecordSessionRows,
+  patchFeeRecordSessionRow,
+} from '../fee-records/feeRecordSessionStore';
 import type { FeeRecordRow } from '../fee-records/feeRecordTypes';
 import {
   OVERVIEW_ACCOUNT_TRANSFER_MAX_USD,
@@ -19,11 +23,8 @@ import { overviewTeamAvailableUsd } from './overviewSummaryBalanceSession';
 const MOCK_TRADE_PASSWORD = '111111';
 const MOCK_CHAIN_SETTLE_MS = 2500;
 
-let sessionId = 0;
-
 function nextFeeRecordId(): string {
-  sessionId += 1;
-  return `fee-session-transfer-${sessionId}`;
+  return allocateFeeRecordTransferSessionId();
 }
 
 function mockAccountTransferTxHash(seed: number): string {
@@ -146,7 +147,13 @@ export function useManageOverviewAccountTransferFlow(options: {
     }
 
     const inRowId = nextFeeRecordId();
-    const settledTxHash = mockAccountTransferTxHash(sessionId);
+    const transferSessionSeed = Number.parseInt(
+      pending.outRowId.replace('fee-session-transfer-', ''),
+      10,
+    );
+    const settledTxHash = mockAccountTransferTxHash(
+      Number.isFinite(transferSessionSeed) ? transferSessionSeed : 0,
+    );
     window.setTimeout(() => {
       if (mockFail) {
         patchFeeRecordSessionRow(pending.outRowId, { recordStatusKey: 'Failed' });

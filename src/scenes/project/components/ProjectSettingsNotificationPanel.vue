@@ -1,5 +1,9 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
+import {
+  patchProjectSettingsOverrides,
+  readProjectSettingsOverrides,
+} from '@/scenes/project/projectSettingsSessionStore';
 import { EgAvatar, EgButton, EgLinkButton, EgSwitch } from '@eds/desktop-components';
 import { useAppI18n } from '@/composables/useAppI18n';
 import {
@@ -13,6 +17,7 @@ import styles from './ProjectSettingsNotificationPanel.module.css';
 const props = withDefaults(
   defineProps<{
     tabPreset?: ProjectSettingsNotificationPreset;
+    settingsScope: string;
   }>(),
   {
     tabPreset: 'payment-engine',
@@ -21,8 +26,21 @@ const props = withDefaults(
 
 const { ui } = useAppI18n();
 
+const savedEnabled = readProjectSettingsOverrides(props.settingsScope).notificationEnabled ?? {};
 const items = ref<ProjectSettingsNotificationItem[]>(
-  resolveNotificationDemoItems(props.tabPreset).map((item) => ({ ...item })),
+  resolveNotificationDemoItems(props.tabPreset).map((item) => ({
+    ...item,
+    enabled: savedEnabled[item.id] ?? item.enabled,
+  })),
+);
+
+watch(
+  () => items.value.map((item) => [item.id, item.enabled] as const),
+  (entries) => {
+    patchProjectSettingsOverrides(props.settingsScope, {
+      notificationEnabled: Object.fromEntries(entries),
+    });
+  },
 );
 
 const expandedMemberItemIds = ref<Record<string, boolean>>({});

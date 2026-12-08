@@ -5,6 +5,7 @@ export type TransactionRecordDetailFlowInstance = ReturnType<
   typeof useTransactionRecordDetailFlow
 >;
 
+// @state runtime — 宿主注册表
 export const transactionRecordDetailFlowRegistry =
   shallowRef<TransactionRecordDetailFlowInstance | null>(null);
 

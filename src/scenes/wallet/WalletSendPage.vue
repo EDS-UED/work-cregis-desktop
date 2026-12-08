@@ -26,6 +26,10 @@ import {
   type CryptoName,
 } from '@eds/desktop-components';
 import StellarXrplTrustlineSkidPanel from '@/scenes/shared/stellarXrpl/StellarXrplTrustlineSkidPanel.vue';
+import {
+  requestEstablishTrustline,
+  resetEstablishTrustlineGateBaseline,
+} from '@/scenes/shared/stellarXrpl/establishTrustlineGate';
 import { useStellarXrplTrustlineSkidHost } from '@/scenes/shared/stellarXrpl/useStellarXrplTrustlineSkidHost';
 import { showAppEndFeedback } from '@/composables/appEndFeedback';
 import { useAppI18n } from '@/composables/useAppI18n';
@@ -52,10 +56,8 @@ import {
   resolveWalletReceiveCurrencyPreset,
   resolveWalletReceiveNetworkOptions,
 } from './walletReceiveMockData';
-import { buildWalletAddressRecordRows } from './walletAddressRecordData';
 import {
   listWalletSendSenderOptions,
-  resolveWalletSendAddressCurrencySelection,
   resolveWalletSendDefaultSenderId,
   resolveWalletSendAvailableBalance,
   resolveWalletSendCryptoFromFiatUsd,
@@ -74,10 +76,7 @@ import {
 } from './walletShellNavigation';
 import WalletSendSenderPickerMenu from './WalletSendSenderPickerMenu.vue';
 import WalletSendRecipientAddressPickerMenu from './WalletSendRecipientAddressPickerMenu.vue';
-import {
-  findRiskControlWhitelistRecordByRecipientAddress,
-  findWalletSendRecipientAddressBookRow,
-} from './walletSendRecipientPickerMockData';
+import { findWalletSendRecipientAddressBookRow } from './walletSendRecipientPickerMockData';
 import { WALLET_ASSETS_MENU_ITEM } from './walletMenuData';
 import {
   walletSendQaApiRegistry,
@@ -175,6 +174,8 @@ const recipientShowConfirmButton = computed(
 const recipientAliasFromPicker = ref(false);
 /** 仅地址簿选行时在输入行展示未激活 / 信任线 Tag；粘贴与手输不展示。 */
 const recipientShowEndpointStatusTags = ref(false);
+/** 内部地址 / 最近交易等：地址簿浮层选行后的 trailing Tag（catalog key）。 */
+const recipientTrailingLabelCatalogKey = ref<string | null>(null);
 const amountRaw = ref('');
 type AmountEntryMode = 'crypto' | 'fiat';
 const amountEntryMode = ref<AmountEntryMode>('crypto');
@@ -192,6 +193,7 @@ function resetSendSessionForCurrencyChange() {
   recipientAlias.value = '';
   recipientAliasFromPicker.value = false;
   recipientShowEndpointStatusTags.value = false;
+  recipientTrailingLabelCatalogKey.value = null;
   recipientAddress.value = '';
   recipientAddressConfirmed.value = false;
   recipientAddressEntryEngaged.value = false;
@@ -309,6 +311,18 @@ const recipientShowInlineEndpointStatusTags = computed(() => {
     recipientDisplayMeta.value.showInactiveTag
     || recipientDisplayMeta.value.showTrustlineMissingTag,
   );
+});
+
+const recipientShowTrailingLabelTag = computed(() => {
+  if (!recipientAddressConfirmed.value || recipientComposerOpen.value) {
+    return false;
+  }
+  return Boolean(recipientTrailingLabelCatalogKey.value?.trim());
+});
+
+const recipientTrailingLabelText = computed(() => {
+  const key = recipientTrailingLabelCatalogKey.value?.trim();
+  return key ? ui(key) : '';
 });
 
 const senderRowMeta = computed((): WalletSendEndpoint | null => {
@@ -572,6 +586,7 @@ function applyDemoRecipientIfEligible(senderPrefilled: boolean) {
   recipientAlias.value = '';
   recipientAliasFromPicker.value = false;
   recipientShowEndpointStatusTags.value = false;
+  recipientTrailingLabelCatalogKey.value = null;
   recipientAddress.value = WALLET_SEND_DEMO_RECIPIENT.address;
   recipientAddressConfirmed.value = true;
   amountRaw.value = WALLET_SEND_DEMO_AMOUNT;
@@ -600,6 +615,7 @@ function beginRecipientEditing(options?: BeginRecipientEditingOptions) {
   recipientAlias.value = '';
   recipientAliasFromPicker.value = false;
   recipientShowEndpointStatusTags.value = false;
+  recipientTrailingLabelCatalogKey.value = null;
 
   const shouldOpenPicker = options?.openPicker ?? !hadAddress;
   if (shouldOpenPicker) {
@@ -875,6 +891,7 @@ function confirmRecipientAddress() {
   recipientAddress.value = recipientAddress.value.trim();
   recipientAlias.value = '';
   recipientAliasFromPicker.value = false;
+  recipientTrailingLabelCatalogKey.value = null;
   if (recipientShowEndpointStatusTags.value) {
     const bookRow = findWalletSendRecipientAddressBookRow(
       selectedCurrencyId.value,
@@ -912,12 +929,15 @@ function onRecipientPickerSelect(payload: {
   address: string;
   alias?: string;
   showEndpointStatusTags?: boolean;
+  trailingLabelCatalogKey?: string;
 }) {
   recipientAddress.value = payload.address;
   const alias = payload.alias?.trim() ?? '';
   recipientAlias.value = alias;
   recipientAliasFromPicker.value = Boolean(alias);
   recipientShowEndpointStatusTags.value = Boolean(payload.showEndpointStatusTags);
+  recipientTrailingLabelCatalogKey.value =
+    payload.trailingLabelCatalogKey?.trim() || null;
   recipientAddressConfirmed.value = true;
   recipientComposerOpen.value = false;
   closeRecipientAddressPicker();
@@ -992,6 +1012,7 @@ watch(selectedNetworkId, (networkId) => {
   recipientAlias.value = '';
   recipientAliasFromPicker.value = false;
   recipientShowEndpointStatusTags.value = false;
+  recipientTrailingLabelCatalogKey.value = null;
   recipientAddress.value = '';
   recipientAddressConfirmed.value = false;
   recipientAddressEntryEngaged.value = false;
@@ -1116,6 +1137,7 @@ function applySendPrefill(prefill: WalletSendPrefill) {
   recipientAlias.value = '';
   recipientAliasFromPicker.value = false;
   recipientShowEndpointStatusTags.value = false;
+  recipientTrailingLabelCatalogKey.value = null;
   recipientAddress.value = '';
   recipientAddressConfirmed.value = false;
   amountRaw.value = '';
@@ -1147,6 +1169,7 @@ function applyPastedRecipientAddress(raw: string) {
   recipientAlias.value = '';
   recipientAliasFromPicker.value = false;
   recipientShowEndpointStatusTags.value = false;
+  recipientTrailingLabelCatalogKey.value = null;
   recipientAddressConfirmed.value = true;
   recipientComposerOpen.value = false;
   recipientAddressEntryEngaged.value = false;
@@ -1177,6 +1200,7 @@ function fillRecipientInputFromPasteButton(raw: string) {
   recipientAlias.value = '';
   recipientAliasFromPicker.value = false;
   recipientShowEndpointStatusTags.value = false;
+  recipientTrailingLabelCatalogKey.value = null;
   recipientAddressConfirmed.value = false;
   recipientAddressEntryEngaged.value = true;
   recipientComposerOpen.value = true;
@@ -1276,7 +1300,7 @@ function onEstablishSenderTrustline() {
   if (!context || context.trustline !== 'missing') return;
   dismissWalletSendEndpointPickers();
   closeAllAnchoredTooltips();
-  stellarXrplFlow.openTrustline({
+  requestEstablishTrustline({
     rowId: meta.id !== 'prefill-sender' ? meta.id : `wallet-send-sender:${sender.address}`,
     address: sender.address,
     alias: sender.alias,
@@ -1292,54 +1316,8 @@ function onSenderTrustlineHintCaptureClick(event: MouseEvent) {
   onEstablishSenderTrustline();
 }
 
-function onEstablishRecipientTrustline() {
-  if (!recipientAddressConfirmed.value || recipientComposerOpen.value) return;
-  const address = recipientAddress.value.trim();
-  if (!address || !recipientDisplayMeta.value.showTrustlineMissingTag) return;
-  const context = resolveWalletSendEndpointStellarContext(
-    selectedCurrencyId.value,
-    selectedNetworkId.value,
-    address,
-  );
-  if (!context || context.trustline !== 'missing') return;
-  dismissWalletSendEndpointPickers();
-  closeAllAnchoredTooltips();
-  const selection = resolveWalletSendAddressCurrencySelection(
-    selectedCurrencyId.value,
-    selectedNetworkId.value,
-  );
-  const normalized = address.toLowerCase();
-  const whitelistRow = findRiskControlWhitelistRecordByRecipientAddress(
-    selectedCurrencyId.value,
-    selectedNetworkId.value,
-    address,
-  );
-  const walletRow =
-    selection
-      ? buildWalletAddressRecordRows(undefined, selection).find(
-          (candidate) =>
-            String(candidate.walletFromAddress ?? '')
-              .trim()
-              .toLowerCase() === normalized,
-        )
-      : undefined;
-  stellarXrplFlow.openTrustline({
-    rowId: whitelistRow?.id ?? walletRow?.id ?? `wallet-send-recipient:${address}`,
-    address,
-    alias: recipientAlias.value.trim() || undefined,
-    context,
-  });
-}
-
-function onRecipientTrustlineHintCaptureClick(event: MouseEvent) {
-  const target = event.target;
-  if (!(target instanceof Element)) return;
-  if (!target.closest('.eds-link-button, .eds-link')) return;
-  event.preventDefault();
-  onEstablishRecipientTrustline();
-}
-
 function resetWalletSendQaBaseline() {
+  resetEstablishTrustlineGateBaseline();
   closeStellarTrustlineSkid();
   stellarXrplFlow.clearSession();
   dismissWalletSendEndpointPickers();
@@ -1352,6 +1330,7 @@ function resetWalletSendQaBaseline() {
   recipientAlias.value = '';
   recipientAliasFromPicker.value = false;
   recipientShowEndpointStatusTags.value = false;
+  recipientTrailingLabelCatalogKey.value = null;
   recipientAddress.value = '';
   recipientAddressConfirmed.value = false;
   recipientComposerOpen.value = false;
@@ -1864,6 +1843,15 @@ onBeforeUnmount(() => {
                               >
                                 {{ ui('Trustline Not Established') }}
                               </EgTag>
+                              <EgTag
+                                v-if="recipientShowTrailingLabelTag"
+                                :class="styles.endpointInlineTag"
+                                family="system"
+                                system-type="stroke-subtle"
+                                size="sm"
+                              >
+                                {{ recipientTrailingLabelText }}
+                              </EgTag>
                             </div>
                           </div>
                           <div
@@ -1914,14 +1902,11 @@ onBeforeUnmount(() => {
                     <div
                       v-if="recipientTrustlineHintText"
                       :class="styles.endpointStellarHint"
-                      @click.capture="onRecipientTrustlineHintCaptureClick"
                     >
                       <EgFormSubmission
                         type="notes"
                         :text="recipientTrustlineHintText"
-                        :show-link="true"
-                        :link-label="ui('Establish Trustline')"
-                        href="#"
+                        :show-link="false"
                       />
                     </div>
                     </div>

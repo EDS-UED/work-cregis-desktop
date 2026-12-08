@@ -16,6 +16,7 @@ export type ManageMemberOverlaySurface = {
   onDeleteCancel: () => void;
 };
 
+// @state runtime — 宿主注册表
 export const manageMemberOverlayRegistry = shallowRef<ManageMemberOverlaySurface | null>(null);
 
 export function registerManageMemberOverlay(surface: ManageMemberOverlaySurface | null) {

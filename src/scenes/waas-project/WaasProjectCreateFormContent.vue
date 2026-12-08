@@ -23,9 +23,11 @@ const { ui } = useAppI18n();
 const { cancelCreateProject, createProject } = useWaasProjectStore();
 
 const projectName = ref('');
+// @state runtime — 创建表单草稿（提交后落 project.waas-user-projects）
 const depositEnabled = ref(true);
 const depositMode = ref<WaasProjectDepositMode>('sub-address');
 const depositWalletId = ref('wallet-1');
+// @state runtime — 创建表单草稿（提交后落 project.waas-user-projects）
 const payoutEnabled = ref(true);
 const payoutWalletIds = ref<string[]>(['wallet-1']);
 const nameError = ref('');

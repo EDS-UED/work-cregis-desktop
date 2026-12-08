@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
+import { walletAssetsBalanceVisible } from '@/scenes/shared/balanceVisibilityPreferences';
 import {
   EgCrypto,
   EgDivider,
@@ -44,7 +45,7 @@ const WALLET_BALANCE_MASK = '************';
 const WALLET_ROW_AMOUNT_MASK = '****';
 
 const listRefreshKey = ref(0);
-const balanceAmountVisible = ref(true);
+const balanceAmountVisible = walletAssetsBalanceVisible;
 const odometerPlayKey = ref(0);
 /** 多链币种行互斥展开：同时仅一行展开。 */
 const expandedRowId = ref<string | null>(null);

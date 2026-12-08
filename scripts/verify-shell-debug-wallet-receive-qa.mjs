@@ -25,9 +25,10 @@ if (idMatches.length !== uniqueIds.size) {
   process.exit(1);
 }
 
-if (uniqueIds.size !== 3) {
+const EXPECTED_SCENARIO_COUNT = 5;
+if (uniqueIds.size !== EXPECTED_SCENARIO_COUNT) {
   console.error(
-    `verify-shell-debug-wallet-receive-qa: expected 3 wallet-receive scenarios, got ${uniqueIds.size}`,
+    `verify-shell-debug-wallet-receive-qa: expected ${EXPECTED_SCENARIO_COUNT} wallet-receive scenarios, got ${uniqueIds.size}`,
   );
   process.exit(1);
 }

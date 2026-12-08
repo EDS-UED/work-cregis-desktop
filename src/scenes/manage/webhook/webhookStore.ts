@@ -1,4 +1,5 @@
 import { ref } from 'vue';
+import { flushUserCreatedDataSync } from '@/utils/appUserCreatedDataSync';
 import {
   buildInitialWebhookConfigs,
   buildInitialWebhookPushRecords,
@@ -6,7 +7,9 @@ import {
   type WebhookPushRecord,
 } from './webhookMockData';
 
+// @state user-data manage.webhook
 export const webhookConfigs = ref<WebhookConfigRecord[]>(buildInitialWebhookConfigs());
+// @state user-data manage.webhook
 export const webhookPushRecords = ref<WebhookPushRecord[]>(buildInitialWebhookPushRecords());
 
 export function findWebhookConfigById(id: string): WebhookConfigRecord | undefined {
@@ -16,14 +19,17 @@ export function findWebhookConfigById(id: string): WebhookConfigRecord | undefin
 export function updateWebhookConfigEnabled(id: string, enabled: boolean) {
   const row = findWebhookConfigById(id);
   if (row) row.enabled = enabled;
+  flushUserCreatedDataSync();
 }
 
 export function removeWebhookConfig(id: string) {
   webhookConfigs.value = webhookConfigs.value.filter((row) => row.id !== id);
+  flushUserCreatedDataSync();
 }
 
 export function addWebhookConfig(record: WebhookConfigRecord) {
   webhookConfigs.value = [record, ...webhookConfigs.value];
+  flushUserCreatedDataSync();
 }
 
 export function updateWebhookConfig(record: WebhookConfigRecord) {
@@ -31,6 +37,7 @@ export function updateWebhookConfig(record: WebhookConfigRecord) {
   if (index >= 0) {
     webhookConfigs.value.splice(index, 1, record);
   }
+  flushUserCreatedDataSync();
 }
 
 export function markPushRecordRetried(id: string) {
@@ -41,4 +48,5 @@ export function markPushRecordRetried(id: string) {
   row.lastPushAt = new Date().toISOString().replace('T', ' ').slice(0, 19);
   row.pushAttemptCount += 1;
   row.failureReasonKey = undefined;
+  flushUserCreatedDataSync();
 }

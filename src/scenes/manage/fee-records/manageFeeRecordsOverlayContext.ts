@@ -6,6 +6,7 @@ export type ManageFeeRecordsOverlaySurface = {
   detailRow: Ref<FeeRecordRow | null>;
 };
 
+// @state runtime — 宿主注册表
 export const manageFeeRecordsOverlayRegistry = shallowRef<ManageFeeRecordsOverlaySurface | null>(
   null,
 );

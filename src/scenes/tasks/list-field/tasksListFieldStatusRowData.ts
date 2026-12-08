@@ -1,3 +1,5 @@
+import { isEstablishTrustlinePublishedRow } from '@/scenes/shared/stellarXrpl/establishTrustlineSigningFlags';
+
 export type TasksListFieldStatusKind = 'danger' | 'warning' | 'success' | 'ready' | 'invalid';
 
 export type TasksListFieldStatusRow = {
@@ -104,6 +106,11 @@ const PENDING_APPROVAL_LIST_STATUS: TasksListFieldStatusRow = {
   label: 'Pending Approval',
 };
 
+const WAITING_FOR_SIGNATURE_LIST_STATUS: TasksListFieldStatusRow = {
+  status: 'warning',
+  label: 'Waiting for signature',
+};
+
 export function tagMatchesTaskAmlListStatusLabel(
   tag: { label?: string },
   translate?: (key: string) => string,
@@ -168,6 +175,9 @@ export function buildStatusRowValues(
   rowIndex: number,
   menuItem?: string,
 ): TasksListFieldStatusRow {
+  if (isEstablishTrustlinePublishedRow(rowIndex)) {
+    return WAITING_FOR_SIGNATURE_LIST_STATUS;
+  }
   if (menuItem === 'Approved') {
     return buildApprovedModuleStatusRowValues(rowIndex);
   }

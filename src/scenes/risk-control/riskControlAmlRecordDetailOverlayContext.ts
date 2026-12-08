@@ -5,6 +5,7 @@ export type RiskControlAmlRecordDetailOverlaySurface = ReturnType<
   typeof useRiskControlAmlRecordDetailFlow
 >['overlaySurface'];
 
+// @state runtime — 宿主注册表
 export const riskControlAmlRecordDetailOverlayRegistry =
   shallowRef<RiskControlAmlRecordDetailOverlaySurface | null>(null);
 

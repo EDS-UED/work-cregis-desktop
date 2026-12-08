@@ -4,30 +4,29 @@ import {
   cloneOverviewBalanceReminderFormState,
   overviewBalanceReminderReminderSettingsEqual,
 } from './overviewBalanceReminderFormCompare';
+import { saveBalanceReminderForm, savedBalanceReminderForm } from './manageOverviewSessionStore';
 
 export function useManageOverviewBalanceReminderForm() {
-  const initial = createOverviewBalanceReminderFormState();
-  const form = ref(cloneOverviewBalanceReminderFormState(initial));
-  const savedForm = ref(cloneOverviewBalanceReminderFormState(initial));
+  const form = ref(cloneOverviewBalanceReminderFormState(savedBalanceReminderForm.value));
 
   const saveEnabled = computed(() => {
     if (!form.value.featureEnabled) return false;
     return !overviewBalanceReminderReminderSettingsEqual(
       form.value,
-      savedForm.value,
+      savedBalanceReminderForm.value,
     );
   });
 
   function persistSave(): boolean {
     if (!saveEnabled.value) return false;
-    savedForm.value = cloneOverviewBalanceReminderFormState(form.value);
+    saveBalanceReminderForm(form.value);
     return true;
   }
 
   function resetForm() {
     const next = createOverviewBalanceReminderFormState();
     form.value = cloneOverviewBalanceReminderFormState(next);
-    savedForm.value = cloneOverviewBalanceReminderFormState(next);
+    saveBalanceReminderForm(next);
   }
 
   return {

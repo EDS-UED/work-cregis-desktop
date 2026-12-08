@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, watch } from 'vue';
 import { useThemeProvider, type ThemeMode } from '@eds/desktop-components';
 import AppShellPreferenceSelect from '@/components/AppShellPreferenceSelect.vue';
+import { savedAppTheme } from '@/composables/appThemePreference';
 import { useAppI18n } from '@/composables/useAppI18n';
 import { APP_LOCALE_OPTIONS, useAppLocale } from '@/composables/useAppLocale';
 import AppToolbarTimezonePickerField from '@/scenes/shared/AppToolbarTimezonePickerField.vue';
@@ -12,6 +13,9 @@ const { locale, setLocale } = useAppLocale();
 const { messages, ui } = useAppI18n();
 const { theme, setTheme } = useThemeProvider();
 const themeValue = computed(() => theme.value);
+watch(savedAppTheme, (next) => {
+  if (theme.value !== next) setTheme(next);
+});
 const { selectedIndex } = useAppUserTimezoneSelection();
 
 const themeOptions = computed(() => [
@@ -28,6 +32,7 @@ function onLocaleChange(value: string) {
 function onThemeChange(value: string) {
   if (value === 'light' || value === 'dark') {
     setTheme(value as ThemeMode);
+    savedAppTheme.value = value;
   }
 }
 </script>

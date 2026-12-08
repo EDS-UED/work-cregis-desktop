@@ -92,7 +92,7 @@ async function onCopy(event: Event) {
         v-if="showTrustlineMissingTag"
         :class="styles.addressInlineTag"
         family="system"
-        system-type="gray"
+        system-type="stroke-subtle"
         size="sm"
       >
         {{ ui('Trustline Not Established') }}

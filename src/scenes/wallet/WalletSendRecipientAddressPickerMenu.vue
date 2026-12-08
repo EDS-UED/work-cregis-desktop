@@ -11,6 +11,7 @@ import {
   EgIcon,
 } from '@eds/desktop-components';
 import { useAppI18n } from '@/composables/useAppI18n';
+import FilterSearchPickerEmpty from '@eds/desktop-components/organisms/filter/FilterSearchPickerEmpty.vue';
 import {
   listWalletSendRecipientAddressBookRows,
   WALLET_SEND_RECIPIENT_INTERNAL_GROUPS,
@@ -19,9 +20,7 @@ import {
   type WalletSendRecipientPickerRow,
   type WalletSendRecipientPickerTabId,
 } from './walletSendRecipientPickerMockData';
-import FilterSearchPickerEmpty from '@eds/desktop-components/organisms/filter/FilterSearchPickerEmpty.vue';
 import styles from './WalletSendRecipientAddressPickerMenu.module.css';
-import shellStyles from './walletFilterSearchPickerShell.module.css';
 
 const props = defineProps<{
   menuWidth?: number;
@@ -37,6 +36,7 @@ const emit = defineEmits<{
       address: string;
       alias?: string;
       showEndpointStatusTags?: boolean;
+      trailingLabelCatalogKey?: string;
     },
   ];
   /** 切换 Tab 时保持接收方输入框聚焦（光标闪烁）。 */
@@ -75,7 +75,7 @@ const showListEmpty = computed(() => activeTabRows.value.length === 0);
 const inactiveTagLabel = computed(() => ui('Address Not Activated'));
 const trustlineTagLabel = computed(() => ui('Trustline Not Established'));
 
-/** EgFlotation width-mode=trigger：maxWidth 不得大于 width，否则 shell 走 max-content 撑开（须与触发器等宽）。 */
+/** trigger 等宽：maxWidth 须与 width 一致，否则 scene-address 壳走 max-content 撑破触发器宽。 */
 const resolvedMenuMaxWidth = computed(() => {
   if (
     props.menuWidthMode === 'fixed'
@@ -89,6 +89,15 @@ const resolvedMenuMaxWidth = computed(() => {
 
 let recipientPickInFlight = false;
 
+const internalAddressTrailingCatalogKey = 'Wallet Send Internal Address';
+
+function resolvePickerTrailingLabelCatalogKey(
+  row: WalletSendRecipientPickerRow,
+): string | undefined {
+  if (activeTabId.value === 'internal') return internalAddressTrailingCatalogKey;
+  return row.trailingLabelCatalogKey;
+}
+
 function pickRow(row: WalletSendRecipientPickerRow) {
   const address = row.address.trim();
   if (!address || recipientPickInFlight) return;
@@ -96,7 +105,13 @@ function pickRow(row: WalletSendRecipientPickerRow) {
   const showEndpointStatusTags =
     activeTabId.value === 'address-book'
     && Boolean(row.showInactiveTag || row.showTrustlineMissingTag);
-  emit('select', { address, alias: row.alias, showEndpointStatusTags });
+  const trailingLabelCatalogKey = resolvePickerTrailingLabelCatalogKey(row);
+  emit('select', {
+    address,
+    alias: row.alias,
+    showEndpointStatusTags,
+    ...(trailingLabelCatalogKey ? { trailingLabelCatalogKey } : {}),
+  });
   void nextTick(() => {
     props.closeMenu();
     recipientPickInFlight = false;
@@ -124,12 +139,7 @@ defineExpose({
 
 <template>
   <EgAddressDropdownMenu
-    :class="[
-      shellStyles.menu,
-      styles.menu,
-      menuWidthMode === 'adaptive' && shellStyles.menuAdaptive,
-      'desktopTokens',
-    ]"
+    :class="[styles.menu, 'desktopTokens']"
     data-eds-anchored-tooltip-dismiss-safe
     data-no-corner-smoothing
     panel-flush
@@ -143,64 +153,57 @@ defineExpose({
     :show-divider="false"
     scrollable
     list-scroll
+    @pointerdown.stop
   >
-    <div
-      :class="styles.panelRoot"
-      data-eds-anchored-tooltip-dismiss-safe
-      @pointerdown.stop
+    <EgAddressDropdownMenuBody
+      v-model:active-tab-index="activeTabIndex"
+      :tabs="pickerTabs"
     >
-      <EgAddressDropdownMenuBody
-        v-model:active-tab-index="activeTabIndex"
-        :tabs="pickerTabs"
-        list-padding
-      >
-        <FilterSearchPickerEmpty v-if="showListEmpty" />
-        <template v-else-if="activeTabId === 'internal'">
-          <div
-            v-for="(group, groupIndex) in WALLET_SEND_RECIPIENT_INTERNAL_GROUPS"
-            :key="group.id"
-            :class="styles.groupBlock"
-          >
-            <div :class="styles.groupHeader">
-              <span :class="styles.groupHeaderIcon" aria-hidden="true">
-                <EgIcon name="eds-wallet" size="sm" fit />
-              </span>
-              <span :class="styles.groupHeaderLabel">{{ group.walletLabel }}</span>
-            </div>
-            <EgAddressDropdownMenuItem
-              v-for="row in group.rows"
-              :key="row.id"
-              :data-wallet-send-recipient-row-id="row.id"
-              :address="row.address"
-              :alias="row.alias"
-              @click="onRecipientItemActivate(row, $event)"
-            />
-            <div
-              v-if="groupIndex < WALLET_SEND_RECIPIENT_INTERNAL_GROUPS.length - 1"
-              :class="styles.groupDivider"
-            >
-              <EgDivider type="module" direction="horizontal" />
-            </div>
+      <FilterSearchPickerEmpty v-if="showListEmpty" />
+      <template v-else-if="activeTabId === 'internal'">
+        <div
+          v-for="(group, groupIndex) in WALLET_SEND_RECIPIENT_INTERNAL_GROUPS"
+          :key="group.id"
+          :class="styles.groupBlock"
+        >
+          <div :class="styles.groupHeader">
+            <span :class="styles.groupHeaderIcon" aria-hidden="true">
+              <EgIcon name="eds-wallet" size="sm" fit />
+            </span>
+            <span :class="styles.groupHeaderLabel">{{ group.walletLabel }}</span>
           </div>
-        </template>
-        <template v-else>
           <EgAddressDropdownMenuItem
-            v-for="row in activeTabRows"
+            v-for="row in group.rows"
             :key="row.id"
             :data-wallet-send-recipient-row-id="row.id"
             :address="row.address"
             :alias="row.alias"
-            :trailing-label="
-              row.trailingLabelCatalogKey ? ui(row.trailingLabelCatalogKey) : undefined
-            "
-            :show-inactive-tag="Boolean(row.showInactiveTag)"
-            :show-trustline-missing-tag="Boolean(row.showTrustlineMissingTag)"
-            :inactive-tag-label="inactiveTagLabel"
-            :trustline-missing-tag-label="trustlineTagLabel"
             @click="onRecipientItemActivate(row, $event)"
           />
-        </template>
-      </EgAddressDropdownMenuBody>
-    </div>
+          <div
+            v-if="groupIndex < WALLET_SEND_RECIPIENT_INTERNAL_GROUPS.length - 1"
+            :class="styles.groupDivider"
+          >
+            <EgDivider type="page" direction="horizontal" />
+          </div>
+        </div>
+      </template>
+      <EgAddressDropdownMenuItem
+        v-for="row in activeTabRows"
+        v-else
+        :key="row.id"
+        :data-wallet-send-recipient-row-id="row.id"
+        :address="row.address"
+        :alias="row.alias"
+        :trailing-label="
+          row.trailingLabelCatalogKey ? ui(row.trailingLabelCatalogKey) : undefined
+        "
+        :show-inactive-tag="Boolean(row.showInactiveTag)"
+        :show-trustline-missing-tag="Boolean(row.showTrustlineMissingTag)"
+        :inactive-tag-label="inactiveTagLabel"
+        :trustline-missing-tag-label="trustlineTagLabel"
+        @click="onRecipientItemActivate(row, $event)"
+      />
+    </EgAddressDropdownMenuBody>
   </EgAddressDropdownMenu>
 </template>

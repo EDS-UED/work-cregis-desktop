@@ -5,6 +5,7 @@ export type RiskControlAmlManualQueryOverlaySurface = ReturnType<
   typeof useRiskControlAmlManualQueryFlow
 >['overlaySurface'];
 
+// @state runtime — 宿主注册表
 export const riskControlAmlManualQueryOverlayRegistry =
   shallowRef<RiskControlAmlManualQueryOverlaySurface | null>(null);
 

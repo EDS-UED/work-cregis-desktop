@@ -20,14 +20,27 @@ import {
   resolveWaasProjectNameForRow,
 } from './waasProjectNames';
 import { maskDisplayEmail } from '@/utils/maskDisplayEmail';
+import {
+  establishTrustlineCollaborationNumberForRow,
+  establishTrustlineThirdPartyRefForRow,
+} from '@/scenes/shared/stellarXrpl/establishTrustlinePublishedRowData';
+import { isEstablishTrustlinePublishedRow } from '@/scenes/shared/stellarXrpl/establishTrustlineSigningFlags';
 
 export type DetailProgressScenario =
   | 'approval-workflow'
   | 'signing-workflow'
   | 'record';
 
+function buildMockThirdPartyRef(rowIndex: number): string {
+  const trustlineRef = establishTrustlineThirdPartyRefForRow(rowIndex);
+  if (trustlineRef) return trustlineRef;
+  return `TP-20271223-${String(rowIndex + 1).padStart(3, '0')}`;
+}
+
 /** 协作详情「协作单号」mock（与 AML 出款自动查询 COL 编号同形）。 */
 export function buildTaskCollaborationNumber(rowIndex: number): string {
+  const trustlineNumber = establishTrustlineCollaborationNumberForRow(rowIndex);
+  if (trustlineNumber) return trustlineNumber;
   return `COL-${String(rowIndex + 1).padStart(8, '0')}`;
 }
 
@@ -203,7 +216,7 @@ function buildApprovalWorkflowFields(rowIndex: number, initiatorNote: string) {
 
   return attachSigningMeta(rowIndex, {
     strategy: 'High Value Guard · #POL-0192',
-    thirdPartyRef: `TP-20271223-${String(rowIndex + 1).padStart(3, '0')}`,
+    thirdPartyRef: buildMockThirdPartyRef(rowIndex),
     collaborationNumber: buildTaskCollaborationNumber(rowIndex),
     memo: 'Monthly vendor settlement',
     initiatorKind: isWaasPayout ? ('waas' as const) : ('member' as const),
@@ -227,7 +240,7 @@ function buildSigningWorkflowFields(rowIndex: number, initiatorNote: string) {
 
   return attachSigningMeta(rowIndex, {
     strategy: 'High Value Guard · #POL-0192',
-    thirdPartyRef: `TP-20271223-${String(rowIndex + 1).padStart(3, '0')}`,
+    thirdPartyRef: buildMockThirdPartyRef(rowIndex),
     collaborationNumber: buildTaskCollaborationNumber(rowIndex),
     memo: 'Monthly vendor settlement',
     initiatorKind: isWaasPayout ? ('waas' as const) : ('member' as const),
@@ -274,11 +287,43 @@ function buildAmlDemoPendingApprovalProgressFields(
   });
 }
 
+/** 建立资产信任：跳过审批，直接进入待签名。 */
+function buildEstablishTrustlineRecordFields(rowIndex: number, initiatorNote: string) {
+  const { initiator, emily, frank, signerSeeds, initiatorAtDisplay } = buildBaseMembers();
+  const { isWaasPayout, waasProjectName } = resolveInitiatorContext(rowIndex);
+  const apacNode = buildApacNode(initiator, emily, frank);
+
+  const base = {
+    strategy: 'High Value Guard · #POL-0192',
+    thirdPartyRef: buildMockThirdPartyRef(rowIndex),
+    collaborationNumber: buildTaskCollaborationNumber(rowIndex),
+    memo: 'Monthly vendor settlement',
+    initiatorKind: isWaasPayout ? ('waas' as const) : ('member' as const),
+    initiatorMember: initiator,
+    initiatorDisplay: isWaasPayout
+      ? `${waasProjectName} · IP 203.0.113.10`
+      : `${initiator.name} ${initiator.emailMasked} · MacBook · DEV-019 · IP 198.51.100.8`,
+    initiatorNote,
+    initiatorAtDisplay,
+  };
+
+  return attachSigningMeta(rowIndex, {
+    ...base,
+    approvalNodes: [apacNode, buildFinanceNodePassed(emily)],
+    signatureAtDisplay: undefined,
+    signers: resolvePendingSignersForRow(rowIndex, signerSeeds),
+  });
+}
+
 function buildRecordFields(
   rowIndex: number,
   initiatorNote: string,
   menuItem?: string,
 ) {
+  if (isEstablishTrustlinePublishedRow(rowIndex)) {
+    return buildEstablishTrustlineRecordFields(rowIndex, initiatorNote);
+  }
+
   const { initiator, emily, frank, signerSeeds, initiatorAtDisplay } = buildBaseMembers();
   const { isWaasPayout, waasProjectName } = resolveInitiatorContext(rowIndex);
   const listStatus =
@@ -321,7 +366,7 @@ function buildRecordFields(
 
   const base = {
     strategy: 'High Value Guard · #POL-0192',
-    thirdPartyRef: `TP-20271223-${String(rowIndex + 1).padStart(3, '0')}`,
+    thirdPartyRef: buildMockThirdPartyRef(rowIndex),
     collaborationNumber: buildTaskCollaborationNumber(rowIndex),
     memo: 'Monthly vendor settlement',
     initiatorKind: isWaasPayout ? ('waas' as const) : ('member' as const),
@@ -451,6 +496,9 @@ export function buildDetailProgressFields(
     menuItem?: string;
   },
 ) {
+  if (isEstablishTrustlinePublishedRow(rowIndex)) {
+    return buildEstablishTrustlineRecordFields(rowIndex, options.initiatorNote);
+  }
   if (options.scenario === 'signing-workflow') {
     return buildSigningWorkflowFields(rowIndex, options.initiatorNote);
   }

@@ -8,6 +8,7 @@ import DeveloperInspectOverlay from './inspect/DeveloperInspectOverlay.vue';
 import { useDeveloperInspectPicker } from './inspect/useElementPicker';
 import TestScenarioMode from './modes/TestScenarioMode.vue';
 import { useShellPageContext } from './pageKeyFromShell';
+import ShellDebugClearDataCapsule from './ShellDebugClearDataCapsule.vue';
 import ShellDebugDevLauncher from './ShellDebugDevLauncher.vue';
 import ShellDebugLauncherAnchored from './ShellDebugLauncherAnchored.vue';
 import ShellDebugModelCapsule from './ShellDebugModelCapsule.vue';
@@ -29,6 +30,8 @@ const qaPanelTitle = computed(() => `${pageDisplayName.value} QA`);
     <ShellDebugWindowsChrome />
 
     <div :class="styles.launcherColumn">
+      <ShellDebugClearDataCapsule />
+
       <ShellDebugModelCapsule />
 
       <ShellDebugWndCapsule />

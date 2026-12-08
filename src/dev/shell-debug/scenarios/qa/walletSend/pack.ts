@@ -12,6 +12,11 @@ import {
   applyWalletSendUsdtStellarRecipientTrustlineTagQa,
   applyWalletSendUsdtStellarSenderTrustlineQa,
 } from './actions';
+import {
+  applyWalletSendUsdtStellarEstablishTrustlineNoPermissionQa,
+  applyWalletSendUsdtStellarEstablishTrustlineNoShardCreatorQa,
+  applyWalletSendUsdtStellarEstablishTrustlineNoShardSelfQa,
+} from './establishTrustlineGateActions';
 
 /**
  * 已删场景 id：仅改 `WALLET_SEND_QA_SCENARIOS` 且 dev 热更新未重跑注册时，内存 registry 会残留旧项。
@@ -63,6 +68,33 @@ export const WALLET_SEND_QA_SCENARIOS: ShellDebugScenario[] = [
     description: '发送方缺信任线 · Skid 入口。',
     apply: () => {
       void applyWalletSendUsdtStellarSenderTrustlineQa();
+    },
+  },
+  {
+    id: 'wallet-send-usdt-stellar-establish-trustline-no-permission',
+    pageKey: WALLET_SEND_PAGE_KEY,
+    label: 'USDT · Stellar（建立信任 · 无权限）',
+    description: '点「建立资产信任关系」→ 吐司无此操作权限。',
+    apply: () => {
+      void applyWalletSendUsdtStellarEstablishTrustlineNoPermissionQa();
+    },
+  },
+  {
+    id: 'wallet-send-usdt-stellar-establish-trustline-no-shard-creator',
+    pageKey: WALLET_SEND_PAGE_KEY,
+    label: 'USDT · Stellar（建立信任 · 无分片发给创建人）',
+    description: '无钱包分片引导 · 单步复制设备信息。',
+    apply: () => {
+      void applyWalletSendUsdtStellarEstablishTrustlineNoShardCreatorQa();
+    },
+  },
+  {
+    id: 'wallet-send-usdt-stellar-establish-trustline-no-shard-self',
+    pageKey: WALLET_SEND_PAGE_KEY,
+    label: 'USDT · Stellar（建立信任 · 无分片本机授权）',
+    description: '无钱包分片引导 · 授权或重置。',
+    apply: () => {
+      void applyWalletSendUsdtStellarEstablishTrustlineNoShardSelfQa();
     },
   },
   {

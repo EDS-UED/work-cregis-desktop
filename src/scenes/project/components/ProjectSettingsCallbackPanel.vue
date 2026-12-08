@@ -14,12 +14,23 @@ import {
   BTC_ADDRESS_FORMAT_OPTIONS,
   CALLBACK_SETTINGS_DEMO_TOKENS,
 } from '@/scenes/project/components/projectSettingsCallbackDemo';
+import { useProjectSettingsField } from '@/scenes/project/projectSettingsSessionStore';
 import styles from './ProjectSettingsCallbackPanel.module.css';
+
+const props = defineProps<{ settingsScope: string }>();
 
 const { ui } = useAppI18n();
 
-const payoutExternalVerification = ref(false);
-const btcAddressFormatId = ref<(typeof BTC_ADDRESS_FORMAT_OPTIONS)[number]['id']>('nested-segwit');
+const payoutExternalVerification = useProjectSettingsField(
+  () => props.settingsScope,
+  'payoutExternalVerification',
+  false,
+);
+const btcAddressFormatId = useProjectSettingsField(
+  () => props.settingsScope,
+  'btcAddressFormatId',
+  'nested-segwit',
+);
 const searchQuery = ref('');
 
 const btcAddressFormatLabel = computed(() => {

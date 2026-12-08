@@ -1,9 +1,11 @@
 import { ref } from 'vue';
+import { flushUserCreatedDataSync } from '@/utils/appUserCreatedDataSync';
 import {
   buildInitialTeamApiConfigs,
   type TeamApiConfigRecord,
 } from './teamApiMockData';
 
+// @state user-data manage.team-api
 export const teamApiConfigs = ref<TeamApiConfigRecord[]>(buildInitialTeamApiConfigs());
 
 export function findTeamApiConfigById(id: string): TeamApiConfigRecord | undefined {
@@ -14,10 +16,12 @@ export function updateTeamApiConfigEnabled(id: string, enabled: boolean) {
   const index = teamApiConfigs.value.findIndex((config) => config.id === id);
   if (index < 0) return;
   teamApiConfigs.value[index] = { ...teamApiConfigs.value[index], enabled };
+  flushUserCreatedDataSync();
 }
 
 export function removeTeamApiConfig(id: string) {
   teamApiConfigs.value = teamApiConfigs.value.filter((config) => config.id !== id);
+  flushUserCreatedDataSync();
 }
 
 export function addTeamApiConfig(
@@ -42,5 +46,6 @@ export function addTeamApiConfig(
     enabled: true,
   };
   teamApiConfigs.value = [record, ...teamApiConfigs.value];
+  flushUserCreatedDataSync();
   return record;
 }

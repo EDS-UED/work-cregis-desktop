@@ -2,7 +2,9 @@ import {
   createDetailApplyItemRow,
   type DetailItemData,
 } from '@eds/desktop-components';
+import { establishTrustlinePublishedInitiationEntryDisplay } from '@/scenes/shared/stellarXrpl/establishTrustlinePublishedRowData';
 import { buildGeneralStructureRowValues } from '../list-field/tasksListFieldGeneralStructureRowData';
+import { isEstablishTrustlinePublishedRow } from '@/scenes/shared/stellarXrpl/establishTrustlineSigningFlags';
 import {
   resolveInitiationSourceForRow,
 } from './resolveInitiationSourceForRow';
@@ -43,6 +45,13 @@ export function buildDetailInitiationSourceItem(
 ): DetailItemData {
   const source = resolveInitiationSourceForRow(rowIndex);
   const title = translate('Initiation Source');
+
+  if (isEstablishTrustlinePublishedRow(rowIndex)) {
+    return buildInitiationSourcePlainTextRow(
+      title,
+      establishTrustlinePublishedInitiationEntryDisplay(rowIndex, translate),
+    );
+  }
 
   if (source.kind === 'application') {
     return buildInitiationSourcePlainTextRow(

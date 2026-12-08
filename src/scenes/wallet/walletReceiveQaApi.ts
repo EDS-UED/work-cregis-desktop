@@ -21,4 +21,5 @@ export type WalletReceiveQaApi = {
   applyScenario: (scenario: WalletReceiveQaScenario) => void;
 };
 
+// @state runtime — 宿主注册表
 export const walletReceiveQaApiRegistry = shallowRef<WalletReceiveQaApi | null>(null);

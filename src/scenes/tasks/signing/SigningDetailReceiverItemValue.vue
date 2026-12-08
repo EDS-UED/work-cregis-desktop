@@ -207,7 +207,12 @@ function onCopyClick(event: MouseEvent) {
           :close-delay="80"
           token-scope-class="desktopTokens"
         >
-          <EgTag family="system" system-type="gray" size="sm" :class="tagRowStyles.anomalyTag">
+          <EgTag
+            family="system"
+            system-type="stroke-subtle"
+            size="sm"
+            :class="tagRowStyles.anomalyTag"
+          >
             {{ ui(TRUSTLINE_TAG_CATALOG_KEY) }}
           </EgTag>
           <template #content>

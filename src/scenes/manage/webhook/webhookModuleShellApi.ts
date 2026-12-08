@@ -6,6 +6,7 @@ export type WebhookModuleShellApi = {
   openWebhookCreatedKeyDialog: () => void;
 };
 
+// @state runtime — 宿主注册表
 export const webhookModuleShellApiRegistry = shallowRef<WebhookModuleShellApi | null>(null);
 
 export function registerWebhookModuleShellApi(api: WebhookModuleShellApi | null) {

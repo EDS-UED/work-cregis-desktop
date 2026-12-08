@@ -19,6 +19,7 @@ export type ManageTeamApiOverlaySurface = {
   onVerifyClosed: () => void;
 };
 
+// @state runtime — 宿主注册表
 export const manageTeamApiOverlayRegistry = shallowRef<ManageTeamApiOverlaySurface | null>(
   null,
 );

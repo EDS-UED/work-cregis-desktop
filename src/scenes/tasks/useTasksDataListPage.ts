@@ -1,4 +1,5 @@
 import { computed, onBeforeUnmount, ref, watch, type ComputedRef, type Ref } from 'vue';
+import { useDataListPageSizeLevel } from '@/scenes/shared/dataListPageSizePreference';
 import { SKID_PUSH_TRANSITION_MS, type DataListBatchActionResult } from '@eds/desktop-components';
 import {
   buildManyPageItems,
@@ -29,6 +30,10 @@ import {
   sortDataListRows,
   type TasksDataListActiveSort,
 } from './tasksDataListSort';
+import { buildEstablishTrustlineDataListRows, establishTrustlineRecordsRevision } from '@/scenes/shared/stellarXrpl/establishTrustlinePublishedRowData';
+import { isSentRequestDataListMenu } from './tasksDataListPageData';
+import { approvalStoreRevision } from './approval/approvalStore';
+import { signingStoreRevision } from './signing/signingStore';
 
 type CustomizeSource = Ref<Record<string, unknown>> | ComputedRef<Record<string, unknown>>;
 
@@ -85,9 +90,23 @@ export function useTasksDataListPage(
     });
   });
 
-  const allDataList = computed(() =>
-    buildFigmaDataListRows(Boolean(customize.value.empty), parseDataListRowCount(customize.value)),
-  );
+  const allDataList = computed(() => {
+    void establishTrustlineRecordsRevision.value;
+    void signingStoreRevision.value;
+    void approvalStoreRevision.value;
+    const base = buildFigmaDataListRows(
+      Boolean(customize.value.empty),
+      parseDataListRowCount(customize.value),
+    );
+    if (Boolean(customize.value.empty)) return [];
+    const item = menuItem?.value;
+    const showTrustlineRows =
+      item === 'Signing'
+      || item === 'All Records'
+      || isSentRequestDataListMenu(item);
+    const trustlineRows = showTrustlineRows ? buildEstablishTrustlineDataListRows() : [];
+    return [...trustlineRows, ...base];
+  });
 
   const sortedDataList = computed(() => {
     const sort = activeSort?.value;
@@ -219,9 +238,13 @@ export function useTasksDataListPage(
     return readDataListColumnSettings(customize.value, menuItem?.value);
   });
 
-  const settingsLevelIndex = ref(0);
+  const settingsLevelIndex = useDataListPageSizeLevel('tasks');
   const settingsJumpValue = ref('');
   const currentPage = ref(1);
+
+  watch(establishTrustlineRecordsRevision, () => {
+    currentPage.value = 1;
+  });
 
   const pageSize = computed(() => {
     const label =

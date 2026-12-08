@@ -396,12 +396,19 @@ export function currencyAddressReceiverInactiveTagOverrides(
   return currencyAddressGraySystemTagOverrides(side, addressIndex, 'Address Not Activated');
 }
 
-/** 接收方未建立资产信任：灰色系统 Tag。 */
+/** 接收方未建立资产信任：stroke-subtle 系统 Tag（与钱包发送页内联 Tag 一致）。 */
 export function currencyAddressReceiverTrustlineTagOverrides(
   side: 'from' | 'to',
   addressIndex: number,
 ): Record<string, unknown> {
-  return currencyAddressGraySystemTagOverrides(side, addressIndex, 'Trustline Not Established');
+  return {
+    ...currencyAddressGraySystemTagOverrides(
+      side,
+      addressIndex,
+      'Trustline Not Established',
+    ),
+    [currencyTagItemKey(side, addressIndex, 'system', 'SystemType', 1)]: 'stroke-subtle',
+  };
 }
 
 /** @deprecated 使用 currencyAddressReceiverInactiveTagOverrides */

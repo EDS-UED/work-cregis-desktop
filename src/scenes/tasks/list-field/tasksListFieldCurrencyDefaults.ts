@@ -1,6 +1,10 @@
 import {
   currencySideAddressDefaults,
 } from './listFieldCurrencyAddressCustomize';
+import {
+  applyEstablishTrustlinePublishedCurrencyCustomize,
+} from '@/scenes/shared/stellarXrpl/establishTrustlinePublishedRowData';
+import { isEstablishTrustlinePublishedRow } from '@/scenes/shared/stellarXrpl/establishTrustlineSigningFlags';
 import { applyCurrencyDemoRowOverrides } from './tasksListFieldCurrencyDemoRow';
 import { buildCurrencyRowPresetCustomize } from './tasksListFieldCurrencyRowData';
 import {
@@ -44,6 +48,9 @@ export function buildTasksListFieldCurrencyCustomize(
     const toSideVisible = customize.toSideVisible;
     customize = { ...customize, ...buildCurrencyRowPresetCustomize(rowIndex, menuItem) };
     customize = applyCurrencyDemoRowOverrides(customize, rowIndex, menuItem);
+    if (isEstablishTrustlinePublishedRow(rowIndex)) {
+      customize = applyEstablishTrustlinePublishedCurrencyCustomize(rowIndex, customize);
+    }
     customize = applyCurrencyRowTagVisibility(customize, rowIndex, menuItem);
     if (fromSideVisible !== undefined) {
       customize.fromSideVisible = fromSideVisible;

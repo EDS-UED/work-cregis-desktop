@@ -15,7 +15,7 @@ import {
   type WaasSubAddressMoreMenuItem,
 } from './waasSubAddressMoreMenuItems';
 import { resolveStellarXrplContextFromRecordRow } from '@/scenes/shared/stellarXrpl/resolveStellarXrplRecordContext';
-import { useStellarXrplOverlayFlow } from '@/scenes/shared/stellarXrpl/useStellarXrplOverlayFlow';
+import { requestEstablishTrustline } from '@/scenes/shared/stellarXrpl/establishTrustlineGate';
 import type { PaymentEngineRecordRow } from '@/scenes/payment-engine/paymentEngineRecordConfigs';
 const props = withDefaults(
   defineProps<{
@@ -37,7 +37,6 @@ const props = withDefaults(
 );
 
 const { ui } = useAppI18n();
-const stellarFlow = useStellarXrplOverlayFlow();
 
 const primaryMenuItems = computed(() =>
   resolveWaasSubAddressMoreMenuPrimary(props.currencySymbol, props.networkLabel),
@@ -56,7 +55,7 @@ function onMoreMenuItemClick(action: WaasSubAddressMoreMenuItem, close: () => vo
   if (action.key === 'establish-trustline') {
     const context = resolveStellarContext();
     if (context && props.address) {
-      stellarFlow.openTrustline({
+      requestEstablishTrustline({
         rowId: props.rowId,
         address: props.address,
         alias: props.alias,

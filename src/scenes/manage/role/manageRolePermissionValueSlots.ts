@@ -1,5 +1,6 @@
 import { MANAGE_ROLE_PERMISSION_ITEM_KEYS } from './manageRolePermissionCatalog';
 import { resolveManageRolePermissionEnabled } from './buildManageRoleDetailSections';
+import { manageRolePermissionSlotKey } from './manageRolePermissionOverrides';
 
 export type ManageRolePermissionValueSlot = {
   key: string;
@@ -13,7 +14,7 @@ export function buildManageRolePermissionValueSlots(roleId: string): ManageRoleP
   MANAGE_ROLE_PERMISSION_ITEM_KEYS.forEach((permissionKeys, tabIndex) => {
     permissionKeys.forEach((permissionKey, itemIndex) => {
       slots.push({
-        key: `role-perm-${tabIndex}-${itemIndex}`,
+        key: manageRolePermissionSlotKey(tabIndex, itemIndex),
         labelKey: permissionKey,
         enabled: resolveManageRolePermissionEnabled(roleId, tabIndex, itemIndex),
       });

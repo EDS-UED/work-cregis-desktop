@@ -1,6 +1,7 @@
 import { ref } from 'vue';
 import { copyToClipboard } from '@eds/desktop-components/utils/copyToClipboard';
 
+// @state runtime — 复制反馈态
 const copiedRowId = ref<string | null>(null);
 let copiedResetTimer: ReturnType<typeof setTimeout> | undefined;
 

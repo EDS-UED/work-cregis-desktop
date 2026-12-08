@@ -1,16 +1,11 @@
-import { onMounted, ref, type Ref } from 'vue';
+import { onMounted, ref, watch, type Ref } from 'vue';
+import { definePersistedState, parseOneOf } from '@/utils/definePersistedState';
 
 export type AppLocale = 'zh-CN' | 'zh-TW' | 'en';
-
-/** 账户设置 Preference 持久化；Shell Debug 切换不写 storage。 */
-const LOCALE_USER_PREF_KEY = 'cregis-locale-user-pref-v2';
 
 export function isPagesPreviewBuild(): boolean {
   return import.meta.env.VITE_PAGES_PREVIEW === 'true';
 }
-
-/** @deprecated Shell Debug / 旧版 Preference 写入；启动时清除，默认简体。 */
-const DEPRECATED_LOCALE_KEYS = ['cregis-locale-pref', 'cregis-locale-user-pref'] as const;
 
 export const APP_LOCALE_OPTIONS = [
   { value: 'zh-CN', label: '简体中文' },
@@ -31,21 +26,18 @@ export function isChineseLocale(locale: AppLocale): boolean {
   return locale === 'zh-CN' || locale === 'zh-TW';
 }
 
+/** 账户设置 · 语言偏好；Shell Debug 预览切换不写入。 */
+const savedLocale = definePersistedState<AppLocale>({
+  id: 'locale',
+  tier: 'preference',
+  defaults: () => 'zh-CN',
+  parse: parseOneOf(APP_LOCALE_CYCLE),
+  legacyLocalStorageKeys: ['cregis-locale-user-pref-v2'],
+});
+
+// @state runtime — 当前生效语言（含 Shell Debug 预览）；保存值见 savedLocale
 const locale: Ref<AppLocale> = ref('zh-CN');
 let initialized = false;
-
-function readStoredLocale(): AppLocale {
-  if (typeof window === 'undefined') return 'zh-CN';
-
-  const userPref = localStorage.getItem(LOCALE_USER_PREF_KEY);
-  if (userPref === 'zh-CN' || userPref === 'zh-TW' || userPref === 'en') return userPref;
-
-  for (const key of DEPRECATED_LOCALE_KEYS) {
-    localStorage.removeItem(key);
-  }
-
-  return 'zh-CN';
-}
 
 export function applyAppLocale(
   next: AppLocale,
@@ -55,17 +47,17 @@ export function applyAppLocale(
   locale.value = next;
   target.lang = next;
   if (options?.persist) {
-    localStorage.setItem(LOCALE_USER_PREF_KEY, next);
-    for (const key of DEPRECATED_LOCALE_KEYS) {
-      localStorage.removeItem(key);
-    }
+    savedLocale.value = next;
   }
 }
 
 export function initAppLocale() {
   if (initialized || typeof window === 'undefined') return;
-  applyAppLocale(readStoredLocale(), document.documentElement);
+  applyAppLocale(savedLocale.value, document.documentElement);
   initialized = true;
+  watch(savedLocale, (next) => {
+    if (locale.value !== next) applyAppLocale(next, document.documentElement);
+  });
 }
 
 export function useAppLocale() {
@@ -78,7 +70,7 @@ export function useAppLocale() {
     applyAppLocale(next, document.documentElement, { persist: true });
   }
 
-  /** Shell Debug 等预览切换 — 仅当前会话，刷新后恢复默认/已保存偏好。 */
+  /** Shell Debug 等预览切换 — 仅当前会话，刷新后恢复已保存偏好。 */
   function setLocalePreview(next: AppLocale) {
     applyAppLocale(next, document.documentElement);
   }

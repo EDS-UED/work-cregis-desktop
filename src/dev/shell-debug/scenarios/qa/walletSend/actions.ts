@@ -25,7 +25,7 @@ export function resetWalletSendQaBaseline() {
   walletSendQaApiRegistry.value?.resetWalletSendQaBaseline();
 }
 
-async function withWalletSendPage(apply: () => void | Promise<void>) {
+export async function withWalletSendPage(apply: () => void | Promise<void>) {
   resetWalletSendQaBaseline();
   navigateToWalletSend();
   const api = await waitForShellDebugRegistry(walletSendQaApiRegistry);

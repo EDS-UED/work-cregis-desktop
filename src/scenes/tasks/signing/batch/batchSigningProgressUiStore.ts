@@ -12,9 +12,11 @@ import {
  */
 export type BatchSigningProgressPresentation = 'hidden' | 'popup';
 
+// @state runtime — 批签进度展示态
 const presentation = ref<BatchSigningProgressPresentation>('hidden');
 
 /** 停止签名确认弹窗。 */
+// @state runtime — 弹窗开关
 export const batchSigningStopConfirmOpen = ref(false);
 
 export const batchSigningProgressPopupOpen = computed(

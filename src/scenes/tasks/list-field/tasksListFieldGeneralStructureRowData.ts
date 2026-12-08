@@ -1,3 +1,4 @@
+import { isEstablishTrustlinePublishedRow } from '@/scenes/shared/stellarXrpl/establishTrustlineSigningFlags';
 import { buildTransferTypeRowValues } from './tasksListFieldBusinessTypeRowData';
 import { buildApplicationTimeSecondaryValue } from './businessTypeDisplay';
 import {
@@ -108,7 +109,12 @@ function resolveInitiatorPrimaryPreset(rowIndex: number): GeneralStructureRowVal
 
 export function buildGeneralStructureRowValues(rowIndex: number): GeneralStructureRowValues {
   const transferType = buildTransferTypeRowValues(rowIndex);
-  const base = resolveInitiatorPrimaryPreset(rowIndex);
+  const base = isEstablishTrustlinePublishedRow(rowIndex)
+    ? {
+      ...buildMeInitiatorRow(currentUserInitiatorValue()),
+      secondaryValue: buildApplicationTimeSecondaryValue(rowIndex),
+    }
+    : resolveInitiatorPrimaryPreset(rowIndex);
 
   if (isWaasPayoutTransferType(transferType.value)) {
     return {

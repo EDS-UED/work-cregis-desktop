@@ -48,7 +48,7 @@ const { ui } = useAppI18n();
     <EgTag
       v-if="showTrustlineMissingTag"
       family="system"
-      system-type="gray"
+      system-type="stroke-subtle"
       size="sm"
       :class="styles.inlineTag"
     >

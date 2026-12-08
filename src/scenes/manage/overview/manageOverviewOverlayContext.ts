@@ -12,6 +12,7 @@ export type ManageOverviewOverlaySurface = {
   onVerifyClosed: (accepted: boolean) => void;
 };
 
+// @state runtime — 宿主注册表
 export const manageOverviewOverlayRegistry = shallowRef<ManageOverviewOverlaySurface | null>(
   null,
 );

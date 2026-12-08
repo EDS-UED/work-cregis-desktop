@@ -8,6 +8,7 @@ export type TransactionRecordsDataListShellApi = {
   showDangerToast: (message: string) => void;
 };
 
+// @state runtime — 宿主注册表
 export const transactionRecordsDataListShellApiRegistry =
   shallowRef<TransactionRecordsDataListShellApi | null>(null);
 

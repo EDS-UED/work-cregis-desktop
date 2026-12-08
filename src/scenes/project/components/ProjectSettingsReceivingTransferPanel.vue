@@ -17,16 +17,33 @@ import {
   resolveReceivingTransferOptionLabel,
   type ProjectSettingsReceivingTransferTokenGroup,
 } from '@/scenes/project/components/projectSettingsReceivingTransferDemo';
+import {
+  patchProjectSettingsOverrides,
+  readProjectSettingsOverrides,
+} from '@/scenes/project/projectSettingsSessionStore';
 import styles from './ProjectSettingsReceivingTransferPanel.module.css';
+
+const props = defineProps<{ settingsScope: string }>();
 
 const { ui } = useAppI18n();
 
+const savedTransfer = readProjectSettingsOverrides(props.settingsScope).receivingTransfer ?? {};
 const groups = ref<ProjectSettingsReceivingTransferTokenGroup[]>(
   RECEIVING_TRANSFER_DEMO_GROUPS.map((group) => ({
     ...group,
-    networks: group.networks.map((network) => ({ ...network })),
+    networks: group.networks.map((network) => ({ ...network, ...savedTransfer[network.id] })),
   })),
 );
+
+function persistNetwork(networkId: string) {
+  const network = groups.value.flatMap((group) => group.networks).find((row) => row.id === networkId);
+  if (!network) return;
+  patchProjectSettingsOverrides(props.settingsScope, {
+    receivingTransfer: {
+      [networkId]: { walletId: network.walletId, addressId: network.addressId },
+    },
+  });
+}
 
 function walletLabel(walletId: string | null) {
   return resolveReceivingTransferOptionLabel(RECEIVING_TRANSFER_WALLET_OPTIONS, walletId);
@@ -43,6 +60,7 @@ function setWallet(networkId: string, walletId: string) {
       network.id === networkId ? { ...network, walletId } : network,
     ),
   }));
+  persistNetwork(networkId);
 }
 
 function setAddress(networkId: string, addressId: string) {
@@ -52,6 +70,7 @@ function setAddress(networkId: string, addressId: string) {
       network.id === networkId ? { ...network, addressId } : network,
     ),
   }));
+  persistNetwork(networkId);
 }
 
 function groupHeadingLabel(group: ProjectSettingsReceivingTransferTokenGroup) {

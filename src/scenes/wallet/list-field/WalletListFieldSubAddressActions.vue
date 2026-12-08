@@ -19,7 +19,7 @@ import { useWalletAddressRefreshFunds } from '@/scenes/wallet/useWalletAddressRe
 import { useWalletAddressDefaultTags } from '@/scenes/wallet/useWalletAddressDefaultTags';
 import type { WaasSubAddressMoreMenuItem } from '@/scenes/waas-project/list-field/waasSubAddressMoreMenuItems';
 import { resolveStellarXrplContextFromRecordRow } from '@/scenes/shared/stellarXrpl/resolveStellarXrplRecordContext';
-import { useStellarXrplOverlayFlow } from '@/scenes/shared/stellarXrpl/useStellarXrplOverlayFlow';
+import { requestEstablishTrustline } from '@/scenes/shared/stellarXrpl/establishTrustlineGate';
 import type { PaymentEngineRecordRow } from '@/scenes/payment-engine/paymentEngineRecordConfigs';
 import { useWalletAddressCurrencySelection } from '@/scenes/wallet/useWalletAddressCurrencySelection';
 import {
@@ -56,7 +56,6 @@ const {
   resolveWalletAddressShowDefaultPayment,
   resolveWalletAddressShowDefaultPayout,
 } = useWalletAddressDefaultTags();
-const stellarFlow = useStellarXrplOverlayFlow();
 const { selection: walletAddressCurrencySelection } = useWalletAddressCurrencySelection();
 const {
   text: defaultAddressToastText,
@@ -115,7 +114,7 @@ function onMoreMenuItemClick(action: WaasSubAddressMoreMenuItem, close: () => vo
   } else if (action.key === 'establish-trustline') {
     const context = resolveStellarContext();
     if (context && props.address) {
-      stellarFlow.openTrustline({
+      requestEstablishTrustline({
         rowId: props.rowId,
         address: props.address,
         alias: props.alias,

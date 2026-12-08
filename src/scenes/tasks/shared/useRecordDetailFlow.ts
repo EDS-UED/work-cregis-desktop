@@ -1,6 +1,7 @@
 import { computed, ref, shallowRef, type Ref } from 'vue';
 import { useAppI18n } from '@/composables/useAppI18n';
 import type { AppLocale } from '@/composables/useAppLocale';
+import { isEstablishTrustlinePublishedRow } from '@/scenes/shared/stellarXrpl/establishTrustlineSigningFlags';
 import {
   approvalIdFromRowIndex,
   getApprovalDetail,
@@ -41,6 +42,19 @@ function resolveDetailKind(menuItem: string | undefined): RecordDetailKind {
   return menuItem === 'Signed' ? 'signing' : 'approval';
 }
 
+function resolveDetailKindForRow(
+  menuItem: string | undefined,
+  rowIndex: number,
+): RecordDetailKind {
+  if (menuItem === 'Signed') return 'signing';
+  if (isEstablishTrustlinePublishedRow(rowIndex)) return 'signing';
+  return 'approval';
+}
+
+function resolveKindFromDetailId(id: string): RecordDetailKind {
+  return id.startsWith('SIG-') ? 'signing' : 'approval';
+}
+
 function isRecordMenuItem(
   menuItem: string | undefined,
   locale: AppLocale,
@@ -63,8 +77,11 @@ export function useRecordDetailFlow(options: {
   const recordIds = ref<string[]>([]);
   const viewMoreOpen = ref(false);
   const viewMoreSide = ref<'sender' | 'receiver' | null>(null);
+  const activeDetailKind = ref<RecordDetailKind>(
+    resolveDetailKind(options.menuItem.value),
+  );
 
-  const detailKind = computed(() => resolveDetailKind(options.menuItem.value));
+  const detailKind = computed(() => activeDetailKind.value);
   const isEnabled = computed(() =>
     isRecordMenuItem(options.menuItem.value, locale.value),
   );
@@ -129,13 +146,20 @@ export function useRecordDetailFlow(options: {
   );
 
   function idFromRowIndex(rowIndex: number): string {
-    return detailKind.value === 'signing'
+    const menuItem = detailMenuItem.value ?? options.menuItem.value;
+    const kind = resolveDetailKindForRow(menuItem, rowIndex);
+    return kind === 'signing'
       ? signingIdFromRowIndex(rowIndex)
       : approvalIdFromRowIndex(rowIndex);
   }
 
   function syncRecordIds() {
-    recordIds.value = options.allRowIndexes.value.map((index) => idFromRowIndex(index));
+    const menuItem = detailMenuItem.value ?? options.menuItem.value;
+    recordIds.value = options.allRowIndexes.value.map((index) =>
+      resolveDetailKindForRow(menuItem, index) === 'signing'
+        ? signingIdFromRowIndex(index)
+        : approvalIdFromRowIndex(index),
+    );
   }
 
   function rowIndexFromRow(row: DataListRow): number {
@@ -143,22 +167,24 @@ export function useRecordDetailFlow(options: {
   }
 
   function loadDetail(id: string) {
+    const kind = resolveKindFromDetailId(id);
+    activeDetailKind.value = kind;
     const rowIndex =
-      detailKind.value === 'signing'
+      kind === 'signing'
         ? parseRowIndexFromSigningId(id)
         : parseRowIndexFromApprovalId(id);
     const menuItem = detailMenuItem.value ?? options.menuItem.value;
 
     const progressFields = buildDetailProgressFields(rowIndex, {
       initiatorNote:
-        detailKind.value === 'signing'
+        kind === 'signing'
           ? 'Please sign before cutoff.'
           : 'Please approve before cutoff.',
       scenario: 'record',
       menuItem,
     });
 
-    if (detailKind.value === 'signing') {
+    if (kind === 'signing') {
       signingDetail.value = {
         ...getSigningDetail(id, rowIndex, menuItem),
         ...progressFields,
@@ -176,8 +202,8 @@ export function useRecordDetailFlow(options: {
 
   function openDetailForRow(row: DataListRow) {
     if (!isEnabled.value) return;
-    syncRecordIds();
     detailMenuItem.value = options.menuItem.value;
+    syncRecordIds();
     loadDetail(idFromRowIndex(rowIndexFromRow(row)));
     detailOpen.value = true;
   }
@@ -187,6 +213,7 @@ export function useRecordDetailFlow(options: {
     currentId.value = null;
     approvalDetail.value = null;
     signingDetail.value = null;
+    activeDetailKind.value = resolveDetailKind(options.menuItem.value);
   }
 
   function navigateRelative(delta: number) {

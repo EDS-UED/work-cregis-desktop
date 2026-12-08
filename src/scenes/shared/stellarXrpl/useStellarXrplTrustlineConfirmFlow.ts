@@ -5,11 +5,11 @@ export function useStellarXrplTrustlineConfirmFlow(options: {
 }) {
   const flow = useStellarXrplOverlayFlow();
 
-  function beginVerifyAfterMinerFee() {
+  function beginVerify() {
     flow.beginTrustlineVerifyAfterMinerFee(options.onSettled);
   }
 
   return {
-    beginVerifyAfterMinerFee,
+    beginVerify,
   };
 }

@@ -18,10 +18,12 @@ let batchAmlGateExceptAnchorEl: HTMLElement | null = null;
  */
 let batchAmlGateSuspendsAnchoredPopoverPrepLoading = false;
 
+// @state runtime — 浮层挂起时序
 export const batchAmlGateAnchoredPrepSuspendRevision = ref(0);
 
 type PrepDeferredLoadingClear = () => void;
 
+// @state runtime — 浮层挂起时序
 const prepDeferredLoadingClearers = new Set<PrepDeferredLoadingClear>();
 
 export function registerAnchoredPopoverPrepDeferredLoadingClear(clear: PrepDeferredLoadingClear) {

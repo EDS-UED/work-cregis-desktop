@@ -1,6 +1,8 @@
 import { ref } from 'vue';
 import type { PaymentEngineRecordRow } from '@/scenes/payment-engine/paymentEngineRecordConfigs';
+import { flushUserCreatedDataSync } from '@/utils/appUserCreatedDataSync';
 
+// @state user-data risk-control.auto-rule
 export const riskControlAutoRuleRowsRef = ref<PaymentEngineRecordRow[] | null>(null);
 const autoRuleRows = riskControlAutoRuleRowsRef;
 let serialCounter = 0;
@@ -83,27 +85,61 @@ export function autoRuleOutflowScopeTaken(
   });
 }
 
+export type RiskControlAutoRulePersistedState = {
+  serialCounter: number;
+  rows: PaymentEngineRecordRow[];
+};
+
+export function exportRiskControlAutoRuleSession(): RiskControlAutoRulePersistedState | null {
+  if (!autoRuleRows.value) return null;
+  return {
+    serialCounter,
+    rows: [...autoRuleRows.value],
+  };
+}
+
+export function importRiskControlAutoRuleSession(state: RiskControlAutoRulePersistedState | undefined) {
+  if (!state?.rows?.length) {
+    clearRiskControlAutoRuleSession();
+    return;
+  }
+  serialCounter =
+    typeof state.serialCounter === 'number' && state.serialCounter >= 0
+      ? state.serialCounter
+      : state.rows.length;
+  autoRuleRows.value = [...state.rows];
+}
+
+export function clearRiskControlAutoRuleSession() {
+  autoRuleRows.value = null;
+  serialCounter = 0;
+}
+
 export function updateAutoRuleRowEnabled(id: string, enabled: boolean) {
   const row = findAutoRuleRowById(id);
   if (row) row.ruleEnabled = enabled;
+  flushUserCreatedDataSync();
 }
 
 export function deleteAutoRuleRow(id: string) {
   if (!autoRuleRows.value) return;
   autoRuleRows.value = autoRuleRows.value.filter((row) => row.id !== id);
+  flushUserCreatedDataSync();
 }
 
 export function upsertAutoRuleRow(row: PaymentEngineRecordRow) {
   if (!autoRuleRows.value) {
     autoRuleRows.value = [row];
+    flushUserCreatedDataSync();
     return;
   }
   const index = autoRuleRows.value.findIndex((entry) => entry.id === row.id);
   if (index >= 0) {
     autoRuleRows.value.splice(index, 1, row);
-    return;
+  } else {
+    autoRuleRows.value = [row, ...autoRuleRows.value];
   }
-  autoRuleRows.value = [row, ...autoRuleRows.value];
+  flushUserCreatedDataSync();
 }
 
 export function buildNewAutoRuleRowFromDraft(input: {

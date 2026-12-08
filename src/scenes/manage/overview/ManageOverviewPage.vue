@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { manageOverviewBalanceVisible } from '@/scenes/shared/balanceVisibilityPreferences';
 import {
   EgButton,
   EgCrypto,
@@ -40,6 +41,7 @@ import { registerManageOverviewOverlay } from './manageOverviewOverlayContext';
 import { useManageOverviewAccountTransferFlow } from './useManageOverviewAccountTransferFlow';
 import { useOverviewSummaryBalanceDisplay } from './overviewSummaryBalanceSession';
 import { useManageOverviewGasProxyPaymentFlow } from './useManageOverviewGasProxyPaymentFlow';
+import { gasProxyPaymentByKey } from './manageOverviewSessionStore';
 import { useAppI18n } from '@/composables/useAppI18n';
 import { useScrollChromeScrim } from '@/scenes/tasks/shared/useScrollChromeScrim';
 import styles from './ManageOverviewPage.module.css';
@@ -68,18 +70,11 @@ const GAS_BALANCE_MASK = '********';
 const { ui } = useAppI18n();
 
 const gasProxyEnabled = ref(true);
-const gasProxyPaymentByKey = ref<Record<string, boolean>>({
-  trx: true,
-  eth: false,
-  bnb: true,
-  pol: false,
-  sol: false,
-});
 /** 「矿工费代付配置」操作权限 · 控制 Gas 账户行内开关。 */
 const canConfigureGasProxyPayment = ref(true);
 /** Mock：是否已设置交易密码（未设置时开启代付引导先设置）。 */
 const transactionPasswordSet = ref(true);
-const balanceAmountVisible = ref(true);
+const balanceAmountVisible = manageOverviewBalanceVisible;
 type OverviewRechargeSkidTarget = 'team' | 'gas';
 type OverviewSkidKind = 'recharge' | 'balance-reminder' | 'account-transfer';
 

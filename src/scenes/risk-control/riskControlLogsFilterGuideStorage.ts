@@ -1,32 +1,27 @@
 import { ref } from 'vue';
+import { definePersistedState, parseBoolean } from '@/utils/definePersistedState';
 
-const STORAGE_KEY = 'cregis-risk-control-logs-filter-guide-seen';
+const filterGuideSeen = definePersistedState<boolean>({
+  id: 'risk-control-logs-filter-guide-seen',
+  tier: 'preference',
+  defaults: () => false,
+  parse: parseBoolean,
+  legacyLocalStorageKeys: ['cregis-risk-control-logs-filter-guide-seen'],
+});
 
-/** QA「重置日志筛选引导」递增后，日志页重新尝试 auto-open。 */
+// @state runtime — QA「重置日志筛选引导」递增后，日志页重新尝试 auto-open
 export const riskControlLogsFilterGuideReplayNonce = ref(0);
 
 export function hasSeenRiskControlLogsFilterGuide(): boolean {
-  try {
-    return localStorage.getItem(STORAGE_KEY) === '1';
-  } catch {
-    return false;
-  }
+  return filterGuideSeen.value;
 }
 
 export function markRiskControlLogsFilterGuideSeen(): void {
-  try {
-    localStorage.setItem(STORAGE_KEY, '1');
-  } catch {
-    /* ignore quota / private mode */
-  }
+  filterGuideSeen.value = true;
 }
 
 export function clearRiskControlLogsFilterGuideSeen(): void {
-  try {
-    localStorage.removeItem(STORAGE_KEY);
-  } catch {
-    /* ignore */
-  }
+  filterGuideSeen.value = false;
 }
 
 export function requestRiskControlLogsFilterGuideReplay(): void {

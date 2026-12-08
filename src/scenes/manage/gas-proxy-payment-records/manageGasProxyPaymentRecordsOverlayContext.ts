@@ -6,6 +6,7 @@ export type ManageGasProxyPaymentRecordsOverlaySurface = {
   detailRow: Ref<GasProxyPaymentRecordRow | null>;
 };
 
+// @state runtime — 宿主注册表
 export const manageGasProxyPaymentRecordsOverlayRegistry =
   shallowRef<ManageGasProxyPaymentRecordsOverlaySurface | null>(null);
 

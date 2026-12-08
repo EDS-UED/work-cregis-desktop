@@ -6,6 +6,10 @@ import {
 import { MANAGE_ROLE_PERMISSION_ITEM_KEYS } from './manageRolePermissionCatalog';
 import { MANAGE_ROLE_PERMISSION_TAB_LABEL_KEYS } from './manageRolePermissionTabLabelKeys';
 import { MANAGE_ROLE_SUPER_ADMIN_RECORD_ID } from './roleRecordData';
+import {
+  manageRolePermissionSlotKey,
+  resolveManageRolePermissionOverride,
+} from './manageRolePermissionOverrides';
 
 export function resolveManageRolePermissionEnabled(
   roleId: string,
@@ -13,6 +17,11 @@ export function resolveManageRolePermissionEnabled(
   rowIndex: number,
 ): boolean {
   if (roleId === MANAGE_ROLE_SUPER_ADMIN_RECORD_ID) return true;
+  const override = resolveManageRolePermissionOverride(
+    roleId,
+    manageRolePermissionSlotKey(tabIndex, rowIndex),
+  );
+  if (override !== undefined) return override;
   const seed = roleId.charCodeAt(roleId.length - 1) + tabIndex * 7 + rowIndex * 13;
   return seed % 3 !== 0;
 }

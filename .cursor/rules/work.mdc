@@ -26,7 +26,7 @@ Desktop 客户端（非 Showcase / Website 壳）。EDS 真源：`../eds-desktop
 
 | 文件 | 管什么 | 何时查 |
 |---|---|---|
-| **`work.mdc`**（本文件） | 边界、硬约束、工程 / 推送、DOM 挂载、组件选型、i18n、Token、全局机制（Popup 生命周期、成功反馈）、模块定稿、校验 | 任何改动先扫 §0.2 |
+| **`work.mdc`**（本文件） | 边界、硬约束、工程 / 推送、DOM 挂载、组件选型、i18n、Token、全局机制（Popup 生命周期、成功反馈、数据生命周期）、模块定稿、校验 | 任何改动先扫 §0.2 |
 | **`general.mdc`** | 通用页面怎么做：页面 chrome 毛玻璃、创建 / 编辑页、数据列表页（批选、列宽）、详情（Popup / 整页）、EgSkid、EgDialog、数据展示（千分位、网络名）、DataList mock | 新建 / 改造页面、选模板 |
 | **`motion.mdc`** | 动效怎么接：EDS motion 总表、页面→动效映射、motion-page、Tab 内容 crossfade、浮层 flotation、Popup layout、Skid shift、hover ease、deform、DataList 内置、排查 | 任何切换 / 进出场动效 |
 | `../eds-desktop/.cursor/rules/work.mdc` | EDS 完整约定 | 组件行为与 Showcase 不一致时 |
@@ -46,7 +46,7 @@ Desktop 客户端（非 Showcase / Website 壳）。EDS 真源：`../eds-desktop
 | 7 | 禁复制（guard、OverflowText、clipboard 等） | §1.2 |
 | 8 | UI 用 `pnpm dev` HMR；禁只 build 不 dev | §2.2 |
 | 9 | mock→`egDataListMockData.ts` | general §8 |
-| 10 | 用户说推/推送：Agent 预检后 **自行双仓 push**（禁 force）；未要求不 push | §2.4 |
+| 10 | Git 仅当用户说 **提交 / 拉取 / 同步 / 合并 / 推（推送）** 时按 §2.4.1 执行；**合并**仅维护者 yang→main；未要求不得 commit / push | §2.4 |
 | 11 | 禁改 EDS；Eg* + 文档化扩展点 | §1.3 |
 | 12 | click 锚定浮层 **默认互斥**；**hover/focus 与任意 click 可同屏**（hover 不得关 click）；**特别声明**可多层 click 共存 | §1.4 |
 | 13 | EgPopup 同屏一层 shell；上层 Verify/Dialog→下层 `suspended` | §3、§7.1 |
@@ -59,18 +59,19 @@ Desktop 客户端（非 Showcase / Website 壳）。EDS 真源：`../eds-desktop
 | 20 | Tab 切换下属内容只用 `useTabContentMotionSwitch`；内容跟 `displayedTabIndex` | motion §2 |
 | 21 | 浮层进出场走 `.motion-flotation`；禁覆盖其 transform/opacity/transition | motion §3 |
 | 22 | 动效只用 EDS semantic class / `--motion-recipe-*`（motion §0.2）；禁自写 duration/easing；Popup / Skid / Tab 滑块 / DataList 内置动效禁覆盖 | motion §4–§8 |
+| 23 | 数据按来源分：种子永久不入库；用户数据与偏好进 6h 线（默认 `definePersistedState`，多 store 用 `defineUserCreatedDataModule`）；模块级可变状态须分层（`@state`）；成功反馈调用点须在 `user-created-data-flows.json` 归类 | §7.3 |
 
 ### 0.3 路径锚点
 
 | § | 主题 | 关键路径 |
 |---|------|----------|
 | 1 | Desktop-only、复制、EDS、锚定浮层 | `anchoredTooltipLayerScope.ts`、`installAnchoredTooltipCoexistGuard.ts`、`dev/shell-debug/shim/anchoredTooltipManager.ts`、`vite.config.ts`（aliasEdsAnchoredShims） |
-| 2 | 工程、dev、list-field、Git/Pages | `listFieldCryptoSampleAddresses.ts` |
+| 2 | 工程、dev、list-field、Git/Pages/分支 | `listFieldCryptoSampleAddresses.ts`、`docs/git-branch-workflow.md` |
 | 3 | DOM、Popup 挂载 | `AppPopupOverlayHost`、`usePopupShellLifecycle.ts` |
 | 4 | Eg* 契约、场景组件、Showcase usage、模块菜单 | EDS §17、`showcase/.../*DocCustomize.ts`、`moduleMenuBranchToggleNavigation.ts` |
 | 5 | i18n | `uiTextZhCN.ts` |
 | 6 | Token | `scale/base.json`（scaleBase 4）、`scale/semantic.json`、`typography/semantic.json` |
-| 7 | 全局场景机制（Popup 生命周期、成功反馈） | `usePopupShellLifecycle.ts`、`appEndFeedback.ts`、`AppEndFeedbackHost.vue` |
+| 7 | 全局场景机制（Popup 生命周期、成功反馈、数据生命周期） | `usePopupShellLifecycle.ts`、`appEndFeedback.ts`、`AppEndFeedbackHost.vue`、`appUserCreatedDataPersistence.ts`、`definePersistedState.ts`、`userCreatedDataModuleRegistry.ts`、`hydrateUserCreatedDataModules.ts`、`user-created-data-flows.json` |
 | 8 | 模块定稿（批签、多签、付款钱包列、Shell Debug） | `SigningBatchPopupSlotChrome`、`inspectNamingRules.ts` |
 | 9 | 校验 PR | `verify-*.mjs` |
 | general | 页面模板 | `LayoutChromeConfigFormPageChrome.vue`、`LayoutChromeScrollPageChrome.vue`、`PaymentEngineDataListPage.vue`、`formatGroupedDisplay.ts`、`egDataListMockData.ts` |
@@ -187,7 +188,7 @@ eds-desktop 改→本 App 跟；本 App 改→不写回。Showcase 仅集成参�
 | list-field | 业务 `src/**`，对齐 Showcase 面板 | HashLike 当普通文本/加复制 |
 | list-field crypto 扩展 | sync 或 diff 合并 | 整文件覆盖 `listFieldCryptoSampleAddresses.ts` |
 
-**同步**（仅用户要求）：eds build→`pnpm install`→重启 dev。
+**同步**（关键词，见 §2.4.1）：仅用户明确要求时 — `../eds-desktop` 构建 packages（tokens / animations / components，与 `predev` 链一致）→ 本仓 `pnpm install` → 重启 `pnpm dev`（4173）。**≠** git **拉取**。
 
 ### 2.2 dev
 
@@ -197,20 +198,43 @@ UI 改后 `pnpm dev` HMR；**禁**只 build 不 dev。EDS 走 alias，勿改 dis
 
 `listFieldCryptoSampleAddresses.ts` 含业务扩展；sync skip；**禁** showcase 整文件替换；跑 `verify-list-field-crypto.mjs`。
 
-### 2.4 Git 推送（双仓 + Pages）
+### 2.4 Git · 分支 · 双仓 · Pages
 
-Pages CI pin 远程 eds-desktop HEAD。
+人工详案：[`docs/git-branch-workflow.md`](../docs/git-branch-workflow.md)。**无 EAS**；`main` push 触发 **Deploy to GitHub Pages**（`.github/workflows/deploy-pages.yml`）。
 
-**「推/推送」= 两仓全推、工作区干净、pin=远程 eds HEAD、Pages 由 push 触发 CI。**
+#### 三分支
+
+| 分支 | 角色 | 日常改码 | push |
+|------|------|----------|------|
+| **yang** | 维护者工作台 | **是** | 维护者直推 `origin/yang` |
+| **jojo** | 同事工作台 | 同事在 jojo | 同事只推 `origin/jojo` |
+| **main** | 存档 / 定版本 / Pages | **否** | 禁日常直 push；仅 **yang → main** |
+
+常态 **yang 领先 main**（未合并即未存档）。`jojo ──PR──► yang ──合并（维护者）──► main`。
+
+GitHub Rulesets 与 Mobile 同模型（`main` / `work-yang` / `work-jojo`）；PR：**jojo→yang** ≥1 Approve；**yang→main** 维护者 merge、等 Pages CI 绿。
+
+#### 2.4.1 Agent 关键词
+
+| 用户说 | Agent 做 |
+|--------|----------|
+| **提交** | `checkout yang`（维护者）或 `jojo`（同事语境）→ `pnpm typecheck` + 相关 `verify-*` → **全量** `git add -A`（禁 `.env*` / 密钥 / 误建 debug 日志）→ `commit` → **工作区干净** → **不 push** |
+| **拉取** | `fetch` → `checkout yang` → `pull origin yang`；脏树 `stash` → `pull` → `pop`；**不跑**同步 |
+| **同步** | §2.1 完全同步设计系统：eds 构建 → 本仓 `pnpm install` → 按需重启 dev；**不** commit/push |
+| **合并** | **仅维护者**：**yang → main**（PR merge 或规则允许）→ **`git push origin main` 顺序：先 `eds-desktop`，后 `work-cregis-desktop`** → 更新 `deploy-pages.yml` eds `ref` = 远程 eds `main` HEAD → `verify-pages-eds-pin.mjs` → 等 Pages CI |
+| **推 / 推送** | 双仓 **干净** → 校验 → **双仓 push**（常见只备份 `yang`；上 **main** 须用户说 **合并** 或上下文含 yang→main） |
+
+心里有数：**拉取** = Git；**同步** = EDS；**提交** = 不推；**合并** = yang 收成 main + 双仓 push main；**推** = 远程 push（干净双仓）。
+
+**仅备份 yang**：全量 commit + 干净 → `push origin yang`；交付写明「仅 yang 备份 · 未合并 main」。
+
+**推 / 合并后交付块**（禁 EAS 字段）：两仓分支·SHA、GitHub compare/PR、Pages workflow 状态、eds pin 是否与远程 eds `main` 一致、两仓 `git status` clean。
 
 | Agent 禁 | Agent 必须 |
 |----------|------------|
-| 未经用户要求 `git push`；`git push --force`（除非用户明确要求） | 用户说 **推/推送**：整理 commit 说明 → `pnpm typecheck` + 相关 verify → 两仓 **Agent 终端执行 push** |
-| 只改 pin 不推 EDS；本地 pin | 推送前 pin=远程 eds HEAD；Pages 由 push 触发 CI |
-| 用 4174 当 UI 门禁 | 日常 `pnpm dev`（4173）目测 |
-| 脏树当可推 | 未要求不得 commit/push |
-
-推前：两仓干净；`pnpm typecheck` + 相关 verify；pin 存在且=eds HEAD。推送完成后简要回报分支与远程。
+| 未说 §2.4.1 关键词就 commit/push；`git push --force`（除非用户明确要求） | 说 **推/合并** 前 `pnpm typecheck` + 相关 verify |
+| 在 **main** 日常 commit；替 jojo **yang→main** | 合并上 main：**先 eds `main`，后业务 `main`**；pin = 远程 eds HEAD |
+| 把 **拉取** 当 **同步**；用 4174 当 UI 门禁 | 日常 `pnpm dev`（4173） |
 
 ---
 
@@ -320,6 +344,49 @@ Verify/Popup 仍挡 scrim→**`showAppEndFeedbackAfterOverlay`**（Verify **`@cl
 
 **【禁止】** 模块第二套 Host/Toast/success composable。
 
+### 7.3 数据生命周期（种子永久 · 用户数据与偏好 6h）
+
+本仓无数据服务，本地按「数据库」心智模拟：**按数据来源分类，不按页面 / 模块分类**。页面功能怎么变，判定只看这条数据是谁产生的。
+
+| 层 | 定义 | 存哪 | 生命周期 |
+|---|---|---|---|
+| **种子** | 制作页面时代码生成的默认数据 / 默认设置：`egDataListMockData`、`buildInitial*`、`DEMO_*`、固定 `rowIndex` 演示行、各 `defaults()` | 源码（每次启动重建） | **永久**；不进 envelope、不受 TTL 影响 |
+| **用户数据**（`user-data`） | 用户交互产生的可再读状态：新增 / 创建 / 发起 / 接收 / 充值 / 转账 / 签批 / 删除 / 启停 / 保存设置 / 设默认；含对种子行的改动（存 delta / overlay，不改种子） | `localStorage` envelope `work-cregis-desktop.user-created-data.v1` | **6h 滑动过期**（每次写入续期）；过期清 envelope + 内存回到种子 |
+| **偏好**（`preference`） | 用户选的视图 / 账户偏好：语言、主题、时区、每页条数、余额显隐、当前项目 / 钱包、币种筛选、引导已读 | 同一 envelope | 同上（只有种子永久）；值等于默认时不落盘 |
+| **运行时**（`runtime`） | 刷新即丢、本就不该保留：弹窗开关、进行中流程会话（成功后落 user-data）、计时器、注册表、播放态、跨页中转、创建表单草稿 | 内存 | 页面会话 |
+
+**根机制**（真源 `src/utils/`，业务只接、不改）：
+
+| 层 | 文件 | 职责 |
+|---|---|---|
+| 存储 | `appUserCreatedDataPersistence.ts` | envelope 读写、6h 滑动 TTL、到期定时清理、旧 key 迁移；**唯一**允许触碰 localStorage 的业务文件 |
+| 单状态（**默认入口**） | `definePersistedState.ts` · `definePersistedState({ id, tier, defaults, parse?, legacyLocalStorageKeys? })` | 返回模块级 `Ref`；写 `.value` 即自动落盘（无需 flush）；内部登记模块 `${tier}.${id}`；附 `parseOneOf` / `parseIndex` / `parseBoolean` / `parseRecord` |
+| 多 store 模块 | `userCreatedDataModuleRegistry.ts` · `defineUserCreatedDataModule({ id, buckets, hydrate, sync, clearInMemory })` + `*UserCreatedPersistence.ts` | 多个 ref / Map 协同、delta 相对种子时用；按 id 登记（HMR 覆盖）；水合前不 sync；启动后晚登记（懒 chunk）立即水合 |
+| 写入 | `appUserCreatedDataSync.ts` · `flushUserCreatedDataSync()` | 多 store 模块写入内存真源后必调 |
+| bucket | `appUserCreatedDataBuckets.ts` | 多 store 模块的 key 常量，**恰好一个**模块独占（`definePersistedState` 自动 `${tier}.${id}.v1`） |
+| 启动 | `hydrateUserCreatedDataModules.ts` → `main.ts` `initUserCreatedDataModules()`（早于 `initAppTheme` / `initAppLocale` / `createApp`） | glob 自动发现 `*UserCreatedPersistence.ts`；`resetAllUserCreatedData()` 供 QA 清空 |
+| 门禁 | `scripts/verify-user-created-data.mjs`（`predev` / `prebuild`） + `scripts/user-created-data-flows.json` | 见下 |
+
+**状态分层标注**（机制兜底「功能补完后自动进线」）：`src/**/*.ts`（除 `src/dev/**`）每个**模块级** `ref` / `shallowRef` / `reactive` / `new Map|Set` 必须二选一：
+
+- 用 `definePersistedState` 创建（自动进线）；或
+- 紧邻注释 `// @state user-data <模块id>` / `// @state preference <模块id>`（由已登记模块持久化；id 须存在）/ `// @state runtime — 原因`。
+
+`.vue` 内 `EgSwitch v-model` 绑定**组件本地** `ref`（设置开关）同样须分层；用户可改的设置**禁**只存组件实例，提到模块级 `definePersistedState`（参考 `projectSettingsSessionStore.ts`、`walletSettingsSessionStore.ts`、`waasRuleEnabledOverrides.ts`）。
+
+**新增 / 补完任何用户交互（checklist）**：
+
+1. 这个状态刷新后应该还在吗？是 → `user-data` 或 `preference`；否 → `runtime`（写原因）。
+2. 单一状态 → `definePersistedState`（写 `.value` 即落盘）；多 store / 相对种子的 delta → `*UserCreatedPersistence.ts` + `defineUserCreatedDataModule` + 写入后 `flushUserCreatedDataSync()`，用户新增行用独立 id 段（`SIG-T-*`、`project-*`、`1_000_000+` rowIndex）。
+3. 调 `showAppEndFeedback*` 的文件须在 `user-created-data-flows.json` 归类：`persisted`（列模块 id）/ `no-user-data`（reason）/ `pending-store`（应落库但暂无真源，告警）。
+4. `pending-store` 流程补完：一旦该文件或其直接 import 出现 `user-data` 状态或 `flushUserCreatedDataSync`，verify **报错**要求改为 `persisted`；与该流程无关的既有依赖登记在条目 `ignoreReach`。
+
+**verify 门禁**（失败即阻断 dev / build）：persistence 文件须 `defineUserCreatedDataModule`；`definePersistedState` 须字面量 `{ id, tier }` 开头；全部模块 id、bucket 唯一且一一认领；业务禁直接 `localStorage`（仅 envelope 文件）；禁废弃 `register*` API；persistence 禁引 `egDataListMockData`；模块级可变状态全部分层；成功反馈调用点全部归类、`persisted` 模块存在、`pending-store` 已接入持久化即报错、登记册无过期条目。
+
+**【禁止】** 种子数据写入 envelope；业务自建 localStorage / sessionStorage；用户数据 / 偏好只存组件实例（刷新即丢）；未标注的模块级可变状态；手写 hydrate import 清单；同步清种子基线来实现「过期」。
+
+EDS 自带的 `evergreen-theme` key 不再作为真源（`initAppTheme` 以 envelope 偏好覆盖）。当前模块与 `pending-store` 清单以 `verify-user-created-data.mjs` 输出和 `user-created-data-flows.json` 为准（本文不重复维护列表）。
+
 ---
 
 ## 8. 模块定稿
@@ -356,6 +423,7 @@ pnpm typecheck && pnpm build
 node scripts/verify-list-field-crypto.mjs
 node scripts/verify-miner-fee-profiles.mjs
 node scripts/verify-app-end-feedback.mjs
+node scripts/verify-user-created-data.mjs
 node scripts/verify-shell-debug-inspect-{naming,catalog,effect}.mjs
 ```
 

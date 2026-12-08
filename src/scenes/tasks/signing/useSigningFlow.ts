@@ -264,6 +264,15 @@ export function useSigningFlow(options: {
     );
   }
 
+  /** 建立资产信任等发起方流程：验证后直接打开签名进度（不经过待签名详情）。 */
+  function beginTrustlineEstablishProgress(rowIndex: number) {
+    const id = signingIdFromRowIndex(rowIndex);
+    loadDetail(id);
+    detailOpen.value = false;
+    multiSignOpen.value = false;
+    startProgressPopup();
+  }
+
   function startProgressPopup() {
     const rowIndex = currentSigningId.value
       ? parseRowIndexFromSigningId(currentSigningId.value)
@@ -676,6 +685,7 @@ export function useSigningFlow(options: {
     () => options.enabled.value,
     (enabled) => {
       if (!enabled) {
+        if (progressOpen.value) return;
         detailOpen.value = false;
         currentSigningId.value = null;
         detail.value = null;
@@ -715,6 +725,7 @@ export function useSigningFlow(options: {
     multiSignPerspective,
     multiSignParticipantDemoOutcome,
     selectedMinerFeeDisplay,
+    beginTrustlineEstablishProgress,
     openDetailForRow,
     closeDetail,
     onDetailPopupClosed,

@@ -6,6 +6,7 @@ export type WaasProjectShellApi = {
   selectProjectById: (projectId: string) => void;
 };
 
+// @state runtime — 宿主注册表
 export const waasProjectShellApiRegistry = shallowRef<WaasProjectShellApi | null>(null);
 
 export function registerWaasProjectShellApi(api: WaasProjectShellApi | null) {

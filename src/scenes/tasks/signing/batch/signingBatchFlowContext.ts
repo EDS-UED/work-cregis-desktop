@@ -5,9 +5,11 @@ import {
 } from './batchSigningProgressUiStore';
 import type { SigningBatchFlowInstance } from './useSigningBatchFlow';
 
+// @state runtime — 宿主注册表
 export const signingBatchFlowRegistry = shallowRef<SigningBatchFlowInstance | null>(null);
 
 /** 签名列表批处理多选（Batch Bar）激活；为 true 时不铺 Popover 底层拦截层。 */
+// @state runtime — 批选模式开关
 export const signingBatchSelectModeActive = ref(false);
 
 export function registerSigningBatchFlow(flow: SigningBatchFlowInstance | null) {

@@ -1,11 +1,15 @@
-import { ref } from 'vue';
+import { definePersistedState } from '@/utils/definePersistedState';
+import { parseCurrencyNetworkSelection } from '@/scenes/shared/parseCurrencyNetworkSelection';
 import {
   WALLET_ADDRESS_DEFAULT_SELECTION,
   type WalletAddressCurrencySelection,
 } from './walletAddressCurrencyPickerData';
 
-const selection = ref<WalletAddressCurrencySelection>({
-  ...WALLET_ADDRESS_DEFAULT_SELECTION,
+const selection = definePersistedState<WalletAddressCurrencySelection>({
+  id: 'wallet.address-currency-selection',
+  tier: 'preference',
+  defaults: () => ({ ...WALLET_ADDRESS_DEFAULT_SELECTION }),
+  parse: parseCurrencyNetworkSelection<WalletAddressCurrencySelection>,
 });
 
 export function useWalletAddressCurrencySelection() {

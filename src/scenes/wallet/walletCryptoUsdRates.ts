@@ -151,6 +151,7 @@ export const WALLET_CRYPTO_USD_STATIC_RATES: Record<string, number> =
   buildStaticWalletCryptoUsdRates();
 
 /** 运行时覆盖（CoinGecko 等）；缺省走静态表。 */
+// @state runtime — 行情缓存
 export const walletCryptoUsdLiveRates = shallowRef<Record<string, number>>({});
 
 let marketRefreshInFlight: Promise<void> | null = null;

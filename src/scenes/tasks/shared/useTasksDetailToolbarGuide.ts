@@ -4,6 +4,7 @@ import { ref } from 'vue';
  * 协作详情工具栏引导：每次刷新浏览器后，首次打开任意详情自动展示一次；
  * 同一会话内关闭或已展示过后不再出现（审批 / 签名详情共用）。
  */
+// @state runtime — 产品定义：每次刷新后首次详情展示一次
 const guideEligible = ref(true);
 let guideAutoPresented = false;
 

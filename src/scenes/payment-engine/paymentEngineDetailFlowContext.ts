@@ -5,6 +5,7 @@ export type PaymentEngineDetailFlowInstance = ReturnType<
   typeof usePaymentEngineDetailFlow
 >;
 
+// @state runtime — 宿主注册表
 export const paymentEngineDetailFlowRegistry =
   shallowRef<PaymentEngineDetailFlowInstance | null>(null);
 

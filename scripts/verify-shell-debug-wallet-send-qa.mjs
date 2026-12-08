@@ -66,9 +66,10 @@ for (const id of removedFromPanel) {
   }
 }
 
-if (uniqueIds.size !== 6) {
+const EXPECTED_SCENARIO_COUNT = 9;
+if (uniqueIds.size !== EXPECTED_SCENARIO_COUNT) {
   console.error(
-    `verify-shell-debug-wallet-send-qa: expected 6 wallet-send scenarios, got ${uniqueIds.size}`,
+    `verify-shell-debug-wallet-send-qa: expected ${EXPECTED_SCENARIO_COUNT} wallet-send scenarios, got ${uniqueIds.size}`,
   );
   process.exit(1);
 }

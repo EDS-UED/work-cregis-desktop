@@ -19,6 +19,7 @@ export type WalletReceivePrefill = {
   depositAddress?: string;
 };
 
+// @state runtime — 跨页预填中转
 const pendingReceivePrefill = ref<WalletReceivePrefill | null>(null);
 
 export function buildWalletReceivePrefillFromAddressToolbar(
@@ -70,6 +71,7 @@ export type WalletSendPrefill = {
   amount?: string;
 };
 
+// @state runtime — 跨页预填中转
 const pendingSendPrefill = ref<WalletSendPrefill | null>(null);
 
 /** 资产 / 地址列表「发送」→ 侧栏发送页并预选币种 / 网络（及可选发送方）。 */

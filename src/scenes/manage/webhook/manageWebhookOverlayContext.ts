@@ -17,6 +17,7 @@ export type ManageWebhookOverlaySurface = {
   onDeleteCancel: () => void;
 };
 
+// @state runtime — 宿主注册表
 export const manageWebhookOverlayRegistry = shallowRef<ManageWebhookOverlaySurface | null>(
   null,
 );

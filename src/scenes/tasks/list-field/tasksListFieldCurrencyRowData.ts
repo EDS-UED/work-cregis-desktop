@@ -18,6 +18,8 @@ import {
   type CurrencyRowPreset,
 } from './tasksListFieldCurrencyRowPresets';
 import { resolveSigningBatchDemoCurrencyPreset } from '../signing/batch/signingBatchDemoRowDistribution';
+import { establishTrustlinePublishedCurrencyPreset } from '@/scenes/shared/stellarXrpl/establishTrustlinePublishedRowData';
+import { isEstablishTrustlinePublishedRow } from '@/scenes/shared/stellarXrpl/establishTrustlineSigningFlags';
 import { resolveSigningStellarXrplDemoPreset } from '../signing/signingStellarXrplDemoRows';
 import { tasksDataListUsesStellarXrplDemoRows } from '../tasksDataListPageData';
 
@@ -103,6 +105,11 @@ export function resolveCurrencyRowPreset(
   rowIndex: number,
   menuItem?: string,
 ): CurrencyRowPreset {
+  if (isEstablishTrustlinePublishedRow(rowIndex)) {
+    const published = establishTrustlinePublishedCurrencyPreset(rowIndex);
+    if (published) return published;
+  }
+
   if (tasksDataListUsesStellarXrplDemoRows(menuItem)) {
     const stellarDemo = resolveSigningStellarXrplDemoPreset(rowIndex);
     if (stellarDemo) return stellarDemo;

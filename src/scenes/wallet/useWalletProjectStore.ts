@@ -1,7 +1,13 @@
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 import { cregisWalletModuleMenuTitleFlotationItems } from '@eds/desktop-components';
+import { definePersistedState, parseIndex } from '@/utils/definePersistedState';
 
-const selectedFlotationIndex = ref(0);
+const selectedFlotationIndex = definePersistedState<number>({
+  id: 'wallet.selected-wallet-index',
+  tier: 'preference',
+  defaults: () => 0,
+  parse: parseIndex(cregisWalletModuleMenuTitleFlotationItems.length - 1),
+});
 
 export function useWalletProjectStore() {
   const titleFlotationItems = computed(() => cregisWalletModuleMenuTitleFlotationItems);

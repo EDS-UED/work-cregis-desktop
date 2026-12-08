@@ -1404,6 +1404,7 @@ function resolveColumnFlexGrow(column: PaymentEngineRecordColumnConfig): boolean
                 <WaasListFieldRuleStatus
                   v-else
                   :enabled="Boolean(recordRow(data).ruleEnabled)"
+                  :rule-key="`${menuItem}:${recordRow(data).id}`"
                 />
               </template>
 

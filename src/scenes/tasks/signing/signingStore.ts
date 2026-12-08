@@ -1,23 +1,35 @@
 import { ref } from 'vue';
+import {
+  getEstablishTrustlineRecordByListRowIndex,
+  getEstablishTrustlineRecordBySigningId,
+} from '@/scenes/shared/stellarXrpl/establishTrustlinePublishedRowData';
 import { isMultiSignRow } from '../list-field/tasksListFieldBusinessTypeRowData';
 import { buildMockDetailProgressFields } from '../shared/buildMockDetailProgressFields';
 import { buildSigningDetailRowFields } from './buildSigningDetailRowFields';
 import type { SigningDetail, SigningStatus } from './types';
+import { flushUserCreatedDataSync } from '@/utils/appUserCreatedDataSync';
 
 const MOCK_PASSWORD = '111111';
+
+export function isUserCreatedSigningId(id: string): boolean {
+  return id.startsWith('SIG-T-');
+}
 
 export function verifyTradePassword(password: string): boolean {
   return password === MOCK_PASSWORD;
 }
 
+// @state user-data tasks.signing
 export const signingStoreRevision = ref(0);
 
 function touchSigningStore() {
   signingStoreRevision.value += 1;
+  flushUserCreatedDataSync();
 }
 
 type StoreEntry = SigningDetail & { processedAt?: number };
 
+// @state user-data tasks.signing
 const entries = new Map<string, StoreEntry>();
 
 function buildCustomDetailFields(rowIndex: number) {
@@ -68,10 +80,14 @@ function ensureEntry(
 }
 
 export function signingIdFromRowIndex(index: number): string {
+  const trustline = getEstablishTrustlineRecordByListRowIndex(index);
+  if (trustline) return trustline.signingId;
   return `SIG-${String(index + 1).padStart(6, '0')}`;
 }
 
 export function parseRowIndexFromSigningId(id: string): number {
+  const trustline = getEstablishTrustlineRecordBySigningId(id);
+  if (trustline) return trustline.listRowIndex;
   const match = /^SIG-(\d+)$/.exec(id);
   if (!match) return 0;
   return Math.max(0, Number.parseInt(match[1], 10) - 1);
@@ -179,8 +195,62 @@ export function submitBatchSigningAction(
   return { ok: true, processedIds };
 }
 
+function isPersistedSigningEntry(entry: StoreEntry): boolean {
+  return (
+    isUserCreatedSigningId(entry.id)
+    || entry.status !== 'pending'
+    || entry.processedAt != null
+    || entry.version > 1
+  );
+}
+
+export function exportUserCreatedSigningEntries(): StoreEntry[] {
+  return [...entries.values()].filter(isPersistedSigningEntry);
+}
+
+export function importUserCreatedSigningEntries(list: StoreEntry[]) {
+  for (const id of [...entries.keys()]) {
+    const entry = entries.get(id);
+    if (entry && isPersistedSigningEntry(entry)) {
+      entries.delete(id);
+    }
+  }
+  for (const entry of list) {
+    if (entry?.id) {
+      entries.set(entry.id, { ...entry });
+    }
+  }
+  signingStoreRevision.value += 1;
+}
+
+export function clearUserCreatedSigningEntriesInMemory() {
+  let changed = false;
+  for (const id of [...entries.keys()]) {
+    const entry = entries.get(id);
+    if (entry && isPersistedSigningEntry(entry)) {
+      entries.delete(id);
+      changed = true;
+    }
+  }
+  if (changed) {
+    signingStoreRevision.value += 1;
+  }
+}
+
 export function resetSigningStoreForDemo() {
   entries.clear();
+  signingStoreRevision.value += 1;
+  flushUserCreatedDataSync();
+}
+
+/** 建立资产信任 · 我发起的 / 待签名共用待处理条目。 */
+export function registerEstablishTrustlineSigningEntry(
+  signingId: string,
+  listRowIndex: number,
+) {
+  const entry = ensureEntry(signingId, listRowIndex, 'Signing');
+  entry.status = 'pending';
+  entry.processedAt = undefined;
   touchSigningStore();
 }
 

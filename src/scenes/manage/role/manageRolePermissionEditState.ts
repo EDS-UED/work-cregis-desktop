@@ -1,6 +1,7 @@
 import { computed, ref, watch, type Ref } from 'vue';
 import type { PaymentEngineRecordRow } from '@/scenes/payment-engine/paymentEngineRecordConfigs';
 import { buildManageRolePermissionValueSlots } from './manageRolePermissionValueSlots';
+import { saveManageRolePermissions } from './manageRolePermissionOverrides';
 
 export type ManageRolePermissionExitIntent = 'close-detail' | 'leave-edit';
 
@@ -67,6 +68,9 @@ export function useManageRolePermissionEditState(
   function commitPermissionDraft() {
     savedSnapshot.value = { ...permissionStates.value };
     permissionsEditing.value = false;
+    if (row.value) {
+      saveManageRolePermissions(row.value.id, permissionStates.value);
+    }
   }
 
   function leavePermissionEditWithoutSave() {

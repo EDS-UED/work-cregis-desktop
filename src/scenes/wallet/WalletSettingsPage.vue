@@ -29,11 +29,12 @@ import {
   WALLET_SETTINGS_WALLET_NAME,
   WALLET_SETTINGS_WALLET_NUMBER,
 } from './walletSettingsDemoData';
+import { walletSettingsHideWallet } from './walletSettingsSessionStore';
 import styles from './WalletSettingsPage.module.css';
 
 const { ui } = useAppI18n();
 
-const hideWallet = ref(false);
+const hideWallet = walletSettingsHideWallet;
 const expandedAuthMemberIds = ref<Record<string, boolean>>({});
 
 const scrollRef = ref<HTMLElement | null>(null);

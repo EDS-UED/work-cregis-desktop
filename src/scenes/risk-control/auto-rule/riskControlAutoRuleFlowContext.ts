@@ -7,6 +7,7 @@ export type RiskControlAutoRuleFlowApi = {
   requestStatusToggle: (row: PaymentEngineRecordRow, nextEnabled: boolean) => void;
 };
 
+// @state runtime — 宿主注册表
 export const riskControlAutoRuleFlowRegistry = shallowRef<RiskControlAutoRuleFlowApi | null>(
   null,
 );

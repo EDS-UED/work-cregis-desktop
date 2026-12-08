@@ -9,6 +9,10 @@ import {
   applyWalletReceiveUsdtStellarTrustlineQa,
   applyWalletReceiveXlmStellarNativeInactiveQa,
 } from './actions';
+import {
+  applyWalletReceiveUsdtStellarEstablishTrustlineNoPermissionQa,
+  applyWalletReceiveUsdtStellarEstablishTrustlineNoShardSelfQa,
+} from './establishTrustlineGateActions';
 
 export const DEPRECATED_WALLET_RECEIVE_QA_SCENARIO_IDS = [
   'wallet-receive-stellar-network-step',
@@ -29,9 +33,27 @@ export const WALLET_RECEIVE_QA_SCENARIOS: ShellDebugScenario[] = [
     id: 'wallet-receive-usdt-stellar-trustline',
     pageKey: WALLET_RECEIVE_PAGE_KEY,
     label: 'USDT · Stellar（未建立信任）',
-    description: '缺信任线 · 说明链建立资产信任。',
+    description: '缺信任线 · 说明链建立资产信任关系。',
     apply: () => {
       void applyWalletReceiveUsdtStellarTrustlineQa();
+    },
+  },
+  {
+    id: 'wallet-receive-usdt-stellar-establish-trustline-no-permission',
+    pageKey: WALLET_RECEIVE_PAGE_KEY,
+    label: 'USDT · Stellar（建立信任 · 无权限）',
+    description: '点「建立资产信任关系」→ 吐司无此操作权限。',
+    apply: () => {
+      void applyWalletReceiveUsdtStellarEstablishTrustlineNoPermissionQa();
+    },
+  },
+  {
+    id: 'wallet-receive-usdt-stellar-establish-trustline-no-shard',
+    pageKey: WALLET_RECEIVE_PAGE_KEY,
+    label: 'USDT · Stellar（建立信任 · 无分片）',
+    description: '无钱包分片引导。',
+    apply: () => {
+      void applyWalletReceiveUsdtStellarEstablishTrustlineNoShardSelfQa();
     },
   },
   {

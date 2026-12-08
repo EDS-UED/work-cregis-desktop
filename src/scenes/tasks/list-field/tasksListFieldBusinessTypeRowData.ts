@@ -1,4 +1,6 @@
 import type { AppLocale } from '@/composables/useAppLocale';
+import { getEstablishTrustlinePublishedSnapshot } from '@/scenes/shared/stellarXrpl/establishTrustlinePublishedRowData';
+import { isEstablishTrustlinePublishedRow } from '@/scenes/shared/stellarXrpl/establishTrustlineSigningFlags';
 import { isSigningBatchDemoSingleSignRow } from '../signing/batch/signingBatchDemoRowDistribution';
 
 export type PayoutWalletsColumnValues = {
@@ -231,6 +233,12 @@ export function buildSenderWalletDisplayName(
   rowIndex: number,
   locale: AppLocale = 'en',
 ): string {
+  if (isEstablishTrustlinePublishedRow(rowIndex)) {
+    const snap = getEstablishTrustlinePublishedSnapshot(rowIndex);
+    if (snap) {
+      return snap.walletAlias?.trim() || snap.walletAddress;
+    }
+  }
   if (rowIndex === SENDER_WALLET_SECONDARY_PAYROLL_OVERFLOW_INDEX) {
     return 'Payroll Payout Wallet';
   }
@@ -252,6 +260,12 @@ export function isMultiSignRow(rowIndex: number): boolean {
 
 /** 业务类型 / 详情枚举（Wallet Payout / Swap 等）。 */
 export function buildTransferTypeRowValues(rowIndex: number): TransferTypeRowValues {
+  if (isEstablishTrustlinePublishedRow(rowIndex)) {
+    const snap = getEstablishTrustlinePublishedSnapshot(rowIndex);
+    return snap?.entryKind === 'sub-address'
+      ? { value: 'Sub-Address Transfer' }
+      : { value: 'Manual Transfer' };
+  }
   const preset = TRANSFER_TYPE_ROW_PRESETS[rowIndex];
   const values = preset ?? buildRandomTransferTypeRowValues(rowIndex);
   return withSwapCountdownFallback(values, rowIndex);

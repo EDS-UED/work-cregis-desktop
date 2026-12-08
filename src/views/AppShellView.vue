@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, provide, ref, watch } from 'vue';
 import {
   appShellMenuNavigationKey,
   appShellMenuNavigationRegistry,
+  pendingTasksModuleMenuItemOverride,
   type AppShellMenuNavigation,
 } from '@/app/appShellMenuNavigation';
 import {
@@ -242,6 +243,12 @@ watch(activeModuleTitle, () => {
 
 watch(activeModuleTitle, (title) => {
   if (title === 'Tasks') {
+    const pendingMenu = pendingTasksModuleMenuItemOverride.value;
+    if (pendingMenu && isTasksDataListMenuItem(pendingMenu)) {
+      pendingTasksModuleMenuItemOverride.value = null;
+      activeModuleMenuItem.value = pendingMenu as TasksDataListMenuItemLabel;
+      return;
+    }
     activeModuleMenuItem.value = DEFAULT_TASKS_DATA_LIST_MENU_ITEM;
     return;
   }
@@ -318,12 +325,18 @@ function onNavClick(event: MouseEvent) {
   if (englishLabel.trim()) activeNavLabel.value = englishLabel;
 }
 
+function selectAppShellModule(moduleTitle: CregisModuleMenuBusinessTitle) {
+  activeNavLabel.value = moduleTitle;
+  activeModuleTitle.value = moduleTitle;
+}
+
 function selectModuleMenuItem(catalogLabel: string) {
   onModuleMenuItemSelect(catalogLabel);
   syncModuleMenuItemFocus(translateModuleMenu(catalogLabel));
 }
 
 const appShellMenuNavigation: AppShellMenuNavigation = {
+  selectModule: selectAppShellModule,
   selectModuleMenuItem,
 };
 provide(appShellMenuNavigationKey, appShellMenuNavigation);

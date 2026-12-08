@@ -135,6 +135,10 @@ import {
   closeDataListSelectMode,
   openDataListSelectMode,
 } from './shared/dataListSelectMode';
+import {
+  establishTrustlineRecordsRevision,
+  listEstablishTrustlineListRowIndexes,
+} from '@/scenes/shared/stellarXrpl/establishTrustlinePublishedRowData';
 import { useTasksDataListPage } from './useTasksDataListPage';
 import { registerTasksDataListShellApi } from './tasksDataListShellApi';
 import { syncTasksModuleMenuDataVolume } from './tasksModuleMenuDataVolume';
@@ -474,11 +478,19 @@ function showListSuccess(messageKey = 'Success') {
 }
 
 const allRowIndexes = computed(() => {
+  void establishTrustlineRecordsRevision.value;
   const count = Number.parseInt(
     String(customize.dataVolume ?? tasksDataListDefaultRowCount(menuItem.value)),
     10,
   );
-  return Array.from({ length: Math.max(0, count) }, (_, index) => index);
+  const base = Array.from({ length: Math.max(0, count) }, (_, index) => index);
+  const item = menuItem.value;
+  const showTrustlineRows =
+    item === 'Signing'
+    || item === 'All Records'
+    || isSentRequestDataListMenu(item, locale.value);
+  const trustlineIndexes = showTrustlineRows ? listEstablishTrustlineListRowIndexes() : [];
+  return [...trustlineIndexes, ...base];
 });
 
 const approvalFlow = useApprovalFlow({
@@ -784,8 +796,12 @@ watch(isApprovalMenu, (enabled) => {
   }
 });
 
+function shouldRegisterSigningFlow() {
+  return isSigningMenu.value || signingFlow.progressOpen.value;
+}
+
 watch(isSigningMenu, () => {
-  registerSigningFlow(isSigningMenu.value ? signingFlow : null);
+  registerSigningFlow(shouldRegisterSigningFlow() ? signingFlow : null);
   registerSigningBatchFlow(isSigningMenu.value ? signingBatchFlow : null);
   if (!isSigningMenu.value && customize.selectMode) {
     requestCloseDataListSelectMode();
@@ -794,6 +810,15 @@ watch(isSigningMenu, () => {
     setSigningBatchSelectModeActive(false);
   }
 });
+
+watch(
+  () => signingFlow.progressOpen.value,
+  () => {
+    if (!isSigningMenu.value) {
+      registerSigningFlow(shouldRegisterSigningFlow() ? signingFlow : null);
+    }
+  },
+);
 
 watch(
   () => Boolean(isSigningMenu.value && customize.selectMode),
@@ -818,6 +843,13 @@ function refreshListFromToolbar() {
   void nextTick(() => {
     onToolbarActionClick('refresh');
   });
+}
+
+/** 建立信任落点：跳过模拟拉数延迟，且不在「我发起的」自动打开待签名进度（发起方仅看列表）。 */
+function applyEstablishTrustlineSentRequestLanding() {
+  if (listEstablishTrustlineListRowIndexes().length === 0) return;
+  if (!isSentRequestDataListMenu(menuItem.value, locale.value)) return;
+  setContentReady(true);
 }
 
 onMounted(() => {
@@ -851,7 +883,23 @@ onMounted(() => {
     registerRecordDetailFlow(recordDetailFlow, menuItem.value);
   }
   setBatchSigningListRefreshHandler(refreshListFromToolbar);
+  applyEstablishTrustlineSentRequestLanding();
+  if (listEstablishTrustlineListRowIndexes().length > 0) {
+    dataListRemountKey.value += 1;
+    goFirstPage();
+  }
 });
+
+watch(
+  [establishTrustlineRecordsRevision, menuItem],
+  () => {
+    applyEstablishTrustlineSentRequestLanding();
+    if (listEstablishTrustlineListRowIndexes().length > 0) {
+      dataListRemountKey.value += 1;
+      goFirstPage();
+    }
+  },
+);
 
 onBeforeUnmount(() => {
   registerTasksDataListShellApi(null);
@@ -1018,7 +1066,7 @@ function onAmountSort(order: TasksDataListSortOrder | null) {
 }
 
 /** 批处理过滤已在 useTasksDataListPage.sortedDataList 全量应用，勿再滤当前页。 */
-const { contentReady } = useDeferredContentMount();
+const { contentReady, setContentReady } = useDeferredContentMount();
 
 const displayDataList = computed(() => (contentReady.value ? paginatedDataList.value : []));
 

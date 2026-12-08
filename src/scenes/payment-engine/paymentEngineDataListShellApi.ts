@@ -8,6 +8,7 @@ export type PaymentEngineDataListShellApi = {
   showDangerToast: (message: string) => void;
 };
 
+// @state runtime — 宿主注册表
 export const paymentEngineDataListShellApiRegistry =
   shallowRef<PaymentEngineDataListShellApi | null>(null);
 

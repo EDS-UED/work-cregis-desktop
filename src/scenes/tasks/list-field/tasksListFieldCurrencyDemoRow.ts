@@ -17,6 +17,7 @@ import {
   resolveSampleAddressForSymbol,
   sideAddressPoolIndex,
 } from './listFieldCryptoSampleAddresses';
+import { isEstablishTrustlinePublishedRow } from '@/scenes/shared/stellarXrpl/establishTrustlineSigningFlags';
 import { resolveCurrencyRowPreset } from './tasksListFieldCurrencyRowData';
 import {
   tasksDataListShowsAddressBlacklist,
@@ -87,6 +88,10 @@ export function applyCurrencyDemoRowOverrides(
   rowIndex: number,
   menuItem?: string,
 ): Record<string, unknown> {
+  if (isEstablishTrustlinePublishedRow(rowIndex)) {
+    return customize;
+  }
+
   const showBlacklist = tasksDataListShowsAddressBlacklist(menuItem);
 
   if (rowIndex === CURRENCY_DEMO_ROW_FIRST_TO_ALIAS_INDEX) {

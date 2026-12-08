@@ -28,6 +28,7 @@ import {
   signingIdFromRowIndex,
   submitSigningAction,
 } from '@/scenes/tasks/signing/signingStore';
+import { resetEstablishTrustlineSigningRowPublication } from '@/scenes/shared/stellarXrpl/establishTrustlineSigningPublication';
 import { DATA_LIST_SIGNING_ROW_COUNT } from '@/scenes/tasks/tasksDataListPageData';
 import { clearQaLoadingTimeout } from './commonScenarioActions';
 
@@ -35,6 +36,7 @@ import { clearQaLoadingTimeout } from './commonScenarioActions';
 export function resetShellDebugScenarioBaseline() {
   clearQaLoadingTimeout();
   closeAllAnchoredTooltipsForShellDebugScenarioReset();
+  resetEstablishTrustlineSigningRowPublication();
   resetSigningStoreForDemo();
   closeBatchSigningProgress();
   batchSigningStopConfirmOpen.value = false;

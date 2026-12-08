@@ -1,4 +1,5 @@
 import { computed, ref, watch, type Ref } from 'vue';
+import { useDataListPageSizeLevel } from '@/scenes/shared/dataListPageSizePreference';
 import type { DataListBatchActionResult } from '@eds/desktop-components';
 import {
   DATA_LIST_FIGMA_PAGE_SIZE_OPTIONS,
@@ -66,7 +67,7 @@ export function usePaymentEngineDataListPage<T>(options: {
     showBatch: false,
   });
 
-  const settingsLevelIndex = ref(0);
+  const settingsLevelIndex = useDataListPageSizeLevel('payment-engine');
   const settingsJumpValue = ref('');
   const currentPage = ref(1);
   const activeSort = ref<PaymentEngineRecordSortTarget | null>(null);

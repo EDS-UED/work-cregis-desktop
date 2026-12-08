@@ -16,6 +16,10 @@ import {
 import { useAppI18n } from '@/composables/useAppI18n';
 import { useTabContentMotionSwitch } from '@/composables/useTabContentMotionSwitch';
 import type { WaasProjectDepositMode } from '@/scenes/project/types';
+import {
+  projectSettingsScope,
+  useProjectSettingsField,
+} from '@/scenes/project/projectSettingsSessionStore';
 import ProjectSettingsItem from '@/scenes/project/components/ProjectSettingsItem.vue';
 import ProjectSettingsCallbackPanel from '@/scenes/project/components/ProjectSettingsCallbackPanel.vue';
 import ProjectSettingsIpWhitelistPanel from '@/scenes/project/components/ProjectSettingsIpWhitelistPanel.vue';
@@ -89,7 +93,8 @@ const showGenerateSubAddressInterface = computed(
 
 const tabIndex = ref(0);
 const scrollBodyRef = ref<HTMLElement | null>(null);
-const projectEnabled = ref(false);
+const settingsScope = computed(() => projectSettingsScope(props.tabPreset, props.projectName));
+const projectEnabled = useProjectSettingsField(() => settingsScope.value, 'enabled', false);
 
 const {
   displayedTabIndex,
@@ -361,11 +366,14 @@ const comboPageConfirmLabel = computed(() =>
             </div>
 
             <div v-else-if="activeTabKey === 'callback-settings'" :class="sharedStyles.tabPanel">
-              <ProjectSettingsCallbackPanel />
+              <ProjectSettingsCallbackPanel :settings-scope="settingsScope" />
             </div>
 
             <div v-else-if="activeTabKey === 'notification'" :class="sharedStyles.tabPanel">
-              <ProjectSettingsNotificationPanel :tab-preset="tabPreset" />
+              <ProjectSettingsNotificationPanel
+                :tab-preset="tabPreset"
+                :settings-scope="settingsScope"
+              />
             </div>
 
             <div
@@ -375,7 +383,7 @@ const comboPageConfirmLabel = computed(() =>
               "
               :class="sharedStyles.tabPanel"
             >
-              <ProjectSettingsReceivingTransferPanel />
+              <ProjectSettingsReceivingTransferPanel :settings-scope="settingsScope" />
             </div>
 
             <div v-else-if="activeTabKey === 'merchant'" :class="sharedStyles.tabPanel">

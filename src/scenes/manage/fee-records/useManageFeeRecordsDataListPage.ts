@@ -1,4 +1,5 @@
 import { computed, ref, watch, type Ref } from 'vue';
+import { useDataListPageSizeLevel } from '@/scenes/shared/dataListPageSizePreference';
 import {
   DATA_LIST_FIGMA_PAGE_SIZE_OPTIONS,
   DATA_LIST_FIGMA_PAGINER,
@@ -42,7 +43,7 @@ export function useManageFeeRecordsDataListPage(options?: {
     loading: false,
   });
 
-  const settingsLevelIndex = ref(0);
+  const settingsLevelIndex = useDataListPageSizeLevel('manage.fee-records');
   const settingsJumpValue = ref('');
   const currentPage = ref(1);
   const timeSortOrder = ref<TasksDataListSortOrder | ''>('');

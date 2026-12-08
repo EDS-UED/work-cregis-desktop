@@ -6,9 +6,12 @@ const APP_END_FEEDBACK_VISIBLE_MS = 2500;
 /** overlay 内 EgPopup 卸净后再展示；超时兜底，避免永久不显示。 */
 const APP_END_FEEDBACK_AFTER_OVERLAY_MAX_WAIT_MS = 480;
 
+// @state runtime — 成功反馈播放态
 const visible = ref(false);
+// @state runtime — 成功反馈播放态
 const feedbackKey = ref(0);
 /** i18n catalog key；展示文案由 AppEndFeedbackHost 内 `ui()` 解析。 */
+// @state runtime — 成功反馈播放态
 const messageKey = ref('Success');
 
 let hideTimer: ReturnType<typeof setTimeout> | undefined;

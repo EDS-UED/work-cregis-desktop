@@ -3,7 +3,9 @@ import { showAppEndFeedback } from '@/composables/appEndFeedback';
 
 const REFRESH_FUNDS_VISIBLE_MS = 2000;
 
+// @state runtime — 刷新动画进行态
 const refreshingRowIds = ref<ReadonlySet<string>>(new Set());
+// @state runtime — 刷新动画进行态
 const rowTimers = new Map<string, ReturnType<typeof setTimeout>>();
 
 function setRefreshingRow(rowId: string, active: boolean) {

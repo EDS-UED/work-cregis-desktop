@@ -15,6 +15,10 @@ import {
   type CryptoName,
 } from '@eds/desktop-components';
 import StellarXrplTrustlineSkidPanel from '@/scenes/shared/stellarXrpl/StellarXrplTrustlineSkidPanel.vue';
+import {
+  requestEstablishTrustline,
+  resetEstablishTrustlineGateBaseline,
+} from '@/scenes/shared/stellarXrpl/establishTrustlineGate';
 import { useStellarXrplTrustlineSkidHost } from '@/scenes/shared/stellarXrpl/useStellarXrplTrustlineSkidHost';
 import {
   buildWalletSendNetworkTooltipOptions,
@@ -237,7 +241,7 @@ function onEstablishTrustlineFromReceive() {
   const address = depositAddress.value?.trim();
   if (!context || !address || !showAddressTrustlineMissingTag.value) return;
   closeAllAnchoredTooltips();
-  stellarXrplFlow.openTrustline({
+  requestEstablishTrustline({
     rowId: `wallet-receive:${address}`,
     address,
     context,
@@ -279,6 +283,7 @@ function applyReceivePrefill(prefill: WalletReceivePrefill) {
 }
 
 function resetWalletReceiveQaBaseline() {
+  resetEstablishTrustlineGateBaseline();
   closeStellarTrustlineSkid();
   stellarXrplFlow.clearSession();
   receivePrefillSnapshot.value = null;
@@ -495,7 +500,7 @@ onBeforeUnmount(() => {
                             v-else-if="showAddressTrustlineMissingTag"
                             :class="styles.addressTrustlineTag"
                             family="system"
-                            system-type="gray"
+                            system-type="stroke-subtle"
                             size="sm"
                           >
                             {{ ui('Trustline Not Established') }}

@@ -1,4 +1,5 @@
 import { computed, ref } from 'vue';
+import { flushUserCreatedDataSync } from '@/utils/appUserCreatedDataSync';
 import {
   closeAllAnchoredTooltips,
   cregisModuleMenuTitleFlotationItems,
@@ -89,9 +90,13 @@ const DEMO_WAAS_PROJECTS: WaasProject[] = [
   },
 ];
 
+// @state user-data project.waas-user-projects
 const projects = ref<WaasProject[]>([...DEMO_WAAS_PROJECTS]);
+// @state user-data project.waas-user-projects
 const selectedProjectId = ref<string | null>(DEMO_WAAS_PROJECTS[0]!.id);
+// @state runtime — 壳视图导航态
 const shellView = ref<ProjectShellView>('content');
+// @state runtime — 壳视图导航态
 const createReturnView = ref<WaasCreateReturnView>('content');
 
 const selectedProject = computed(() =>
@@ -158,23 +163,65 @@ function createProject(input: {
   projects.value = [...projects.value, project];
   selectedProjectId.value = project.id;
   shellView.value = 'content';
+  flushUserCreatedDataSync();
 }
 
 function selectProject(projectId: string) {
   if (!projects.value.some((project) => project.id === projectId)) return;
   selectedProjectId.value = projectId;
+  flushUserCreatedDataSync();
 }
 
 function selectProjectByFlotationIndex(index: number) {
   const project = projects.value[index];
   if (!project) return;
   selectedProjectId.value = project.id;
+  flushUserCreatedDataSync();
 }
 
-export function resetWaasProjectsForDemo() {
+export function isUserCreatedWaasProjectId(id: string): boolean {
+  return id.startsWith('project-');
+}
+
+export type WaasUserProjectsPersistedState = {
+  userProjects: WaasProject[];
+  /** 当前项目（含演示项目）；等于默认首个演示项目时为 null。 */
+  selectedProjectId: string | null;
+};
+
+export function exportWaasUserCreatedProjectsState(): WaasUserProjectsPersistedState {
+  const userProjects = projects.value.filter((project) => isUserCreatedWaasProjectId(project.id));
+  const selected =
+    selectedProjectId.value && selectedProjectId.value !== DEMO_WAAS_PROJECTS[0]!.id
+      ? selectedProjectId.value
+      : null;
+  return { userProjects, selectedProjectId: selected };
+}
+
+export function importWaasUserCreatedProjectsState(
+  state: (WaasUserProjectsPersistedState & { selectedUserProjectId?: string | null }) | undefined,
+) {
+  const userProjects =
+    state?.userProjects?.filter((project) => isUserCreatedWaasProjectId(project.id)) ?? [];
+  projects.value = [...DEMO_WAAS_PROJECTS, ...userProjects];
+  const savedSelection = state?.selectedProjectId ?? state?.selectedUserProjectId;
+  if (savedSelection && projects.value.some((project) => project.id === savedSelection)) {
+    selectedProjectId.value = savedSelection;
+  } else if (!projects.value.some((project) => project.id === selectedProjectId.value)) {
+    selectedProjectId.value = DEMO_WAAS_PROJECTS[0]!.id;
+  }
+  syncShellViewFromProjects();
+}
+
+export function clearWaasUserCreatedProjects() {
   projects.value = [...DEMO_WAAS_PROJECTS];
   selectedProjectId.value = DEMO_WAAS_PROJECTS[0]!.id;
   shellView.value = 'content';
+}
+
+export function resetWaasProjectsForDemo() {
+  clearWaasUserCreatedProjects();
+  flushUserCreatedDataSync();
 }
 
 export function clearWaasProjectsForQa() {

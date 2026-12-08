@@ -20,7 +20,7 @@ export function resetWalletReceiveQaBaseline() {
   walletReceiveQaApiRegistry.value?.resetWalletReceiveQaBaseline();
 }
 
-async function withWalletReceivePage(apply: () => void | Promise<void>) {
+export async function withWalletReceivePage(apply: () => void | Promise<void>) {
   resetWalletReceiveQaBaseline();
   navigateToWalletReceive();
   const api = await waitForShellDebugRegistry(walletReceiveQaApiRegistry);

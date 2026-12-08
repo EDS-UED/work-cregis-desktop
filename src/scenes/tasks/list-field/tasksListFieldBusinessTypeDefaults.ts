@@ -9,6 +9,8 @@ import {
 } from './listFieldCurrencyTagCustomize';
 import { buildTasksListFieldCurrencyCustomize } from './tasksListFieldCurrencyDefaults';
 import type { AppLocale } from '@/composables/useAppLocale';
+import { getEstablishTrustlinePublishedSnapshot } from '@/scenes/shared/stellarXrpl/establishTrustlinePublishedRowData';
+import { isEstablishTrustlinePublishedRow } from '@/scenes/shared/stellarXrpl/establishTrustlineSigningFlags';
 import { buildPayoutWalletsColumnValues, buildSenderWalletDisplayName } from './tasksListFieldBusinessTypeRowData';
 
 /** 第 2 条（0-based index 1）：发送方展示 1 个自定义 Tag（Coinbase）。 */
@@ -56,11 +58,16 @@ export function buildTasksListFieldBusinessTypeCustomize(
     );
     const wallet = buildPayoutWalletsColumnValues(rowIndex);
     const fromAddress = buildCurrencySideAddressData('from', currencyCustomize);
+    const trustlineSnap = isEstablishTrustlinePublishedRow(rowIndex)
+      ? getEstablishTrustlinePublishedSnapshot(rowIndex)
+      : null;
 
     Object.assign(customize, currencyCustomize, {
       minWidth: customize.minWidth,
-      address: fromAddress.address,
-      addressSecondaryText: buildSenderWalletDisplayName(rowIndex, locale),
+      address: trustlineSnap?.walletAddress ?? fromAddress.address,
+      addressSecondaryText: trustlineSnap
+        ? (trustlineSnap.walletAlias?.trim() ?? '')
+        : buildSenderWalletDisplayName(rowIndex, locale),
       showRowTag: wallet.rightLabel === 'Multi-Sign',
       rightLabel: wallet.rightLabel,
       rowTagSystemType: 'gray',

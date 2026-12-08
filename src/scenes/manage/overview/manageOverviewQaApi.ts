@@ -19,4 +19,5 @@ export type ManageOverviewQaApi = {
   closeOverviewSkid: () => void;
 };
 
+// @state runtime — 宿主注册表
 export const manageOverviewQaApiRegistry = shallowRef<ManageOverviewQaApi | null>(null);

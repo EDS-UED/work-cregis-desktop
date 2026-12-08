@@ -1,18 +1,40 @@
 import { ref } from 'vue';
+import {
+  getEstablishTrustlineRecordByApprovalId,
+  getEstablishTrustlineRecordByListRowIndex,
+} from '@/scenes/shared/stellarXrpl/establishTrustlinePublishedRowData';
+import { isEstablishTrustlinePublishedRow } from '@/scenes/shared/stellarXrpl/establishTrustlineSigningFlags';
 import type { ApprovalDetail, ApprovalStatus } from './types';
+import { flushUserCreatedDataSync } from '@/utils/appUserCreatedDataSync';
 import { buildMockDetailProgressFields } from '../shared/buildMockDetailProgressFields';
 import { buildApprovalDetailRowFields } from './buildApprovalDetailRowFields';
 
 const MOCK_PASSWORD = '111111';
 
+// @state user-data tasks.approval
 export const approvalStoreRevision = ref(0);
+
+export function isUserCreatedApprovalId(id: string): boolean {
+  return id.startsWith('APR-T-');
+}
+
+function isPersistedApprovalEntry(entry: StoreEntry): boolean {
+  return (
+    isUserCreatedApprovalId(entry.id)
+    || entry.status !== 'pending'
+    || entry.processedAt != null
+    || entry.version > 1
+  );
+}
 
 function touchApprovalStore() {
   approvalStoreRevision.value += 1;
+  flushUserCreatedDataSync();
 }
 
 type StoreEntry = ApprovalDetail & { processedAt?: number };
 
+// @state user-data tasks.approval
 const entries = new Map<string, StoreEntry>();
 
 function buildCustomDetailFields(rowIndex: number) {
@@ -63,10 +85,14 @@ function ensureEntry(
 }
 
 export function approvalIdFromRowIndex(index: number): string {
+  const trustline = getEstablishTrustlineRecordByListRowIndex(index);
+  if (trustline) return trustline.approvalId;
   return `APR-${String(index + 1).padStart(6, '0')}`;
 }
 
 export function parseRowIndexFromApprovalId(id: string): number {
+  const trustline = getEstablishTrustlineRecordByApprovalId(id);
+  if (trustline) return trustline.listRowIndex;
   const match = /^APR-(\d+)$/.exec(id);
   if (!match) return 0;
   return Math.max(0, Number.parseInt(match[1], 10) - 1);
@@ -74,6 +100,7 @@ export function parseRowIndexFromApprovalId(id: string): number {
 
 export function listPendingApprovalIds(allRowIndexes: number[]): string[] {
   return allRowIndexes
+    .filter((index) => !isEstablishTrustlinePublishedRow(index))
     .map((index) => approvalIdFromRowIndex(index))
     .filter((id) => {
       const entry = entries.get(id);
@@ -148,8 +175,48 @@ export function submitBatchApprovalAction(
   return { ok: true, processedIds };
 }
 
+export function exportPersistedApprovalEntries(): StoreEntry[] {
+  return [...entries.values()].filter(isPersistedApprovalEntry);
+}
+
+export function importPersistedApprovalEntries(list: StoreEntry[]) {
+  for (const id of [...entries.keys()]) {
+    if (isPersistedApprovalEntry(entries.get(id)!)) {
+      entries.delete(id);
+    }
+  }
+  for (const entry of list) {
+    if (entry?.id) {
+      entries.set(entry.id, { ...entry });
+    }
+  }
+  approvalStoreRevision.value += 1;
+}
+
+export function clearPersistedApprovalEntriesInMemory() {
+  for (const id of [...entries.keys()]) {
+    const entry = entries.get(id);
+    if (entry && isPersistedApprovalEntry(entry)) {
+      entries.delete(id);
+    }
+  }
+  approvalStoreRevision.value += 1;
+}
+
 export function resetApprovalStoreForDemo() {
   entries.clear();
+  approvalStoreRevision.value += 1;
+  flushUserCreatedDataSync();
+}
+
+/** 建立资产信任 · 我发起的待审批条目。 */
+export function registerEstablishTrustlineApprovalEntry(
+  approvalId: string,
+  listRowIndex: number,
+) {
+  const entry = ensureEntry(approvalId, listRowIndex, 'Sent Request');
+  entry.status = 'pending';
+  entry.processedAt = undefined;
   touchApprovalStore();
 }
 

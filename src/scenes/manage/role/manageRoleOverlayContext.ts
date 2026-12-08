@@ -21,6 +21,7 @@ export type ManageRoleOverlaySurface = {
   onVerifyClosed: () => void;
 };
 
+// @state runtime — 宿主注册表
 export const manageRoleOverlayRegistry = shallowRef<ManageRoleOverlaySurface | null>(null);
 
 export function registerManageRoleOverlay(surface: ManageRoleOverlaySurface | null) {

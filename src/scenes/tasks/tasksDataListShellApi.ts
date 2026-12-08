@@ -11,6 +11,7 @@ export type TasksDataListShellApi = {
   showSuccessFeedback: (messageKey: string) => void;
 };
 
+// @state runtime — 宿主注册表
 export const tasksDataListShellApiRegistry = shallowRef<TasksDataListShellApi | null>(null);
 
 export function registerTasksDataListShellApi(api: TasksDataListShellApi | null) {

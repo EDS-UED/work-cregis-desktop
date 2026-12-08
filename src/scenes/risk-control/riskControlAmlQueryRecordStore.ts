@@ -1,4 +1,5 @@
 import { ref } from 'vue';
+import { flushUserCreatedDataSync } from '@/utils/appUserCreatedDataSync';
 import { paymentEngineDetailFlowRegistry } from '@/scenes/payment-engine/paymentEngineDetailFlowContext';
 import type { PaymentEngineRecordRow } from '@/scenes/payment-engine/paymentEngineRecordConfigs';
 
@@ -15,6 +16,21 @@ export const riskControlAmlQueryRecordPatchesRef = ref<
 
 export function clearAmlQueryRecordPatches() {
   riskControlAmlQueryRecordPatchesRef.value = {};
+}
+
+export function exportRiskControlAmlQueryPatches() {
+  return { ...riskControlAmlQueryRecordPatchesRef.value };
+}
+
+export function importRiskControlAmlQueryPatches(
+  patches: Record<string, Partial<PaymentEngineRecordRow>> | undefined,
+) {
+  riskControlAmlQueryRecordPatchesRef.value =
+    patches && typeof patches === 'object' ? { ...patches } : {};
+}
+
+export function clearRiskControlAmlQueryPatches() {
+  clearAmlQueryRecordPatches();
 }
 
 export function mergeAmlQueryRecordPatch(row: PaymentEngineRecordRow): PaymentEngineRecordRow {
@@ -92,6 +108,7 @@ export function applyAmlManualReviewOutcome(
     },
   };
   syncDetailRowPatch(recordId);
+  flushUserCreatedDataSync();
 }
 
 export function applyAmlExceptionHandlingOutcome(
@@ -114,4 +131,5 @@ export function applyAmlExceptionHandlingOutcome(
   };
 
   syncDetailRowPatch(recordId);
+  flushUserCreatedDataSync();
 }

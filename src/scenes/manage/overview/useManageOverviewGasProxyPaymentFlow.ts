@@ -2,6 +2,7 @@ import { ref, type Ref } from 'vue';
 import { closeAllAnchoredTooltips } from '@eds/desktop-components';
 import { showAppEndFeedbackAfterOverlay } from '@/composables/appEndFeedback';
 import type { OverviewGasRechargeAccountKey } from './overviewRechargeSkidData';
+import { setGasProxyPaymentForAccount } from './manageOverviewSessionStore';
 
 const MOCK_TRADE_PASSWORD = '111111';
 
@@ -81,10 +82,7 @@ export function useManageOverviewGasProxyPaymentFlow(
 
     if (!accepted || !accountKey) return;
 
-    context.gasProxyPaymentByKey.value = {
-      ...context.gasProxyPaymentByKey.value,
-      [accountKey]: next,
-    };
+    setGasProxyPaymentForAccount(accountKey, next);
     showAppEndFeedbackAfterOverlay();
   }
 

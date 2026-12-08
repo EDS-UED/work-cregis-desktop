@@ -4,6 +4,8 @@ import {
   formatGroupedDecimalAmount,
   formatUsdFiatFixed2Decimals,
 } from '@/utils/formatGroupedDisplay';
+import { establishTrustlinePublishedAmountRowValues } from '@/scenes/shared/stellarXrpl/establishTrustlinePublishedRowData';
+import { isEstablishTrustlinePublishedRow } from '@/scenes/shared/stellarXrpl/establishTrustlineSigningFlags';
 import { resolveSigningStellarXrplDemoAmount } from '../signing/signingStellarXrplDemoRows';
 import { tasksDataListUsesStellarXrplDemoRows } from '../tasksDataListPageData';
 import { resolveCurrencySymbolForRow } from './tasksListFieldCurrencyRowData';
@@ -135,6 +137,11 @@ export function buildAmountRowValues(
   rowIndex: number,
   menuItem?: string,
 ): AmountRowValues {
+  if (isEstablishTrustlinePublishedRow(rowIndex)) {
+    const published = establishTrustlinePublishedAmountRowValues(rowIndex);
+    if (published) return published;
+  }
+
   const cryptoSymbol = resolveCurrencySymbolForRow(rowIndex, menuItem);
   const preset = getAmountRowPreset(rowIndex);
 

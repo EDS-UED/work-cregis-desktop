@@ -1,3 +1,5 @@
+import { establishTrustlinePublishedApplicationTimeForRow } from '@/scenes/shared/stellarXrpl/establishTrustlinePublishedRowData';
+import { isEstablishTrustlinePublishedRow } from '@/scenes/shared/stellarXrpl/establishTrustlineSigningFlags';
 import {
   buildTransferTypeRowValues,
   type TransferTypeRowValues,
@@ -33,6 +35,10 @@ function seededFraction(rowIndex: number, salt: number): number {
 }
 
 export function buildApplicationTimeSecondaryValue(rowIndex: number): string {
+  if (isEstablishTrustlinePublishedRow(rowIndex)) {
+    const publishedTime = establishTrustlinePublishedApplicationTimeForRow(rowIndex);
+    if (publishedTime) return publishedTime;
+  }
   const preset = APPLICATION_TIME_ROW_PRESETS[rowIndex];
   if (preset) return preset;
 
@@ -66,6 +72,9 @@ function resolveBusinessTypeSecondaryKey(transfer: TransferTypeRowValues): strin
   }
   if (transfer.value === 'Remittance') {
     return BUSINESS_TYPE_SECONDARY_LABEL_KEYS.memberWalletRemittance;
+  }
+  if (transfer.value === 'Establish Trustline') {
+    return 'Business Type Establish Trustline';
   }
   return transfer.value;
 }

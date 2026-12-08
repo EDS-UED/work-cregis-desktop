@@ -134,6 +134,7 @@ export const BATCH_INELIGIBLE_REASON_ORDER: readonly BatchIneligibleReason[] = [
   'insufficient-miner-fee',
 ];
 
+// @state runtime — 派生只读查找表
 const ineligibleReasonOrderIndex = new Map(
   BATCH_INELIGIBLE_REASON_ORDER.map((reason, index) => [reason, index]),
 );

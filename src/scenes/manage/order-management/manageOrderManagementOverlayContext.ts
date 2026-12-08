@@ -6,6 +6,7 @@ export type ManageOrderManagementOverlaySurface = {
   detailRow: Ref<OrderManagementRow | null>;
 };
 
+// @state runtime — 宿主注册表
 export const manageOrderManagementOverlayRegistry =
   shallowRef<ManageOrderManagementOverlaySurface | null>(null);
 

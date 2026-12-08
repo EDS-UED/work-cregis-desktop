@@ -14,6 +14,7 @@ import type {
   SigningBatchRowModel,
 } from './types';
 
+// @state runtime — 进行中批签任务（结果落 tasks.signing）
 const activeTask = ref<BatchSigningTask | null>(null);
 const rowTimers: ReturnType<typeof setTimeout>[] = [];
 
