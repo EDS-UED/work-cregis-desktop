@@ -68,8 +68,16 @@ Ruleset 已配置（2026-12-08）：`work-main`、`work-yang`、`work-jojo`（�
 ## 5. Pages
 
 - Workflow：`.github/workflows/deploy-pages.yml`
-- 触发：`push` 到 **`main`** / **`yang`** 或 `workflow_dispatch`（同一 Pages URL，**后推的分支覆盖**）
+- 触发：`push` 到 **`main`** / **`yang`** 或 `workflow_dispatch`（同一 Pages URL，**后完成 deploy 的分支覆盖**）
+- **Environment `github-pages`**：Deployment branches 必须同时允许 **`main`** 与 **`yang`**。仅 `main` 时 yang 会出现 build 绿、deploy 红（无 job steps）。
+- **Concurrency**：`pages-${{ github.ref_name }}`，避免 main/yang 互相 `cancel-in-progress` 截断 deploy。
+- `main` orphan 单提交 / `yang`「开始新的工作流」不影响 Pages（按触发 ref 的当前树构建）。
 - 本地验 UI：`pnpm dev`（4173）；**禁**用 4174 当日常门禁
+- 仓库 API 自检（维护者）：
+  ```bash
+  gh api repos/EDS-UED/work-cregis-desktop/environments/github-pages/deployment-branch-policies
+  # 应同时含 name=main 与 name=yang
+  ```
 
 ## 6. 合并 / 推前校验
 

@@ -200,7 +200,19 @@ UI 改后 `pnpm dev` HMR；**禁**只 build 不 dev。EDS 走 alias，勿改 dis
 
 ### 2.4 Git · 分支 · 双仓 · Pages
 
-人工详案：[`docs/git-branch-workflow.md`](../docs/git-branch-workflow.md)。**无 EAS**；`main` push 触发 **Deploy to GitHub Pages**（`.github/workflows/deploy-pages.yml`）。
+人工详案：[`docs/git-branch-workflow.md`](../docs/git-branch-workflow.md)。**无 EAS**；**`main` / `yang` push** 均触发 **Deploy to GitHub Pages**（`.github/workflows/deploy-pages.yml`）；同一预览 URL，**后完成 deploy 的分支覆盖**（日常以 **yang** 为准，定版推 **main** 后确认 main run 绿）。
+
+**Pages 门禁（缺一即 yang/main 仅 build 成功、deploy 红）**
+
+| 项 | 要求 |
+|---|---|
+| Workflow 触发 | `push` → `main` / `yang`；`workflow_dispatch` 可手动补发 |
+| Environment `github-pages` · Deployment branches | **须含 `main` 与 `yang`**（Settings → Environments → github-pages → Deployment branches）；曾仅 `main` 会导致 **yang deploy 空失败** |
+| Concurrency | `pages-${{ github.ref_name }}` — **禁止** `group: pages` 单组（main/yang 互相 cancel，deploy 被截断） |
+| eds pin | `deploy-pages.yml` 内 `EDS-UED/eds-desktop` `ref` = 远程 eds `main` HEAD；改 pin 后本地 `node scripts/verify-pages-eds-pin.mjs` |
+| 推 / 合并后 | 交付块写明 **触发分支** 的 Deploy to GitHub Pages **build + deploy** 均绿（不仅 build） |
+
+**main / yang 与历史形态**：`main` = 版本存档（可 orphan 单提交 + tag，如 `3.10.0`）；`yang` = 维护者工作台（可重置为 orphan「开始新的工作流」）。**与 Pages 无冲突** — CI 只 checkout 触发 ref 当前树，不依赖共同祖先。
 
 #### 三分支
 
