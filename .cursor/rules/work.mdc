@@ -212,7 +212,7 @@ UI 改后 `pnpm dev` HMR；**禁**只 build 不 dev。EDS 走 alias，勿改 dis
 | eds pin | `deploy-pages.yml` 内 `EDS-UED/eds-desktop` `ref` = 远程 eds `main` HEAD；改 pin 后本地 `node scripts/verify-pages-eds-pin.mjs` |
 | 推 / 合并后 | 交付块写明 **触发分支** 的 Deploy to GitHub Pages **build + deploy** 均绿（不仅 build） |
 
-**main / yang 与历史形态**：`main` = 版本存档（可 orphan 单提交 + tag，如 `3.10.0`）；`yang` = 维护者工作台（可重置为 orphan「开始新的工作流」）。**与 Pages 无冲突** — CI 只 checkout 触发 ref 当前树，不依赖共同祖先。
+**main / yang 与历史形态**：`main` = 版本存档线（自 `040fda7` 起 **在 main 上叠快照提交**，整树 = 当时 `yang` + eds pin；**禁**每次 orphan 覆盖 main）；`yang` = 维护者工作台（可 orphan「开始新的工作流」）。细则 [`docs/git-branch-workflow.md`](../docs/git-branch-workflow.md) §1。**与 Pages 无冲突** — CI 只 checkout 触发 ref 当前树。
 
 #### 三分支
 
