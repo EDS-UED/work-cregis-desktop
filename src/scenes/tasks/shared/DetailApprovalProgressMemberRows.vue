@@ -82,7 +82,7 @@ function memberDisplayName(member: ApprovalProgressMember): string {
         </time>
       </div>
       <p v-if="member.remark" :class="styles.memberRemark">
-        {{ ui(member.remark) }}
+        {{ member.remark }}
       </p>
     </li>
   </ul>

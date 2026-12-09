@@ -12,6 +12,7 @@ import { isWalletSendPublishedRow } from '@/scenes/wallet/walletSendPublishedFla
 import type { ApprovalDetail, ApprovalStatus } from './types';
 import { flushUserCreatedDataSync } from '@/utils/appUserCreatedDataSync';
 import { buildMockDetailProgressFields } from '../shared/buildMockDetailProgressFields';
+import { applyApprovalProgressActionRemark } from '../shared/detailProgressActionRemark';
 import { buildApprovalDetailRowFields } from './buildApprovalDetailRowFields';
 
 const MOCK_PASSWORD = '111111';
@@ -37,7 +38,11 @@ function touchApprovalStore() {
   flushUserCreatedDataSync();
 }
 
-type StoreEntry = ApprovalDetail & { processedAt?: number };
+type StoreEntry = ApprovalDetail & {
+  processedAt?: number;
+  /** 用户审批/驳回后保留进度与成员备注，勿用种子 mock 覆盖。 */
+  progressTouched?: boolean;
+};
 
 // @state user-data tasks.approval
 const entries = new Map<string, StoreEntry>();
@@ -65,13 +70,15 @@ function syncDetailFromRow(
   menuItem = 'Approval',
 ) {
   Object.assign(entry, buildApprovalDetailRowFields(rowIndex, menuItem));
-  Object.assign(
-    entry,
-    buildMockDetailProgressFields(rowIndex, {
-      initiatorNote: 'Please approve before cutoff.',
-      scenario: 'approval-workflow',
-    }),
-  );
+  if (!entry.progressTouched) {
+    Object.assign(
+      entry,
+      buildMockDetailProgressFields(rowIndex, {
+        initiatorNote: 'Please approve before cutoff.',
+        scenario: 'approval-workflow',
+      }),
+    );
+  }
 }
 
 function ensureEntry(
@@ -150,6 +157,7 @@ export function submitApprovalAction(
   rowIndex: number,
   action: 'pass' | 'reject',
   password: string,
+  remark?: string,
 ): { ok: true } | { ok: false; reason: 'processed' | 'invalid-password' } {
   const entry = ensureEntry(id, rowIndex);
   if (entry.status !== 'pending') {
@@ -158,6 +166,8 @@ export function submitApprovalAction(
   if (password !== MOCK_PASSWORD) {
     return { ok: false, reason: 'invalid-password' };
   }
+  applyApprovalProgressActionRemark(entry, action, remark);
+  entry.progressTouched = true;
   entry.status = action === 'pass' ? 'approved' : 'rejected';
   entry.version += 1;
   entry.processedAt = Date.now();
@@ -169,6 +179,7 @@ export function submitBatchApprovalAction(
   ids: string[],
   action: 'pass' | 'reject',
   password: string,
+  remark?: string,
 ): { ok: true; processedIds: string[] } | { ok: false; reason: 'processed' | 'invalid-password' } {
   if (password !== MOCK_PASSWORD) {
     return { ok: false, reason: 'invalid-password' };
@@ -184,6 +195,8 @@ export function submitBatchApprovalAction(
   for (const id of ids) {
     const rowIndex = parseRowIndexFromApprovalId(id);
     const entry = entries.get(id)!;
+    applyApprovalProgressActionRemark(entry, action, remark);
+    entry.progressTouched = true;
     entry.status = action === 'pass' ? 'approved' : 'rejected';
     entry.version += 1;
     entry.processedAt = Date.now();

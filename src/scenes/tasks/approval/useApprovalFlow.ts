@@ -80,6 +80,7 @@ export function useApprovalFlow(options: {
 
   function loadDetail(id: string) {
     const rowIndex = parseRowIndexFromApprovalId(id);
+    remark.value = '';
     detail.value = getApprovalDetail(id, rowIndex);
     currentApprovalId.value = id;
   }
@@ -166,7 +167,12 @@ export function useApprovalFlow(options: {
     if (!action) return false;
 
     if (batchMode.value) {
-      const result = submitBatchApprovalAction(batchSelectedIds.value, action, password);
+      const result = submitBatchApprovalAction(
+        batchSelectedIds.value,
+        action,
+        password,
+        remark.value,
+      );
       if (!result.ok) {
         if (result.reason === 'processed') showProcessedError();
         return false;
@@ -181,7 +187,13 @@ export function useApprovalFlow(options: {
 
     if (!currentApprovalId.value) return false;
     const rowIndex = parseRowIndexFromApprovalId(currentApprovalId.value);
-    const result = submitApprovalAction(currentApprovalId.value, rowIndex, action, password);
+    const result = submitApprovalAction(
+      currentApprovalId.value,
+      rowIndex,
+      action,
+      password,
+      remark.value,
+    );
     if (!result.ok) {
       if (result.reason === 'processed') showProcessedError();
       return false;

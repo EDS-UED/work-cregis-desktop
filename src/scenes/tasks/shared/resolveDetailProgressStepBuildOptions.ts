@@ -7,6 +7,7 @@ export function resolveDetailProgressStepBuildOptions(input: {
   progressListStatusLabel?: string;
   thresholdSubtitle?: string;
   amlRiskDemoRow?: boolean;
+  allowDemoApprovalRemarks?: boolean;
 }): BuildDetailApprovalProgressOptions {
   if (input.amlRiskDemoRow) {
     return {
@@ -23,5 +24,6 @@ export function resolveDetailProgressStepBuildOptions(input: {
       ? (input.progressListStatusLabel ?? input.listStatusLabel)
       : undefined,
     applyFirstApprovalNodePendingDemo: !input.readOnly,
+    allowDemoApprovalRemarks: input.allowDemoApprovalRemarks,
   };
 }

@@ -39,6 +39,10 @@ import {
 import SigningAddressRiskAlertPopup from '../signing/SigningAddressRiskAlertPopup.vue';
 import TasksDetailEmptyReceiverValue from '../shared/TasksDetailEmptyReceiverValue.vue';
 import { tasksPublishedDetailUsesEmptyReceiver } from '../shared/tasksPublishedDetailPresentation';
+import {
+  detailHasUserProgressSnapshot,
+  withPendingApprovalActorRemarkPreview,
+} from '../shared/detailProgressActionRemark';
 
 const props = withDefaults(
   defineProps<{
@@ -57,12 +61,14 @@ const props = withDefaults(
   progressListStatusKind?: TagStatus;
   recordMenuItem?: string;
   showWithdrawAction?: boolean;
+  remark?: string;
   onRemarkBeforeOpen?: () => void | Promise<void>;
   }>(),
   {
     shellSuspended: false,
     readOnly: false,
     showWithdrawAction: false,
+    remark: '',
   },
 );
 
@@ -77,6 +83,7 @@ const emit = defineEmits<{
   rejectConfirm: [];
   withdrawRequest: [];
   'view-more': [side: 'sender' | 'receiver'];
+  'update:remark': [value: string];
 }>();
 
 const { ui, locale } = useAppI18n();
@@ -200,21 +207,33 @@ const sections = computed(() => {
     translate: ui,
   });
 });
-const progressSteps = computed(() => {
-  if (!props.detail) return [];
+const detailForProgress = computed(() => {
+  if (!props.detail) return null;
+  if (props.readOnly) return props.detail;
+  return withPendingApprovalActorRemarkPreview(props.detail, props.remark);
+});
 
-  const thresholdSubtitle = props.detail.signingThreshold
+const progressSteps = computed(() => {
+  const detail = detailForProgress.value;
+  if (!detail) return [];
+
+  const thresholdSubtitle = detail.signingThreshold
     ? `${ui('Signing threshold')}: ${signingThresholdDisplay.value}`
     : undefined;
 
+  const actorRemarkDraft = props.remark?.trim();
+  const allowDemoApprovalRemarks =
+    !detailHasUserProgressSnapshot(detail) && !actorRemarkDraft;
+
   return buildDetailApprovalProgressSteps(
-    props.detail,
+    detail,
     resolveDetailProgressStepBuildOptions({
       readOnly: props.readOnly,
       listStatusLabel: props.listStatusLabel,
       progressListStatusLabel: props.progressListStatusLabel,
       thresholdSubtitle,
-      amlRiskDemoRow: isTaskAmlRiskDemoRowIndex(parseRowIndexFromApprovalId(props.detail.id)),
+      amlRiskDemoRow: isTaskAmlRiskDemoRowIndex(parseRowIndexFromApprovalId(detail.id)),
+      allowDemoApprovalRemarks,
     }),
   );
 });
@@ -336,7 +355,11 @@ function onDetailClose() {
       <template v-if="showDetailToolbar" #toolbar>
         <DetailToolbarSlot :show-toolbar-nav="false" toolbar-divider-pinned>
           <template v-if="resolvedShowWithdrawAction || !readOnly" #leading>
-            <DetailToolbarRemarkTrigger :page-key="detail?.id" />
+            <DetailToolbarRemarkTrigger
+              :page-key="detail?.id"
+              :model-value="remark"
+              @update:model-value="emit('update:remark', $event)"
+            />
           </template>
           <template #actions>
             <EgConfirmPopover

@@ -10,6 +10,7 @@ import {
   parseRowIndexFromApprovalId,
 } from '../approval/approvalStore';
 import { buildDetailProgressFields } from './buildDetailProgressFields';
+import { mergeRecordDetailWithProgressFields } from './detailProgressActionRemark';
 import type { ApprovalDetail } from '../approval/types';
 import {
   buildApprovedModuleDetailStatusRowValues,
@@ -193,16 +194,12 @@ export function useRecordDetailFlow(options: {
     });
 
     if (kind === 'signing') {
-      signingDetail.value = {
-        ...getSigningDetail(id, rowIndex, menuItem),
-        ...progressFields,
-      };
+      const storeDetail = getSigningDetail(id, rowIndex, menuItem);
+      signingDetail.value = mergeRecordDetailWithProgressFields(storeDetail, progressFields);
       approvalDetail.value = null;
     } else {
-      approvalDetail.value = {
-        ...getApprovalDetail(id, rowIndex, menuItem),
-        ...progressFields,
-      };
+      const storeDetail = getApprovalDetail(id, rowIndex, menuItem);
+      approvalDetail.value = mergeRecordDetailWithProgressFields(storeDetail, progressFields);
       signingDetail.value = null;
     }
     currentId.value = id;

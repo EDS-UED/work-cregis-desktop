@@ -135,6 +135,7 @@ export function useSigningFlow(options: {
 
   function loadDetail(id: string) {
     const rowIndex = parseRowIndexFromSigningId(id);
+    remark.value = '';
     detail.value = getSigningDetail(id, rowIndex);
     currentSigningId.value = id;
   }
@@ -571,7 +572,12 @@ export function useSigningFlow(options: {
     if (!action) return false;
 
     if (batchMode.value) {
-      const result = submitBatchSigningAction(batchSelectedIds.value, action, password);
+      const result = submitBatchSigningAction(
+        batchSelectedIds.value,
+        action,
+        password,
+        remark.value,
+      );
       if (!result.ok) {
         if (result.reason === 'processed') showProcessedError();
         return false;
@@ -581,7 +587,13 @@ export function useSigningFlow(options: {
 
     if (!currentSigningId.value) return false;
     const rowIndex = parseRowIndexFromSigningId(currentSigningId.value);
-    const result = submitSigningAction(currentSigningId.value, rowIndex, action, password);
+    const result = submitSigningAction(
+      currentSigningId.value,
+      rowIndex,
+      action,
+      password,
+      remark.value,
+    );
     if (!result.ok) {
       if (result.reason === 'processed') showProcessedError();
       return false;

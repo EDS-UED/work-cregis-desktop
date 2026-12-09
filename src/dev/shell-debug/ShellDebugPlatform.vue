@@ -12,7 +12,6 @@ import ShellDebugClearDataCapsule from './ShellDebugClearDataCapsule.vue';
 import ShellDebugDevLauncher from './ShellDebugDevLauncher.vue';
 import ShellDebugLauncherAnchored from './ShellDebugLauncherAnchored.vue';
 import ShellDebugModelCapsule from './ShellDebugModelCapsule.vue';
-import ShellDebugPreviewResize from './ShellDebugPreviewResize.vue';
 import ShellDebugWindowsChrome from './ShellDebugWindowsChrome.vue';
 import ShellDebugWndCapsule from './ShellDebugWndCapsule.vue';
 import styles from './ShellDebugPlatform.module.css';
@@ -26,7 +25,6 @@ const qaPanelTitle = computed(() => `${pageDisplayName.value} QA`);
 <template>
   <div :class="[styles.shellDebugRoot, 'desktopTokens']" data-shell-debug-ui>
     <DeveloperInspectOverlay />
-    <ShellDebugPreviewResize />
     <ShellDebugWindowsChrome />
 
     <div :class="styles.launcherColumn">

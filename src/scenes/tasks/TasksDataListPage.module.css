@@ -8,25 +8,19 @@
   overflow: hidden;
 }
 
-.dataListNest :deep(.eds-layout) {
+.dataListNest :global(.eds-layout) {
   flex: 1 1 auto;
   min-height: 0;
   width: 100%;
   height: 100%;
 }
 
-.dataListNest :deep(.eds-tool-bar) {
+.dataListNest :global(.eds-tool-bar) {
   flex-shrink: 0;
 }
 
-.dataListNest :deep(.eds-paginer) {
+.dataListNest :global(.eds-paginer) {
   flex-shrink: 0;
-}
-
-.dataListNest :deep(.eds-data-list) {
-  flex: 1 1 auto;
-  min-height: 0;
-  width: 100%;
 }
 
 .listRegion {
@@ -35,6 +29,12 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
+}
+
+.listRegion > :global(*) {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
 }
 
 .listInteractionBlocker {
