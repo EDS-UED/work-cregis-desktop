@@ -212,7 +212,30 @@ UI 改后 `pnpm dev` HMR；**禁**只 build 不 dev。EDS 走 alias，勿改 dis
 | eds pin | `deploy-pages.yml` 内 `EDS-UED/eds-desktop` `ref` = 远程 eds `main` HEAD；改 pin 后本地 `node scripts/verify-pages-eds-pin.mjs` |
 | 推 / 合并后 | 交付块写明 **触发分支** 的 Deploy to GitHub Pages **build + deploy** 均绿（不仅 build） |
 
-**main / yang 与历史形态**：`main` = 版本存档线（自 `040fda7` 起 **在 main 上叠快照提交**，整树 = 当时 `yang` + eds pin；**禁**每次 orphan 覆盖 main）；`yang` = 维护者工作台（可 orphan「开始新的工作流」）。细则 [`docs/git-branch-workflow.md`](../docs/git-branch-workflow.md) §1。**与 Pages 无冲突** — CI 只 checkout 触发 ref 当前树。
+#### main 存档线（叠历史 · Agent 合并必遵）
+
+`main` 与 `yang` **无共同祖先**（两条线）；**禁** `git merge yang`（会 `refusing to merge unrelated histories`）。定版上 **main** = 在 **main 自己的历史** 上叠 **整树快照提交**，不是把 `yang` 的 commit 逐条 cherry-pick 上来。
+
+| 线 | 形态 |
+|---|---|
+| **yang** | 日常开发 commit 链；可 orphan「开始新的工作流」重置 |
+| **main** | 版本存档 + Pages 定版；自起点起 **只叠快照、不覆盖** |
+
+**起点（已定）**：`040fda7`「3.10.0：Stellar…」为 **唯一** orphan 单提交，表示从此采用「快照存档」；**此后禁止**再用无父提交的 commit **替换** `origin/main` 指针。
+
+**每次用户说「合并」（yang → main）— 业务仓顺序**（eds 已先 push `main` 后）：
+
+1. `git fetch origin`；`git checkout yang` && `git pull origin yang`；`pnpm typecheck` + 相关 `verify-*`。
+2. 将 `.github/workflows/deploy-pages.yml` 内 eds `ref` 改为 **远程 `EDS-UED/eds-desktop` `main` HEAD**（完整 SHA）；`node scripts/verify-pages-eds-pin.mjs`。
+3. `git add .github/workflows/deploy-pages.yml`（pin 进索引；**勿**为合并临时改 `.cursor/rules` 等在 main 再 commit——约定文档应先落在 **yang**，本步 `write-tree` 会随 **yang 当前树 + 索引 pin** 一并打进快照）。
+4. `MAIN_TIP=$(git rev-parse origin/main)` · `TREE=$(git write-tree)` · `NEW=$(git commit-tree "$TREE" -p "$MAIN_TIP" -m "<版本说明>")` · `git branch -f main "$NEW"` · `git checkout main`。
+5. 提交信息由用户给定（如 `3.10.x：…`）；**main 上每笔快照唯一一层**；tag 打在快照上。
+6. `git push origin main`（若远程 tip 不是 `MAIN_TIP` 的父链，**仅维护者、用户已说合并** 时方可 `--force-with-lease`）。
+7. 等 **main** 的 Pages **build + deploy** 绿；交付块写两仓 SHA、pin、workflow。
+
+**【禁止】** 用 `git commit-tree <tree> -m …` **不写 `-p`** 覆盖 main；用 `git reset --hard yang` 再 force-push main；在 **main** 上 `git commit`（含 docs-only / 约定-only「脏层」）；在 main 上日常改业务。**main 图应为**：`… → 040fda7 → 3.10.x快照 → 3.10.y快照`（仅版本节点，无夹在中间的 docs 提交）。
+
+**与 Pages**：CI 只 checkout 触发 ref 的当前树，不依赖 `yang`↔`main` 祖先关系。人工简图见 [`docs/git-branch-workflow.md`](../docs/git-branch-workflow.md) §1。
 
 #### 三分支
 
@@ -224,7 +247,7 @@ UI 改后 `pnpm dev` HMR；**禁**只 build 不 dev。EDS 走 alias，勿改 dis
 
 常态 **yang 领先 main**（未合并即未存档）。`jojo ──PR──► yang ──合并（维护者）──► main`。
 
-GitHub Rulesets 与 Mobile 同模型（`main` / `work-yang` / `work-jojo`）；PR：**jojo→yang** ≥1 Approve；**yang→main** 维护者 merge、等 Pages CI 绿。
+GitHub Rulesets 与 Mobile 同模型（`main` / `work-yang` / `work-jojo`）；PR：**jojo→yang** ≥1 Approve；**yang→main** 维护者按上节 **叠快照**（非 `git merge`）、等 Pages CI 绿。
 
 #### 2.4.1 Agent 关键词
 
@@ -233,7 +256,7 @@ GitHub Rulesets 与 Mobile 同模型（`main` / `work-yang` / `work-jojo`）；P
 | **提交** | `checkout yang`（维护者）或 `jojo`（同事语境）→ `pnpm typecheck` + 相关 `verify-*` → **全量** `git add -A`（禁 `.env*` / 密钥 / 误建 debug 日志）→ `commit` → **工作区干净** → **不 push** |
 | **拉取** | `fetch` → `checkout yang` → `pull origin yang`；脏树 `stash` → `pull` → `pop`；**不跑**同步 |
 | **同步** | §2.1 完全同步设计系统：eds 构建 → 本仓 `pnpm install` → 按需重启 dev；**不** commit/push |
-| **合并** | **仅维护者**：**yang → main**（PR merge 或规则允许）→ **`git push origin main` 顺序：先 `eds-desktop`，后 `work-cregis-desktop`** → 更新 `deploy-pages.yml` eds `ref` = 远程 eds `main` HEAD → `verify-pages-eds-pin.mjs` → 等 Pages CI |
+| **合并** | **仅维护者**：**先** `eds-desktop` push `main` → **再**业务仓 §2.4 **main 存档线**（`commit-tree -p origin/main` 叠快照 + pin + `verify-pages-eds-pin.mjs`）→ push `origin/main` → 按需 tag → 等 **main** Pages CI 绿 |
 | **推 / 推送** | 双仓 **干净** → 校验 → **双仓 push**（常见只备份 `yang`；上 **main** 须用户说 **合并** 或上下文含 yang→main） |
 
 心里有数：**拉取** = Git；**同步** = EDS；**提交** = 不推；**合并** = yang 收成 main + 双仓 push main；**推** = 远程 push（干净双仓）。
@@ -244,8 +267,8 @@ GitHub Rulesets 与 Mobile 同模型（`main` / `work-yang` / `work-jojo`）；P
 
 | Agent 禁 | Agent 必须 |
 |----------|------------|
-| 未说 §2.4.1 关键词就 commit/push；`git push --force`（除非用户明确要求） | 说 **推/合并** 前 `pnpm typecheck` + 相关 verify |
-| 在 **main** 日常 commit；替 jojo **yang→main** | 合并上 main：**先 eds `main`，后业务 `main`**；pin = 远程 eds HEAD |
+| 未说 §2.4.1 关键词就 commit/push；`git push --force`（除非用户明确要求或 §2.4 叠快照后 `--force-with-lease`） | 说 **推/合并** 前 `pnpm typecheck` + 相关 verify |
+| 在 **main** 日常改业务；**orphan / 无 `-p` 覆盖 `main`**；`git merge yang`；替 jojo **yang→main** | 合并上 main：**先 eds `main`，后业务 `main`**；**叠快照** `commit-tree -p origin/main`；pin = 远程 eds HEAD |
 | 把 **拉取** 当 **同步**；用 4174 当 UI 门禁 | 日常 `pnpm dev`（4173） |
 
 ---

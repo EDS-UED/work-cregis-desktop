@@ -13,9 +13,10 @@
 
 ### main 存档线（叠历史 · 勿再覆盖）
 
+**Agent / 合并步骤真源**： [`.cursor/rules/work.mdc`](../.cursor/rules/work.mdc) §2.4「main 存档线」。
+
 - **起点**：`040fda7`「3.10.0：Stellar…」为 **orphan 单提交**，表示从该点起采用「整树快照」存档（与 `yang` 日常 commit 线无关）。
-- **此后每次 yang → main**：在 **当前 `main` HEAD 上再提交一笔**，树内容 = 当时 `yang` 快照 + 更新 `deploy-pages.yml` eds pin；**禁**再用无父提交的 orphan **覆盖**整条 `main`。
-- **实现**：`git checkout yang` → 改 pin → `git write-tree` → `git commit-tree <tree> -p <main-tip> -m "…"` → `git branch -f main <new>` → push `main`（与 `yang` 禁止 `git merge` 无关历史）。
+- **此后每次 yang → main**：在 **当前 `main` HEAD 上再提交一笔**，树 = 当时 `yang` + eds pin；**禁** orphan **覆盖** `main`。
 
 合并上 **main** 时顺序：**先 eds-desktop `main`，后 work-cregis-desktop `main`**。Pages workflow 中 eds 的 `ref` pin 须等于 **远程 eds-desktop `main` HEAD**（`scripts/verify-pages-eds-pin.mjs`）。
 
