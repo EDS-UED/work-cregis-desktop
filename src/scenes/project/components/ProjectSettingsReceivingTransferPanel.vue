@@ -6,6 +6,8 @@ import {
   EgFlotationMenu,
   EgFlotationMenuItem,
   EgFlotationTrigger,
+  EgIcon,
+  EgIconButton,
   EgTag,
   type CryptoName,
 } from '@eds/desktop-components';
@@ -53,7 +55,7 @@ function addressLabel(addressId: string | null) {
   return resolveReceivingTransferOptionLabel(RECEIVING_TRANSFER_ADDRESS_OPTIONS, addressId);
 }
 
-function setWallet(networkId: string, walletId: string) {
+function setWallet(networkId: string, walletId: string | null) {
   groups.value = groups.value.map((group) => ({
     ...group,
     networks: group.networks.map((network) =>
@@ -63,7 +65,7 @@ function setWallet(networkId: string, walletId: string) {
   persistNetwork(networkId);
 }
 
-function setAddress(networkId: string, addressId: string) {
+function setAddress(networkId: string, addressId: string | null) {
   groups.value = groups.value.map((group) => ({
     ...group,
     networks: group.networks.map((network) =>
@@ -71,6 +73,14 @@ function setAddress(networkId: string, addressId: string) {
     ),
   }));
   persistNetwork(networkId);
+}
+
+function pickWallet(networkId: string, optionId: string, currentId: string | null) {
+  setWallet(networkId, currentId === optionId ? null : optionId);
+}
+
+function pickAddress(networkId: string, optionId: string, currentId: string | null) {
+  setAddress(networkId, currentId === optionId ? null : optionId);
 }
 
 function groupHeadingLabel(group: ProjectSettingsReceivingTransferTokenGroup) {
@@ -131,83 +141,109 @@ function groupHeadingLabel(group: ProjectSettingsReceivingTransferTokenGroup) {
             </div>
 
             <div :class="styles.selectCell">
-              <EgFlotation
-                placement="bottom"
-                align="start"
-                width-mode="adaptive"
-                :show-add="false"
-                :show-menu-divider="false"
-                close-on-scroll
-              >
-                <template #trigger="{ expanded }">
-                  <EgFlotationTrigger
-                    :class="styles.selectTrigger"
-                    trigger-style="subtle"
-                    size="md"
-                    width-mode="adaptive"
-                    :label="walletLabel(network.walletId) || ui('Please Select')"
-                    :expanded="expanded"
-                  />
-                </template>
-                <template #content>
-                  <EgFlotationMenu
-                    panel-radius="radius-md"
-                    width-mode="adaptive"
-                    height-mode="adaptive"
-                    :show-add="false"
-                    :show-divider="false"
-                  >
-                    <EgFlotationMenuItem
-                      v-for="option in RECEIVING_TRANSFER_WALLET_OPTIONS"
-                      :key="option.id"
-                      box-type="text"
-                      :label="option.label"
-                      :selected="network.walletId === option.id"
-                      @click="setWallet(network.id, option.id)"
+              <div :class="styles.selectFlotation">
+                <EgFlotation
+                  placement="bottom"
+                  align="start"
+                  width-mode="adaptive"
+                  :show-add="false"
+                  :show-menu-divider="false"
+                  close-on-scroll
+                >
+                  <template #trigger="{ expanded }">
+                    <EgFlotationTrigger
+                      :class="[styles.selectTrigger, network.walletId && styles.selectTriggerClear]"
+                      trigger-style="subtle"
+                      size="md"
+                      width-mode="adaptive"
+                      :label="walletLabel(network.walletId) || ui('Please Select')"
+                      :expanded="expanded"
                     />
-                  </EgFlotationMenu>
-                </template>
-              </EgFlotation>
+                  </template>
+                  <template #content>
+                    <EgFlotationMenu
+                      panel-radius="radius-md"
+                      width-mode="adaptive"
+                      height-mode="adaptive"
+                      :show-add="false"
+                      :show-divider="false"
+                    >
+                      <EgFlotationMenuItem
+                        v-for="option in RECEIVING_TRANSFER_WALLET_OPTIONS"
+                        :key="option.id"
+                        box-type="text"
+                        :label="option.label"
+                        :focused="network.walletId === option.id"
+                        @click="pickWallet(network.id, option.id, network.walletId)"
+                      />
+                    </EgFlotationMenu>
+                  </template>
+                </EgFlotation>
+                <EgIconButton
+                  v-if="network.walletId"
+                  :class="styles.selectClear"
+                  shape="square"
+                  size="sm"
+                  :label="ui('Clear')"
+                  @pointerdown.stop
+                  @click.stop="setWallet(network.id, null)"
+                >
+                  <EgIcon name="eds-close-circle-fill" fit />
+                </EgIconButton>
+              </div>
             </div>
 
             <div :class="styles.selectCell">
-              <EgFlotation
-                placement="bottom"
-                align="start"
-                width-mode="adaptive"
-                :show-add="false"
-                :show-menu-divider="false"
-                close-on-scroll
-              >
-                <template #trigger="{ expanded }">
-                  <EgFlotationTrigger
-                    :class="styles.selectTrigger"
-                    trigger-style="subtle"
-                    size="md"
-                    width-mode="adaptive"
-                    :label="addressLabel(network.addressId) || ui('Please Select')"
-                    :expanded="expanded"
-                  />
-                </template>
-                <template #content>
-                  <EgFlotationMenu
-                    panel-radius="radius-md"
-                    width-mode="adaptive"
-                    height-mode="adaptive"
-                    :show-add="false"
-                    :show-divider="false"
-                  >
-                    <EgFlotationMenuItem
-                      v-for="option in RECEIVING_TRANSFER_ADDRESS_OPTIONS"
-                      :key="option.id"
-                      box-type="text"
-                      :label="option.label"
-                      :selected="network.addressId === option.id"
-                      @click="setAddress(network.id, option.id)"
+              <div :class="styles.selectFlotation">
+                <EgFlotation
+                  placement="bottom"
+                  align="start"
+                  width-mode="adaptive"
+                  :show-add="false"
+                  :show-menu-divider="false"
+                  close-on-scroll
+                >
+                  <template #trigger="{ expanded }">
+                    <EgFlotationTrigger
+                      :class="[styles.selectTrigger, network.addressId && styles.selectTriggerClear]"
+                      trigger-style="subtle"
+                      size="md"
+                      width-mode="adaptive"
+                      :label="addressLabel(network.addressId) || ui('Please Select')"
+                      :expanded="expanded"
                     />
-                  </EgFlotationMenu>
-                </template>
-              </EgFlotation>
+                  </template>
+                  <template #content>
+                    <EgFlotationMenu
+                      panel-radius="radius-md"
+                      width-mode="adaptive"
+                      height-mode="adaptive"
+                      :show-add="false"
+                      :show-divider="false"
+                    >
+                      <EgFlotationMenuItem
+                        v-for="option in RECEIVING_TRANSFER_ADDRESS_OPTIONS"
+                        :key="option.id"
+                        box-type="text"
+                        :label="option.label"
+                        :focused="network.addressId === option.id"
+                        @click="pickAddress(network.id, option.id, network.addressId)"
+                      />
+                    </EgFlotationMenu>
+                  </template>
+                </EgFlotation>
+                <EgIconButton
+                  v-if="network.addressId"
+                  :class="styles.selectClear"
+                  shape="square"
+                  size="sm"
+                  :label="ui('Clear')"
+                  @pointerdown.stop
+                  @click.stop="setAddress(network.id, null)"
+                >
+                  <EgIcon name="eds-close-circle-fill" fit />
+                </EgIconButton>
+              </div>
             </div>
           </div>
         </div>

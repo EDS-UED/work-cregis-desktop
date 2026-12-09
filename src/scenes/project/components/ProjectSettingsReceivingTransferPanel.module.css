@@ -21,7 +21,7 @@
 
 .tableHeader {
   display: grid;
-  grid-template-columns: minmax(160px, 1.1fr) minmax(180px, 1fr) minmax(220px, 1.2fr);
+  grid-template-columns: minmax(160px, 1fr) minmax(220px, 1.2fr) minmax(220px, 1.2fr);
   gap: var(--spacing-3);
   padding: var(--spacing-1) var(--spacing-3);
   composes: typography-footnote from global;
@@ -42,7 +42,7 @@
 
 .groupHeadingRow {
   display: grid;
-  grid-template-columns: minmax(160px, 1.1fr) minmax(180px, 1fr) minmax(220px, 1.2fr);
+  grid-template-columns: minmax(160px, 1fr) minmax(220px, 1.2fr) minmax(220px, 1.2fr);
   gap: var(--spacing-3);
   align-items: center;
   min-height: var(--scale-9);
@@ -74,7 +74,7 @@
 
 .networkRow {
   display: grid;
-  grid-template-columns: minmax(160px, 1.1fr) minmax(180px, 1fr) minmax(220px, 1.2fr);
+  grid-template-columns: minmax(160px, 1fr) minmax(220px, 1.2fr) minmax(220px, 1.2fr);
   gap: var(--spacing-3);
   align-items: center;
   min-height: var(--scale-9);
@@ -95,6 +95,37 @@
   min-width: 0;
 }
 
+.selectFlotation {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.selectFlotation :global(.eds-flotation) {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+}
+
+.selectFlotation :global(.eds-flotation) > :global(span) {
+  display: flex;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+}
+
 .selectTrigger {
   width: 100%;
+}
+
+.selectFlotation :global(button).selectTriggerClear {
+  padding-inline-end: calc(var(--spacing-3) + var(--icon-sm) + var(--spacing-1) + var(--scale-6));
+}
+
+.selectClear {
+  position: absolute;
+  top: 50%;
+  right: calc(var(--spacing-3) + var(--icon-sm));
+  z-index: 1;
+  transform: translateY(-50%);
 }
