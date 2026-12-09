@@ -107,7 +107,8 @@ export const I18N_DOC_EN_LABELS: Record<string, string> = {
   'Miner fee batch stub fil':
     'FIL network fees depend on the actual transaction execution and network parameters. Since batch signing involves multiple transactions, the total gas fee cannot be accurately calculated. The actual fee is subject to the result of on-chain execution.',
   'Miner fee batch stub tron':
-    'To ensure the transaction is completed successfully, the system will automatically pay the gas fee in the following order:\n\n1. Use Address Resources\nIf the address has sufficient available resources, the system will prioritize using the address\'s resources (Energy/Bandwidth).\n\n2. Energy Mode (Recommended)\nIf the address does not have sufficient resources, Cregis will provide the resources required for the transaction, and the fee will be deducted from the Team Account balance.\n\n3. Burn TRX\nIf the Team Account balance is insufficient, TRX from the address will be burned to cover the resources required for the transaction.',
+    'TRON network miner fees are deducted using one of energy delegation, address resource consumption, or TRX burning, depending on the sender address type (sub-address or wallet address). The actual fee is subject to on-chain execution results.',
+  'Miner fee tron deduction rules link': 'Learn about miner fee deduction rules',
   'Miner fee batch stub tron streamer':
     'To avoid additional gas fee expenses, please ensure that the Team Account has a sufficient balance so that Energy Mode can be triggered normally.',
   'Miner fee speed fast': 'Fast',
