@@ -8,6 +8,10 @@ import {
   resolveTokenContractPresentation,
 } from '@/scenes/shared/tokenContractCatalog';
 import {
+  resolveWalletAssetsCurrencyFilterOptionById,
+  walletAssetsCurrencyFilterOptionToPreset,
+} from './buildWalletAssetsCurrencyFilterOptions';
+import {
   resolveWalletReceiveNativeNetworkForPreset,
   WALLET_RECEIVE_MULTICHAIN_NETWORKS,
 } from './walletReceiveNativeNetworkRegistry';
@@ -50,12 +54,27 @@ export function resolveWalletReceiveCurrencyPreset(
   currencyId: string | null,
 ): FilterCurrencyPreset | undefined {
   if (!currencyId) return undefined;
+  const fromAssets = resolveWalletAssetsCurrencyFilterOptionById(currencyId);
+  if (fromAssets) return walletAssetsCurrencyFilterOptionToPreset(fromAssets);
   return FILTER_CURRENCY_PRESETS.find((option) => option.id === currencyId);
 }
 
 export function resolveWalletReceiveNetworkOptions(
   currencyId: string | null,
 ): readonly WalletReceiveNetworkOption[] {
+  const assetOption = resolveWalletAssetsCurrencyFilterOptionById(currencyId);
+  if (assetOption?.multiChain && assetOption.networks?.length) {
+    const preset = walletAssetsCurrencyFilterOptionToPreset(assetOption);
+    return assetOption.networks.map((network) =>
+      withContractOverlay(preset, {
+        id: network.key,
+        label: network.label,
+        cryptoName: network.cryptoName,
+        ...contractOverlayForNetwork(preset, network.key),
+      }),
+    );
+  }
+
   const preset = resolveWalletReceiveCurrencyPreset(currencyId);
   if (!preset) return [];
 

@@ -25,6 +25,10 @@ const shellDebugResizeEnabled = import.meta.env.VITE_SHELL_DEBUG !== 'false';
 const EDGE_HIT_SLOP_PX = 6;
 const EDGE_HIGHLIGHT_PX = 4;
 
+/** 贴预览右/下缘的操作钮（如资产「发送」）不得被边缘缩放吃掉 pointerdown。 */
+const PREVIEW_INTERACTIVE_SELECTOR =
+  'button, a[href], input, textarea, select, summary, [role="button"], [role="link"], [role="tab"], [contenteditable="true"]';
+
 let captureInstalled = false;
 let resizing = false;
 let hoverCursorActive = false;
@@ -114,6 +118,18 @@ function isLauncherOutsidePreview(target: EventTarget | null): boolean {
   return !preview?.contains(target);
 }
 
+function isPreviewBusinessInteractiveTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof Element)) return false;
+  const preview = resolvePreviewRoot();
+  if (!preview?.contains(target)) return false;
+  return target.closest(PREVIEW_INTERACTIVE_SELECTOR) != null;
+}
+
+function isPreviewBusinessInteractiveAt(clientX: number, clientY: number): boolean {
+  const hit = document.elementFromPoint(clientX, clientY);
+  return isPreviewBusinessInteractiveTarget(hit);
+}
+
 function hitTestPreviewResizeEdge(clientX: number, clientY: number): ResizeEdge | null {
   if (developerInspectActive.value) return null;
 
@@ -151,6 +167,11 @@ function clearHoverCursor() {
 
 function syncHoverCursor(clientX: number, clientY: number) {
   if (resizing || developerInspectActive.value) {
+    clearHoverCursor();
+    return;
+  }
+
+  if (isPreviewBusinessInteractiveAt(clientX, clientY)) {
     clearHoverCursor();
     return;
   }
@@ -237,6 +258,7 @@ function onPreviewResizePointerDownCapture(event: PointerEvent) {
   if (!shellDebugResizeEnabled || resizing) return;
   if (event.button !== 0) return;
   if (isLauncherOutsidePreview(event.target)) return;
+  if (isPreviewBusinessInteractiveTarget(event.target)) return;
 
   const edge = hitTestPreviewResizeEdge(event.clientX, event.clientY);
   if (!edge) return;

@@ -143,15 +143,18 @@ Showcase 参考：`ButtonComboPreview` · `comboPreviewData.ts`（`page-chrome` 
 ### 3.1 结构
 
 ```
-EgLayout（eds-layout-chrome-overlay）
-├ #toolbar  EgToolBar      标题 · 批处理 / 筛选 / 刷新（EgIconProButton）· show-divider 常驻（§1.2 例外）
-├ listRegion → EgDataList  表头 / 行 / 批选 / 横滚由组件提供
-└ #paginer  EgPaginer      页码 · 共 N 条 · 每页条数 · eds-frosted-page-chrome
+dataListNest（egDataListPageShell.module.css · composes 真源）
+└ EgLayout（顶/底栏；Tasks / PaymentEngine 列表多为 show-toolbar + show-paginer，非表单页可不加 eds-layout-chrome-overlay 类）
+  ├ #toolbar  EgToolBar      标题 · 批处理 / 筛选 / 刷新（EgIconProButton）· show-divider 常驻（§1.2 例外）
+  ├ listRegion → EgDataList  表头 / 行 / 批选 / 横滚由组件提供（PaymentEngine 表格外包默认 display:contents）
+  └ #paginer  EgPaginer      页码 · 共 N 条 · 每页条数 · eds-frosted-page-chrome
 ```
+
+**尺寸**：表头 `DATA_LIST_FIGMA_HEADER_HEIGHT`（32）· 行高 Xl 66 / Md 48 → `dataListFigmaLayout.ts`（与 Tasks 协作列表同源）。**Fill**：默认不撑满补 blank；仅 Popup / 定高子表显式 `batchDetailDataList*` 或 `pageConfig.dataListFill`。
 
 ### 3.2 规则
 
-1. **模板**：新列表页对齐 `PaymentEngineDataListPage`（`:module-layout-page-stack` 承载列表 ↔ 详情 / 创建）或 `TasksDataListPage`；只配列（`EgDataListColumn`）、筛选字段、mock 数据（§8）。
+1. **模板**：新列表页对齐 `PaymentEngineDataListPage`（`:module-layout-page-stack` 承载列表 ↔ 详情 / 创建）或 `TasksDataListPage`；外壳 `composes: dataListNest / listRegion from egDataListPageShell`；只配列（`EgDataListColumn`）、筛选字段、mock 数据（§8）。
 2. **只读字段**用 `EgListField*`，`copyOnRowHover=false`，**禁**复制能力（`work.mdc` §1.2）。
 3. `:show-paginer` 仅列表页开；Popup 内列表 `fill=true` 才全高，否则 `fill=false` + `computeBatchDataListHeight`。
 4. **单页定制 EgDataList**（背景、padding、hover、表头）→ 只在该页 CSS module 用 `.xxx :global(.eds-data-list [class*='…'])` 覆盖，**禁**改 EDS、**禁**影响其它页面。

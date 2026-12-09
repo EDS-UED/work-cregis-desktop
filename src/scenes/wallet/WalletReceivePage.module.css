@@ -132,14 +132,6 @@
   box-sizing: border-box;
 }
 
-.scopeFlotationHost {
-  composes: scopeFlotationHost from '../risk-control/auto-rule/RiskControlAutoRuleFormPage.module.css';
-}
-
-.scopeFlotationTrigger {
-  composes: scopeFlotationTrigger from '../risk-control/auto-rule/RiskControlAutoRuleFormPage.module.css';
-}
-
 .currencyPicker {
   display: flex;
   width: 100%;

@@ -150,7 +150,6 @@ import PaymentEngineRecordListTable from './PaymentEngineRecordListTable.vue';
 import PaymentEngineRecordListToolbar from './PaymentEngineRecordListToolbar.vue';
 import WaasSubAddressCurrencyPicker from '@/scenes/waas-project/WaasSubAddressCurrencyPicker.vue';
 import { useWaasSubAddressCurrencySelection } from '@/scenes/waas-project/useWaasSubAddressCurrencySelection';
-import { buildWaasStandardRecordRows } from '@/scenes/waas-project/waasStandardRecordData';
 import { buildWalletAddressDataListFilterFields } from '@/scenes/wallet/filter/buildWalletAddressDataListFilterFields';
 import WalletAddressCurrencyPicker from '@/scenes/wallet/WalletAddressCurrencyPicker.vue';
 import {
@@ -158,7 +157,8 @@ import {
   resolveWalletAddressRecordRowCount,
 } from '@/scenes/wallet/walletAddressRecordData';
 import { useWalletAddressCurrencySelection } from '@/scenes/wallet/useWalletAddressCurrencySelection';
-import { buildWalletDefaultAddressScopeKey } from '@/scenes/wallet/walletAddressCurrencyPickerData';
+import { useAddressListDefaultScopeSeed } from '@/scenes/wallet/useAddressListDefaultScopeSeed';
+import { buildWalletDefaultAddressScopeKey } from '@/scenes/wallet/walletDefaultAddressScopeKey';
 import { isWalletTransactionRecordListMenuItem } from '@/scenes/wallet/walletTransactionHistoryRecordData';
 import { isWaasApiCollectionMenuItem } from '@/scenes/waas-project/waasStandardMenuData';
 import type { PaymentEngineRecordSortTarget } from './paymentEngineRecordSort';
@@ -242,17 +242,16 @@ const defaultAddressScopeKey = computed(() => {
   return buildWalletDefaultAddressScopeKey(addressListCurrencySelection.value);
 });
 
+useAddressListDefaultScopeSeed({
+  defaultAddressScopeKey,
+  seedWalletAssetScopes: usesWalletAddressCurrencyToolbar,
+  seedWaasSubAddressScopes: usesWaasSubAddressCurrencyToolbar,
+});
+
 const allRows = computed(() => {
   const count = resolveRowCount(props.menuItem);
   if (usesSubAddressCurrencyToolbar.value) {
-    if (usesWalletAddressCurrencyToolbar.value) {
-      return buildWalletAddressRecordRows(count, addressListCurrencySelection.value);
-    }
-    return buildWaasStandardRecordRows(
-      'Sub-Address',
-      count,
-      addressListCurrencySelection.value,
-    );
+    return buildWalletAddressRecordRows(count, addressListCurrencySelection.value);
   }
   return (props.buildRows ?? buildPaymentEngineRecordRows)(props.menuItem, count);
 });
@@ -1102,7 +1101,7 @@ function recordRow(data: DataListItem): PaymentEngineRecordRow {
         </div>
       </template>
 
-      <div :class="styles.listScrollBody">
+      <div :class="styles.listHost">
         <button
           v-if="stellarTrustlineSkidOpen"
           type="button"
@@ -1110,7 +1109,6 @@ function recordRow(data: DataListItem): PaymentEngineRecordRow {
           :aria-label="ui('Close')"
           @click="closeStellarTrustlineSkid"
         />
-        <div :class="styles.listScrollContent">
 
       <LayoutChromePageStack
         v-if="usesIntegratedLayoutPageStack"
@@ -1271,31 +1269,25 @@ function recordRow(data: DataListItem): PaymentEngineRecordRow {
         </template>
       </LayoutChromePageStack>
 
-      <LayoutChromePageStack
+      <PaymentEngineRecordListTable
         v-else
-        :enabled="false"
-        page-key="list"
-      >
-        <PaymentEngineRecordListTable
-          v-model:select-mode="selectMode"
-          :menu-item="props.menuItem"
-          :columns="pageConfig.columns"
-          :rows="displayRows"
-          :loading="Boolean(customize.loading)"
-          :initing="listIniting"
-          :batch-actions="displayBatchActions"
-          :on-batch-action="handleBatchAction"
-          :active-sort="activeSort"
-          :column-height="listColumnHeight"
-          :data-list-fill="pageConfig.dataListFill ?? false"
-          :default-address-scope-key="defaultAddressScopeKey"
-          @row-click="onRowClick"
-          @sort-change="onColumnSortChange"
-          @callback-push-order="onCallbackPushOrder"
-          @callback-ignore="onCallbackIgnore"
-        />
-      </LayoutChromePageStack>
-        </div>
+        v-model:select-mode="selectMode"
+        :menu-item="props.menuItem"
+        :columns="pageConfig.columns"
+        :rows="displayRows"
+        :loading="Boolean(customize.loading)"
+        :initing="listIniting"
+        :batch-actions="displayBatchActions"
+        :on-batch-action="handleBatchAction"
+        :active-sort="activeSort"
+        :column-height="listColumnHeight"
+        :data-list-fill="pageConfig.dataListFill ?? false"
+        :default-address-scope-key="defaultAddressScopeKey"
+        @row-click="onRowClick"
+        @sort-change="onColumnSortChange"
+        @callback-push-order="onCallbackPushOrder"
+        @callback-ignore="onCallbackIgnore"
+      />
       </div>
 
       <template v-if="!hidesEgLayoutChrome" #paginer>

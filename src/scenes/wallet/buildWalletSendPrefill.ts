@@ -79,7 +79,7 @@ export function buildWalletSendPrefillFromAssetRow(
 }
 
 export function buildWalletSendPrefillFromAddressToolbar(
-  selection: WalletAddressCurrencySelection,
+  selection: Pick<WalletAddressCurrencySelection, 'currencyKey' | 'networkKey'>,
   options?: {
     senderAddress?: string;
     senderAlias?: string;

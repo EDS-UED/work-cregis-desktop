@@ -3,11 +3,18 @@ import { computed } from 'vue';
 import { EgCryptoTooltip } from '@eds/desktop-components';
 import { buildToolbarCryptoPickerModelValue } from '@/scenes/shared/buildToolbarCryptoPickerModelValue';
 import { parseWaasSubAddressCurrencyPickerValue } from '@/scenes/waas-project/buildWaasSubAddressCurrencyFilterOptions';
-import { DEFAULT_MULTICHAIN_NETWORK_KEY } from '@/scenes/waas-project/waasSubAddressCurrencyPickerData';
+import { DEFAULT_MULTICHAIN_NETWORK_KEY } from '@/scenes/shared/defaultMultichainNetworkKey';
 import { resolveWalletReceiveNativeNetworkForPreset } from './walletReceiveNativeNetworkRegistry';
-import { resolveWalletAddressCurrencyOption } from './walletAddressCurrencyPickerData';
+import { resolveWalletAssetRowByFilterCurrencyId } from './buildWalletAssetsCurrencyFilterOptions';
+import { WALLET_ASSETS_CURRENCY_PICKER_OPTIONS } from './walletAssetsCurrencyPickerOptions';
+import {
+  normalizeWalletAddressCurrencySelection,
+  resolveWalletAddressCurrencyOption,
+} from './walletAddressCurrencyPickerData';
 import { useWalletAddressCurrencySelection } from './useWalletAddressCurrencySelection';
 import styles from './WalletAddressCurrencyPicker.module.css';
+
+const walletAddressCurrencyOptions = WALLET_ASSETS_CURRENCY_PICKER_OPTIONS;
 
 const { selection, setSelection } = useWalletAddressCurrencySelection();
 
@@ -19,7 +26,7 @@ const pickerValue = computed({
     ),
   set: (raw: string) => {
     const { currencyKey, networkKey } = parseWaasSubAddressCurrencyPickerValue(raw);
-    const option = resolveWalletAddressCurrencyOption(currencyKey);
+    const option = walletAddressCurrencyOptions.find((item) => item.id === currencyKey);
     if (!option) return;
 
     const network = networkKey
@@ -29,18 +36,22 @@ const pickerValue = computed({
           ?? option.networks?.[0]
         : undefined;
 
+    const filterPreset = resolveWalletAddressCurrencyOption(currencyKey);
     const native =
-      !network && !option.multiChain
-        ? resolveWalletReceiveNativeNetworkForPreset(option)
+      !network && !option.multiChain && filterPreset
+        ? resolveWalletReceiveNativeNetworkForPreset(filterPreset)
         : null;
 
-    setSelection({
-      currencyKey: option.id,
-      symbol: option.label,
-      cryptoName: option.cryptoName,
-      networkKey: network?.key ?? native?.id ?? '',
-      networkLabel: network?.label ?? native?.label ?? '',
-    });
+    const assetRow = resolveWalletAssetRowByFilterCurrencyId(currencyKey);
+    setSelection(
+      normalizeWalletAddressCurrencySelection({
+        currencyKey: option.id,
+        symbol: assetRow?.symbol ?? option.label,
+        cryptoName: (assetRow?.cryptoName ?? option.cryptoName) as typeof selection.value.cryptoName,
+        networkKey: network?.key ?? native?.id ?? '',
+        networkLabel: network?.label ?? native?.label ?? '',
+      }),
+    );
   },
 });
 </script>
@@ -50,9 +61,11 @@ const pickerValue = computed({
     <EgCryptoTooltip
       v-model="pickerValue"
       :class="styles.toolbarPicker"
+      :currency-options="walletAddressCurrencyOptions"
       trigger-style="text"
       trigger-width-mode="trigger"
       module-menu-title
+      menu-height-mode="adaptive"
       boundary-selector=".app-preview"
       cascade-placement="auto"
       picker-align="start"

@@ -74,7 +74,7 @@ Desktop 客户端（非 Showcase / Website 壳）。EDS 真源：`../eds-desktop
 | 7 | 全局场景机制（Popup 生命周期、成功反馈、数据生命周期、EgDataList 种子 mock） | `usePopupShellLifecycle.ts`、`appEndFeedback.ts`、`AppEndFeedbackHost.vue`、`appUserCreatedDataPersistence.ts`、`definePersistedState.ts`、`userCreatedDataModuleRegistry.ts`、`hydrateUserCreatedDataModules.ts`、`user-created-data-flows.json`、`egDataListMockData.ts`（§7.4） |
 | 8 | 模块定稿（批签、多签、付款钱包列、Shell Debug） | `SigningBatchPopupSlotChrome`、`inspectNamingRules.ts` |
 | 9 | 校验 PR | `verify-*.mjs` |
-| general | 页面模板 | `LayoutChromeConfigFormPageChrome.vue`、`LayoutChromeScrollPageChrome.vue`、`PaymentEngineDataListPage.vue`、`formatGroupedDisplay.ts`、`egDataListMockData.ts` |
+| general | 页面模板 | `LayoutChromeConfigFormPageChrome.vue`、`LayoutChromeScrollPageChrome.vue`、`PaymentEngineDataListPage.vue`、`egDataListPageShell.module.css`、`dataListFigmaLayout.ts`、`formatGroupedDisplay.ts`、`egDataListMockData.ts` |
 | motion | 动效 | `LayoutChromePageStack.vue`、`useTabContentMotionSwitch.ts`、`useEdsToastMotion.ts` |
 
 ### 0.4 Showcase 陷阱

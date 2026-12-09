@@ -1,15 +1,15 @@
 import type { CryptoName } from '@eds/desktop-components';
 import { resolveCurrencyRowPreset } from '@/scenes/shared/egDataListMockData';
+import { DEFAULT_MULTICHAIN_NETWORK_KEY } from '@/scenes/shared/defaultMultichainNetworkKey';
 import { PAYMENT_ENGINE_RECORD_ROW_COUNT } from '@/scenes/payment-engine/paymentEngineOrderRecordData';
+
+export { DEFAULT_MULTICHAIN_NETWORK_KEY };
 
 export type WaasSubAddressCurrencyNetwork = {
   key: string;
   label: string;
   cryptoName: CryptoName;
 };
-
-/** 多链演示 · 默认选中的网络（Stellar / XRPL 验收）。 */
-export const DEFAULT_MULTICHAIN_NETWORK_KEY = 'stellar' as const;
 
 /** 多链级联子菜单网络项（顺序与 design 一致）。 */
 export const WAAS_SUB_ADDRESS_NETWORK_OPTIONS: readonly WaasSubAddressCurrencyNetwork[] = [

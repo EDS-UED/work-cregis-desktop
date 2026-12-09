@@ -1,6 +1,7 @@
 import type { EgFilterFieldCurrencyOption } from '@eds/desktop-components';
 import { FILTER_CURRENCY_PRESETS } from '@eds/desktop-components/organisms/filter/filterCurrencyPresets';
-import { FILTER_NETWORK_NATIVE_SYMBOL } from '@eds/desktop-components/organisms/filter/filterNetworkTooltipPresets';
+import { FILTER_NETWORK_TOOLTIP_OPTIONS } from '@eds/desktop-components/organisms/filter/filterNetworkTooltipPresets';
+import { WALLET_ASSETS_CURRENCY_PICKER_OPTIONS } from './walletAssetsCurrencyPickerOptions';
 import {
   resolveWalletReceiveNativeNetworkForPreset,
   WALLET_RECEIVE_MULTICHAIN_NETWORKS,
@@ -9,14 +10,9 @@ import {
 /**
  * 发送页 · 币种+网络一步 · EgCryptoTooltip 级联（与 Filter / WaaS 工具栏同源 networks）。
  */
-/** 发送页网络步 · EgNetworkTooltip（与 DS network-picker 同源网络表 + 主网 ticker 注释）。 */
-export function buildWalletSendNetworkTooltipOptions(): EgFilterFieldCurrencyOption[] {
-  return WALLET_RECEIVE_MULTICHAIN_NETWORKS.map((network) => ({
-    id: network.key,
-    label: network.label,
-    cryptoName: network.cryptoName,
-    chainNativeSymbol: FILTER_NETWORK_NATIVE_SYMBOL[network.key] ?? '',
-  }));
+/** 接收页 EgNetworkTooltip · 与 Showcase network-picker 同源（勿改用 AML_QUERY_NETWORK 手写浮层）。 */
+export function buildWalletSendNetworkTooltipOptions(): readonly EgFilterFieldCurrencyOption[] {
+  return FILTER_NETWORK_TOOLTIP_OPTIONS;
 }
 
 /** 仅选网络时派生币种：多链行默认 USDT；单链币对齐 native network key。 */
@@ -42,29 +38,7 @@ export function resolveWalletSendCurrencyIdForNetworkKey(networkKey: string): st
 }
 
 export function buildWalletSendCurrencyNetworkFilterOptions(): EgFilterFieldCurrencyOption[] {
-  return FILTER_CURRENCY_PRESETS.map((preset) => {
-    if (preset.multiChain) {
-      return {
-        id: preset.id,
-        label: preset.label,
-        cryptoName: preset.cryptoName,
-        multiChain: true,
-        modeTag: preset.modeTag,
-        messageText: String(WALLET_RECEIVE_MULTICHAIN_NETWORKS.length),
-        networks: WALLET_RECEIVE_MULTICHAIN_NETWORKS.map((network) => ({
-          key: network.key,
-          label: network.label,
-          cryptoName: network.cryptoName,
-        })),
-      };
-    }
-    return {
-      id: preset.id,
-      label: preset.label,
-      cryptoName: preset.cryptoName,
-      chainTagLabel: preset.chainTagLabel,
-    };
-  });
+  return WALLET_ASSETS_CURRENCY_PICKER_OPTIONS;
 }
 
 /**

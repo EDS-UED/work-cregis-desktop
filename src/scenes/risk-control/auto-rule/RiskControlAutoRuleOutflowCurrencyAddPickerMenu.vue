@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import type { FilterCurrencyPreset } from '@eds/desktop-components/organisms/filter/filterCurrencyPresets';
 import type { TooltipWidthMode } from '@eds/desktop-components';
 import {
   EgComboFloatButton,
@@ -18,6 +19,7 @@ import {
 import { useAppI18n } from '@/composables/useAppI18n';
 import { AUTO_RULE_FILTER_PICKER_MAX_HEIGHT } from './riskControlAutoRuleFilterPickerConstants';
 import {
+  type CurrencyAddPickerCatalogMode,
   type CurrencyAddPickerParentMessageMode,
   useRiskControlAutoRuleOutflowCurrencyAddPickerMenu,
 } from './useRiskControlAutoRuleOutflowCurrencyAddPickerMenu';
@@ -34,12 +36,22 @@ const props = withDefaults(
     closePanel: () => void;
     seedDraftValueKeys?: readonly string[];
     parentMessageMode?: CurrencyAddPickerParentMessageMode;
+    currencyCatalog?: readonly FilterCurrencyPreset[];
+    catalogMode?: CurrencyAddPickerCatalogMode;
   }>(),
   {
     seedDraftValueKeys: () => [],
     parentMessageMode: 'selection',
+    currencyCatalog: () => [],
+    catalogMode: 'auto-rule',
   },
 );
+
+const currencyCatalogRef = computed(() =>
+  props.currencyCatalog?.length ? props.currencyCatalog : undefined,
+);
+
+const catalogModeRef = computed(() => props.catalogMode);
 
 const seedDraftValueKeysRef = computed(() => props.seedDraftValueKeys);
 
@@ -95,6 +107,8 @@ const {
   committedValueKeys: committedValueKeysRef,
   translate: (key) => ui(key),
   seedDraftValueKeys: seedDraftValueKeysRef,
+  currencyCatalog: currencyCatalogRef,
+  catalogMode: catalogModeRef,
   parentMessageMode: props.parentMessageMode,
 });
 

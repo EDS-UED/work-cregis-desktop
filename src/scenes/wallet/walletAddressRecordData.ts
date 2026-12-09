@@ -4,7 +4,12 @@ import {
   buildWaasStandardRecordRows,
   resolveWaasStandardRecordRowCount,
 } from '@/scenes/waas-project/waasStandardRecordData';
+import type { WaasSubAddressCurrencySelection } from '@/scenes/waas-project/waasSubAddressCurrencyPickerData';
 import type { WalletAddressCurrencySelection } from './walletAddressCurrencyPickerData';
+
+export type AddressToolbarCurrencySelection =
+  | WalletAddressCurrencySelection
+  | WaasSubAddressCurrencySelection;
 import { applyStellarXrplRecordRowVariants } from '@/scenes/shared/stellarXrpl/applyStellarXrplRecordRowVariants';
 
 const SUB_ADDRESS_LIST_MENU_ITEM = 'Sub-Address' as const;
@@ -39,7 +44,7 @@ export function resolveWalletAddressRecordRowCount(): number {
 
 function resolveWalletAddressDefaultTags(
   rowIndex: number,
-  currency?: WalletAddressCurrencySelection,
+  currency?: AddressToolbarCurrencySelection,
 ): {
   walletAddressDefaultPayout: boolean;
   walletAddressDefaultPayment: boolean;
@@ -83,7 +88,7 @@ function resolveWalletAddressAvailabilityAmounts(
 function applyWalletBtcAddressVariants(
   row: PaymentEngineRecordRow,
   rowIndex: number,
-  currency?: WalletAddressCurrencySelection,
+  currency?: AddressToolbarCurrencySelection,
 ): PaymentEngineRecordRow {
   if (currency?.symbol?.toUpperCase() !== 'BTC') {
     return row;
@@ -112,7 +117,7 @@ function applyWalletBtcAddressVariants(
 function applyWalletStellarXrplVariants(
   row: PaymentEngineRecordRow,
   rowIndex: number,
-  currency?: WalletAddressCurrencySelection,
+  currency?: AddressToolbarCurrencySelection,
 ): PaymentEngineRecordRow {
   const symbol = currency?.symbol?.trim().toUpperCase() ?? '';
   const network = currency?.networkLabel?.trim() ?? '';
@@ -120,9 +125,10 @@ function applyWalletStellarXrplVariants(
 }
 
 /** 钱包 · 地址列表 mock。 */
+/** 钱包 · 地址与 WaaS · 子地址管理列表 mock（默认 Tag、BTC/Stellar 变体一致）。 */
 export function buildWalletAddressRecordRows(
   count = resolveWalletAddressRecordRowCount(),
-  currency?: WalletAddressCurrencySelection,
+  currency?: AddressToolbarCurrencySelection,
 ): PaymentEngineRecordRow[] {
   const rows = buildWaasStandardRecordRows(SUB_ADDRESS_LIST_MENU_ITEM, count, currency);
   return rows.map((row, rowIndex) => {
