@@ -53,7 +53,6 @@ const ROLE_PAGE: PaymentEngineRecordPageConfig = {
   toolbarPreset: 'filter-refresh-add',
   rowCount: PAYMENT_ENGINE_RECORD_ROW_COUNT,
   columnHeight: DATA_LIST_COLUMN_HEIGHT_XL,
-  dataListFill: true,
   columns: ROLE_COLUMNS,
 };
 

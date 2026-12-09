@@ -100,6 +100,7 @@ function onMenuConfirm(raw: string) {
       <RiskControlAutoRuleOutflowCurrencyAddPickerMenu
         ref="menuRef"
         :committed-value-keys="props.committedValueKeys"
+        catalog-mode="wallet-assets"
         :menu-width="AUTO_RULE_FILTER_PICKER_MENU_WIDTH"
         menu-width-mode="fixed"
         parent-message-mode="networkTotal"

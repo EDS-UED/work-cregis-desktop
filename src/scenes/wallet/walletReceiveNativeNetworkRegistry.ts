@@ -47,6 +47,7 @@ const NATIVE_NETWORK_BY_SYMBOL: Record<
   XMR: { id: 'xmr', label: 'Monero', cryptoName: 'eds-xmr-monero' },
   SUI: { id: 'sui', label: 'Sui', cryptoName: 'Sui' },
   DEEP: { id: 'sui', label: 'Sui', cryptoName: 'Sui' },
+  MNT: { id: 'mantle', label: 'Mantle', cryptoName: 'eds-mnt-mantle' },
   ICP: { id: 'icp', label: 'Internet Computer', cryptoName: 'eds-icp-internet computer' },
   HBAR: { id: 'hedera', label: 'Hedera', cryptoName: 'eds-hbar-hedera' },
   VET: { id: 'vechain', label: 'VeChain', cryptoName: 'eds-vet-vechain' },

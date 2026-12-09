@@ -60,7 +60,6 @@ const TEAM_API_PAGE: PaymentEngineRecordPageConfig = {
   toolbarPreset: 'refresh-add',
   rowCount: TEAM_API_MOCK_ROW_COUNT,
   columnHeight: DATA_LIST_COLUMN_HEIGHT_XL,
-  dataListFill: true,
   columns: TEAM_API_COLUMNS,
 };
 

@@ -65,6 +65,7 @@ function onTriggerClick(event: MouseEvent, active: boolean, open: () => void) {
     anchoredRef.value?.close?.();
     return;
   }
+  openShellDebugLauncherPopoverExclusive('wnd');
   syncPopoverAlign();
   open();
 }

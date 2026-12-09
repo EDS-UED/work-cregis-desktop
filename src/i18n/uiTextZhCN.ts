@@ -1496,7 +1496,8 @@ export const UI_TEXT_ZH_CN: Record<string, string> = {
   'Miner fee batch stub fil':
     'FIL 网络的矿工费与交易实际执行情况及网络参数有关，批量签名包含多笔交易，无法准确计算总矿工费，具体费用以实际链上执行结果为准。',
   'Miner fee batch stub tron':
-    '为保证交易成功，系统将按以下顺序自动支付矿工费：\n\n1.消耗地址资源\n如果地址可用资源充足，将优先消耗地址资源（能量/带宽）。\n\n2.矿工费代付（推荐）\n地址资源不足时，由Cregis 提供交易所需资源，费用将从团队账户余额中扣除。\n\n3.燃烧TRX\n团队账户余额不足时，将燃烧地址TRX，抵扣交易所需资源。',
+    'TRON 网络的矿工费将根据发送方地址类型（子地址、钱包地址）自动采用能量代付、消耗地址资源、燃烧 TRX 其中一种方式扣除，实际费用以链上执行结果为准。',
+  'Miner fee tron deduction rules link': '了解矿工费扣费规则',
   'Miner fee batch stub tron streamer':
     '为避免产生额外矿工费支出，请确保团队账户余额充足，以便正常触发矿工费代付。',
   'Miner fee speed slow': '较慢',

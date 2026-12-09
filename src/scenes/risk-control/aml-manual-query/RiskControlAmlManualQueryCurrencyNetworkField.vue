@@ -21,6 +21,7 @@ const currencyOptions = buildWalletSendCurrencyNetworkFilterOptions();
       :placeholder="ui('Please Select')"
       trigger-style="subtle"
       trigger-width-mode="trigger"
+      menu-height-mode="adaptive"
       boundary-selector=".app-preview"
       cascade-placement="auto"
       picker-align="start"

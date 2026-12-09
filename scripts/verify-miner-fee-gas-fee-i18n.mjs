@@ -27,6 +27,7 @@ const EXTRA_MINER_FEE_POPOVER_KEYS = [
   'Miner fee batch stub fil',
   'Miner fee batch stub tron',
   'Miner fee batch stub tron streamer',
+  'Miner fee tron deduction rules link',
   'Miner fee network stub ton xrp',
   'Miner fee network stub evm',
 ];

@@ -10,8 +10,9 @@ permissions:
   pages: write
   id-token: write
 
+# main / yang 共用同一 Pages URL；按分支分组，避免一边 push 取消另一边尚未 deploy 的 run
 concurrency:
-  group: pages
+  group: pages-${{ github.ref_name }}
   cancel-in-progress: true
 
 jobs:
@@ -37,7 +38,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: EDS-UED/eds-desktop
-          ref: 0367be30aa0fa5bf298d8d3afb29be1d60549cef
+          ref: fd58a7d09b1ec9e485e0d8011d0eed0afa061362
           fetch-depth: 0
           path: eds-desktop
 

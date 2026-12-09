@@ -49,6 +49,10 @@ import TasksDetailEmptyReceiverValue from '../shared/TasksDetailEmptyReceiverVal
 import { tasksPublishedDetailUsesEmptyReceiver } from '../shared/tasksPublishedDetailPresentation';
 import { signingDetailRowHasReceiverAnomalyTags } from './signingDetailReceiverAnomalyTags';
 import SigningDetailSignRiskConfirmHost from './SigningDetailSignRiskConfirmHost.vue';
+import {
+  detailHasUserProgressSnapshot,
+  withPendingSigningActorRemarkPreview,
+} from '../shared/detailProgressActionRemark';
 
 const props = withDefaults(
   defineProps<{
@@ -64,11 +68,13 @@ const props = withDefaults(
     listStatusKind?: TagStatus;
     progressListStatusLabel?: string;
     progressListStatusKind?: TagStatus;
+    remark?: string;
     onRemarkBeforeOpen?: () => void | Promise<void>;
   }>(),
   {
     shellSuspended: false,
     readOnly: false,
+    remark: '',
   },
 );
 
@@ -81,6 +87,7 @@ const emit = defineEmits<{
   passConfirm: [selection: MinerFeeSelection | null];
   rejectConfirm: [];
   'view-more': [side: 'sender' | 'receiver'];
+  'update:remark': [value: string];
 }>();
 
 const { ui, locale } = useAppI18n();
@@ -207,21 +214,33 @@ const sections = computed(() => {
     translate: ui,
   });
 });
-const progressSteps = computed(() => {
-  if (!props.detail) return [];
+const detailForProgress = computed(() => {
+  if (!props.detail) return null;
+  if (props.readOnly) return props.detail;
+  return withPendingSigningActorRemarkPreview(props.detail, props.remark);
+});
 
-  const thresholdSubtitle = props.detail.signingThreshold
+const progressSteps = computed(() => {
+  const detail = detailForProgress.value;
+  if (!detail) return [];
+
+  const thresholdSubtitle = detail.signingThreshold
     ? `${ui('Signing threshold')}: ${signingThresholdDisplay.value}`
     : undefined;
 
+  const actorRemarkDraft = props.remark?.trim();
+  const allowDemoApprovalRemarks =
+    !detailHasUserProgressSnapshot(detail) && !actorRemarkDraft;
+
   return buildDetailApprovalProgressSteps(
-    props.detail,
+    detail,
     resolveDetailProgressStepBuildOptions({
       readOnly: props.readOnly,
       listStatusLabel: props.listStatusLabel,
       progressListStatusLabel: props.progressListStatusLabel,
       thresholdSubtitle,
-      amlRiskDemoRow: isTaskAmlRiskDemoRowIndex(parseRowIndexFromSigningId(props.detail.id)),
+      amlRiskDemoRow: isTaskAmlRiskDemoRowIndex(parseRowIndexFromSigningId(detail.id)),
+      allowDemoApprovalRemarks,
     }),
   );
 });
@@ -361,7 +380,11 @@ function onDetailClose() {
       <template v-if="showDetailToolbar" #toolbar>
         <DetailToolbarSlot :show-toolbar-nav="false" toolbar-divider-pinned>
           <template v-if="!readOnly" #leading>
-            <DetailToolbarRemarkTrigger :page-key="detail?.id" />
+            <DetailToolbarRemarkTrigger
+              :page-key="detail?.id"
+              :model-value="remark"
+              @update:model-value="emit('update:remark', $event)"
+            />
           </template>
           <template v-if="!readOnly" #actions>
             <EgButton
@@ -398,7 +421,8 @@ function onDetailClose() {
               skip-remark-step
               boundary-selector=".eds-popup"
               :title="ui('Miner Fee')"
-              remark=""
+              :remark="remark"
+              @update:remark="emit('update:remark', $event)"
               :miner-fee-profile="minerFeeProfile"
               :pending-transaction-count="detailMinerFeePopover?.pendingTransactionCount ?? 0"
               :prefer-full-batch-stub="detailMinerFeePopover?.preferFullBatchStub ?? false"

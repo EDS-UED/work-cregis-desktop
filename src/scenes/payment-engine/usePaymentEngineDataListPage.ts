@@ -23,16 +23,18 @@ import type { TasksDataListSortOrder } from '@/scenes/tasks/tasksDataListSort';
 import type { PaymentEngineRecordRow } from './paymentEngineRecordConfigs';
 import type { PaymentEngineDataListToolbarPreset } from './paymentEngineRecordConfigs';
 import {
+  DATA_LIST_COLUMN_HEIGHT_MD,
+  DATA_LIST_COLUMN_HEIGHT_XL,
+  DATA_LIST_FIGMA_HEADER_HEIGHT,
+} from '@/scenes/shared/dataListFigmaLayout';
+import {
   sortPaymentEngineRecordRows,
   type PaymentEngineRecordSortTarget,
 } from './paymentEngineRecordSort';
 
-export const PAYMENT_ENGINE_COLUMN_HEIGHT = 66;
-/** EDS DataList Xl 行高（Showcase：66）。 */
-export const DATA_LIST_COLUMN_HEIGHT_XL = PAYMENT_ENGINE_COLUMN_HEIGHT;
-/** EDS DataList Md 行高（Showcase：48）。 */
-export const DATA_LIST_COLUMN_HEIGHT_MD = 48;
-export const PAYMENT_ENGINE_HEADER_HEIGHT = 32;
+export const PAYMENT_ENGINE_COLUMN_HEIGHT = DATA_LIST_COLUMN_HEIGHT_XL;
+export { DATA_LIST_COLUMN_HEIGHT_XL, DATA_LIST_COLUMN_HEIGHT_MD };
+export const PAYMENT_ENGINE_HEADER_HEIGHT = DATA_LIST_FIGMA_HEADER_HEIGHT;
 
 type ToolbarActionKey =
   | 'batch'

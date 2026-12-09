@@ -11,6 +11,7 @@ import { isWalletSendPublishedRow } from '@/scenes/wallet/walletSendPublishedFla
 import { resolveWalletSendApprovalListStatus } from '../approval/approvalStore';
 import { isMultiSignRow } from '../list-field/tasksListFieldBusinessTypeRowData';
 import { buildMockDetailProgressFields } from '../shared/buildMockDetailProgressFields';
+import { applySigningProgressActionRemark } from '../shared/detailProgressActionRemark';
 import { buildSigningDetailRowFields } from './buildSigningDetailRowFields';
 import type { SigningDetail, SigningStatus } from './types';
 import { flushUserCreatedDataSync } from '@/utils/appUserCreatedDataSync';
@@ -33,7 +34,10 @@ function touchSigningStore() {
   flushUserCreatedDataSync();
 }
 
-type StoreEntry = SigningDetail & { processedAt?: number };
+type StoreEntry = SigningDetail & {
+  processedAt?: number;
+  progressTouched?: boolean;
+};
 
 // @state user-data tasks.signing
 const entries = new Map<string, StoreEntry>();
@@ -61,13 +65,15 @@ function syncDetailFromRow(
   menuItem = 'Signing',
 ) {
   Object.assign(entry, buildSigningDetailRowFields(rowIndex, menuItem));
-  Object.assign(
-    entry,
-    buildMockDetailProgressFields(rowIndex, {
-      initiatorNote: 'Please sign before cutoff.',
-      scenario: 'signing-workflow',
-    }),
-  );
+  if (!entry.progressTouched) {
+    Object.assign(
+      entry,
+      buildMockDetailProgressFields(rowIndex, {
+        initiatorNote: 'Please sign before cutoff.',
+        scenario: 'signing-workflow',
+      }),
+    );
+  }
 }
 
 function ensureEntry(
@@ -200,6 +206,7 @@ export function submitSigningAction(
   rowIndex: number,
   action: 'pass' | 'reject',
   password: string,
+  remark?: string,
 ): { ok: true } | { ok: false; reason: 'processed' | 'invalid-password' } {
   const entry = ensureEntry(id, rowIndex);
   if (entry.status !== 'pending') {
@@ -208,6 +215,8 @@ export function submitSigningAction(
   if (password !== MOCK_PASSWORD) {
     return { ok: false, reason: 'invalid-password' };
   }
+  applySigningProgressActionRemark(entry, action, remark);
+  entry.progressTouched = true;
   entry.status = action === 'pass' ? 'signed' : 'rejected';
   entry.version += 1;
   entry.processedAt = Date.now();
@@ -219,6 +228,7 @@ export function submitBatchSigningAction(
   ids: string[],
   action: 'pass' | 'reject',
   password: string,
+  remark?: string,
 ): { ok: true; processedIds: string[] } | { ok: false; reason: 'processed' | 'invalid-password' | 'multi-sign' } {
   if (password !== MOCK_PASSWORD) {
     return { ok: false, reason: 'invalid-password' };
@@ -237,6 +247,8 @@ export function submitBatchSigningAction(
   for (const id of ids) {
     const rowIndex = parseRowIndexFromSigningId(id);
     const entry = entries.get(id)!;
+    applySigningProgressActionRemark(entry, action, remark);
+    entry.progressTouched = true;
     entry.status = action === 'pass' ? 'signed' : 'rejected';
     entry.version += 1;
     entry.processedAt = Date.now();

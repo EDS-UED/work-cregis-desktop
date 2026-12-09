@@ -1,5 +1,10 @@
 import { definePersistedState, parseRecord } from '@/utils/definePersistedState';
-export { buildWalletDefaultAddressScopeKey } from './walletAddressCurrencyPickerData';
+export { buildWalletDefaultAddressScopeKey } from './walletDefaultAddressScopeKey';
+import { listWaasSubAddressDefaultAddressScopeKeys } from '@/scenes/waas-project/waasSubAddressDefaultAddressScopeKeys';
+import {
+  listWalletAssetDefaultAddressScopeKeys,
+  WALLET_ADDRESS_LIST_DEFAULT_ROW_ID,
+} from './walletAddressDefaultScopeSeed';
 
 const parseRowId = (raw: unknown) => (typeof raw === 'string' && raw.trim() ? raw.trim() : undefined);
 const parseRowIdMap = parseRecord(parseRowId);
@@ -32,6 +37,39 @@ export function resolveWalletAddressShowDefaultPayment(
     if (scoped !== undefined) return scoped === id;
   }
   return seed;
+}
+
+/** 某币种+网络作用域尚未配置时，默认首行同时作为付款/收款地址（与列表 seed 一致）。 */
+export function ensureWalletDefaultAddressesSeededForScope(scopeKey: string) {
+  const scope = scopeKey.trim();
+  if (!scope || scope.endsWith(':')) return;
+  const rowId = WALLET_ADDRESS_LIST_DEFAULT_ROW_ID;
+  let payment = defaultPaymentByScope.value;
+  let receiving = defaultReceivingByScope.value;
+  let dirty = false;
+  if (payment[scope] === undefined) {
+    payment = { ...payment, [scope]: rowId };
+    dirty = true;
+  }
+  if (receiving[scope] === undefined) {
+    receiving = { ...receiving, [scope]: rowId };
+    dirty = true;
+  }
+  if (!dirty) return;
+  defaultPaymentByScope.value = payment;
+  defaultReceivingByScope.value = receiving;
+}
+
+export function ensureWalletDefaultAddressesForAllAssetScopes() {
+  for (const scopeKey of listWalletAssetDefaultAddressScopeKeys()) {
+    ensureWalletDefaultAddressesSeededForScope(scopeKey);
+  }
+}
+
+export function ensureWaasSubAddressDefaultAddressesForAllScopes() {
+  for (const scopeKey of listWaasSubAddressDefaultAddressScopeKeys()) {
+    ensureWalletDefaultAddressesSeededForScope(scopeKey);
+  }
 }
 
 export function resolveWalletAddressShowDefaultPayout(
@@ -69,6 +107,9 @@ export function useWalletAddressDefaultTags() {
     defaultReceivingByScope,
     setDefaultPaymentAddress,
     setDefaultReceivingAddress,
+    ensureWalletDefaultAddressesSeededForScope,
+    ensureWalletDefaultAddressesForAllAssetScopes,
+    ensureWaasSubAddressDefaultAddressesForAllScopes,
     resolveWalletAddressShowDefaultPayment,
     resolveWalletAddressShowDefaultPayout,
   };

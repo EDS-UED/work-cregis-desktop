@@ -22,6 +22,8 @@ import {
   buildTasksListFieldTimeCustomize,
   columnMinWidthForTimeCustomize,
 } from '@/scenes/tasks/list-field/tasksListFieldTimeDefaults';
+import batchListStyles from '@/scenes/tasks/signing/batch/batchSigning.shared.module.css';
+import egDataListShell from '@/scenes/shared/egDataListPageShell.module.css';
 import pageStyles from '@/scenes/tasks/TasksDataListPage.module.css';
 import PaymentEngineListFieldAmount from './list-field/PaymentEngineListFieldAmount.vue';
 import PaymentEngineListFieldAmountAddress from './list-field/PaymentEngineListFieldAmountAddress.vue';
@@ -157,7 +159,6 @@ import {
   PAYMENT_ENGINE_COLUMN_HEIGHT,
   PAYMENT_ENGINE_HEADER_HEIGHT,
 } from './usePaymentEngineDataListPage';
-import batchListFillStyles from '@/scenes/tasks/signing/batch/batchSigning.shared.module.css';
 import { useDataListSelectAllShortcut } from '@/scenes/tasks/shared/useDataListSelectAllShortcut';
 import styles from './PaymentEngineDataListPage.module.css';
 
@@ -538,8 +539,9 @@ function resolveColumnFlexGrow(column: PaymentEngineRecordColumnConfig): boolean
 <template>
   <div
     :class="[
-      styles.listRegion,
-      props.dataListFill && batchListFillStyles.batchDetailDataListFill,
+      props.dataListFill && batchListStyles.batchDetailDataList,
+      props.dataListFill && batchListStyles.batchDetailDataListFill,
+      !props.dataListFill && egDataListShell.recordListTableShell,
     ]"
   >
 <EgDataList

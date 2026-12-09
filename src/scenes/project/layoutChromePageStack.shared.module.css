@@ -63,8 +63,16 @@
   width: 100%;
   min-width: 0;
   min-height: 0;
+  height: 100%;
   overflow: hidden;
   box-sizing: border-box;
+}
+
+/** 内嵌 stack 列表区：与 egDataListPageShell.listRegion 一致，让 EgDataList 吃满剩余高。 */
+.pageChromeBody > :global(*) {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
 }
 
 .pageChromePaginer {

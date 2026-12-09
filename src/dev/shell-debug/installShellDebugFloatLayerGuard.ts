@@ -9,6 +9,7 @@ import {
 } from './inspect/devInspectPointerCapture';
 import { isInspectFloatLayerElement } from './inspect/inspectFloatLayerScope';
 import { shouldSkipClickPopoverOutsideDismissForCoexistence } from '@/utils/anchoredTooltipLayerScope';
+import { installShellDebugPreviewResizeCapture } from './shellDebugPreviewResizeSession';
 import { isShellDebugUiElement } from './shellDebugUiScope';
 
 let installed = false;
@@ -206,6 +207,7 @@ export function installShellDebugFloatLayerGuard(): void {
   installed = true;
 
   installDevInspectPointerCapture();
+  installShellDebugPreviewResizeCapture();
   nativeDocumentAddEventListener('pointerdown', onEarlyDocumentPointerCapture, true);
   installDevInspectDocumentPointerCapture();
 

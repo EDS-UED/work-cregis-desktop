@@ -104,6 +104,7 @@ export const I18N_DOC_ALIGNED_KEYS = new Set<string>([
   'Miner fee batch stub fil',
   'Miner fee batch stub tron',
   'Miner fee batch stub tron streamer',
+  'Miner fee tron deduction rules link',
   'Miner fee speed fast',
   'Miner fee speed normal',
   'Miner fee speed slow',

@@ -21,7 +21,7 @@ import { requestEstablishTrustline } from '@/scenes/shared/stellarXrpl/establish
 import type { PaymentEngineRecordRow } from '@/scenes/payment-engine/paymentEngineRecordConfigs';
 import { useWaasSubAddressCurrencySelection } from '@/scenes/waas-project/useWaasSubAddressCurrencySelection';
 import { useWalletAddressRefreshFunds } from '@/scenes/wallet/useWalletAddressRefreshFunds';
-import { buildWalletDefaultAddressScopeKey } from '@/scenes/wallet/walletAddressCurrencyPickerData';
+import { buildWalletDefaultAddressScopeKey } from '@/scenes/wallet/walletDefaultAddressScopeKey';
 import { useWalletAddressDefaultTags } from '@/scenes/wallet/useWalletAddressDefaultTags';
 import { useWalletAddressRowCopy } from '@/scenes/wallet/useWalletAddressRowCopy';
 import {

@@ -11,6 +11,13 @@
 
 日常开发在业务仓 **yang**；**main** 为存档 / 定版本 / Pages 集成线，**不在 main 上日常改码**。常态下 **yang 比 main 新**。
 
+### main 存档线（叠历史 · 勿再覆盖）
+
+**Agent / 合并步骤真源**： [`.cursor/rules/work.mdc`](../.cursor/rules/work.mdc) §2.4「main 存档线」。
+
+- **起点**：`040fda7`「3.10.0：Stellar…」为 **orphan 单提交**，表示从该点起采用「整树快照」存档（与 `yang` 日常 commit 线无关）。
+- **此后每次 yang → main**：在 **当前 `main` HEAD 上再提交一笔**，树 = 当时 `yang` + eds pin；**禁** orphan **覆盖** `main`。
+
 合并上 **main** 时顺序：**先 eds-desktop `main`，后 work-cregis-desktop `main`**。Pages workflow 中 eds 的 `ref` pin 须等于 **远程 eds-desktop `main` HEAD**（`scripts/verify-pages-eds-pin.mjs`）。
 
 ## 2. 三分支
@@ -68,8 +75,16 @@ Ruleset 已配置（2026-12-08）：`work-main`、`work-yang`、`work-jojo`（�
 ## 5. Pages
 
 - Workflow：`.github/workflows/deploy-pages.yml`
-- 触发：`push` 到 **`main`** / **`yang`** 或 `workflow_dispatch`（同一 Pages URL，**后推的分支覆盖**）
+- 触发：`push` 到 **`main`** / **`yang`** 或 `workflow_dispatch`（同一 Pages URL，**后完成 deploy 的分支覆盖**）
+- **Environment `github-pages`**：Deployment branches 必须同时允许 **`main`** 与 **`yang`**。仅 `main` 时 yang 会出现 build 绿、deploy 红（无 job steps）。
+- **Concurrency**：`pages-${{ github.ref_name }}`，避免 main/yang 互相 `cancel-in-progress` 截断 deploy。
+- `main` 自 `040fda7` 起为 **叠层存档**（非每次 orphan 覆盖）；`yang`「开始新的工作流」与 `main` 线独立。Pages 按触发 ref 的当前树构建。
 - 本地验 UI：`pnpm dev`（4173）；**禁**用 4174 当日常门禁
+- 仓库 API 自检（维护者）：
+  ```bash
+  gh api repos/EDS-UED/work-cregis-desktop/environments/github-pages/deployment-branch-policies
+  # 应同时含 name=main 与 name=yang
+  ```
 
 ## 6. 合并 / 推前校验
 

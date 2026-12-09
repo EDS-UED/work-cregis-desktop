@@ -107,7 +107,7 @@ export function buildBusinessTypeSecondaryLabel(rowIndex: number): string {
       resolveWalletSendInitiationModule(getWalletSendRecordByListRowIndex(rowIndex))
       === 'waas'
     ) {
-      return BUSINESS_TYPE_SECONDARY_LABEL_KEYS.waasProjectTransfer;
+      return BUSINESS_TYPE_SECONDARY_LABEL_KEYS.memberSubTransfer;
     }
     return BUSINESS_TYPE_SECONDARY_LABEL_KEYS.memberWalletTransfer;
   }

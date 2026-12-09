@@ -1,3 +1,9 @@
+body.shell-debug-preview-resizing,
+body.shell-debug-preview-resizing * {
+  cursor: inherit;
+  user-select: none;
+}
+
 :root {
   /* 客户端窗口尺寸（业务约定，非 EDS token） */
   --app-preview-width: 1280px;

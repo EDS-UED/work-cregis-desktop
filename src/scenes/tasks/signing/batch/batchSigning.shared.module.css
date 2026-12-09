@@ -1064,7 +1064,7 @@
 }
 
 /**
- * 标注 --avatar-md（32）。
+ * 标注 --avatar-lg（32）。
  * 宿主须写死宽高 + overflow；EgCrypto fit 铺满宿主。
  */
 .networkIcon {
@@ -1073,10 +1073,10 @@
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: var(--avatar-md);
-  height: var(--avatar-md);
-  max-width: var(--avatar-md);
-  max-height: var(--avatar-md);
+  width: var(--avatar-lg);
+  height: var(--avatar-lg);
+  max-width: var(--avatar-lg);
+  max-height: var(--avatar-lg);
   overflow: hidden;
 }
 

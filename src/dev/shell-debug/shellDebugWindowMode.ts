@@ -62,6 +62,7 @@ function applyWindowsChrome(active: boolean) {
   }
 }
 
+/** 边缘拖拽与 preset 共用：`--app-preview-min-*` … `--app-preview-max-*`（默认 960×720 … 1280×800）。 */
 function clampPreviewSize(width: number, height: number) {
   const limits = readPreviewSizeLimits();
   return {
@@ -77,13 +78,15 @@ function applyPreviewSize(
   mode: ShellDebugWindowMode,
 ) {
   const clamped = clampPreviewSize(width, height);
+  const widthValue = `${clamped.width}px`;
+  const heightValue = `${clamped.height}px`;
   syncPreviewSizeCssVars(clamped.width, clamped.height);
-  preview.style.setProperty('--app-preview-width', `${clamped.width}px`);
-  preview.style.setProperty('--app-preview-height', `${clamped.height}px`);
-  preview.style.removeProperty('width');
-  preview.style.removeProperty('height');
-  preview.style.removeProperty('max-width');
-  preview.style.removeProperty('max-height');
+  preview.style.setProperty('--app-preview-width', widthValue);
+  preview.style.setProperty('--app-preview-height', heightValue);
+  preview.style.width = widthValue;
+  preview.style.height = heightValue;
+  preview.style.maxWidth = widthValue;
+  preview.style.maxHeight = heightValue;
   preview.dataset.shellDebugWindowMode = mode;
   windowMode.value = mode;
   customSize.value = mode === 'custom' ? clamped : null;

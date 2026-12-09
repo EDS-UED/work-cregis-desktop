@@ -1,22 +1,9 @@
 .dataListNest {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  overflow: hidden;
+  composes: dataListNest from '../shared/egDataListPageShell.module.css';
 }
 
 .dataListNestIntegrated {
   /* 标记：内嵌 LayoutChromePageStack（list↔详情/配置页） */
-}
-
-.dataListNest :deep(.eds-layout) {
-  flex: 1 1 auto;
-  min-height: 0;
-  width: 100%;
-  height: 100%;
 }
 
 /** 仅任务记录等内嵌 list↔详情 stack；勿作用于普通列表 EgLayout（避免顶栏空白）。 */
@@ -35,37 +22,9 @@
   height: 100%;
 }
 
-.dataListNest :deep(.eds-tool-bar) {
-  flex-shrink: 0;
-}
-
 .toolbarSlotHost,
 .paginerSlotHost {
   position: relative;
-  width: 100%;
-}
-
-/* chrome inset 由 EgDataList `.tableContent` 自行消费，此层只做 skidDismissBackdrop 的定位宿主。 */
-.listScrollBody {
-  position: relative;
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  min-height: 0;
-  width: 100%;
-}
-
-.listScrollContent {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  min-height: 0;
-  width: 100%;
-}
-
-.listScrollContent > :global(*) {
-  flex: 1 1 auto;
-  min-height: 0;
   width: 100%;
 }
 
@@ -80,23 +39,10 @@
   cursor: default;
 }
 
-.dataListNest :deep(.eds-paginer) {
-  flex-shrink: 0;
+.listHost {
+  composes: listRegion from '../shared/egDataListPageShell.module.css';
 }
 
-.dataListNest :deep(.eds-data-list) {
-  flex: 1 1 auto;
-  min-height: 0;
-  width: 100%;
-}
-
-.listRegion {
-  position: relative;
-  flex: 1 1 auto;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-}
 
 .cellStack {
   display: flex;

@@ -99,7 +99,31 @@ const FILTER_KEY_SYMBOL_FALLBACK: Record<string, string> = {
   sui: 'SUI',
 };
 
-/** AML 手动查询网络菜单 EgFlotationMenuItem symbol-icon。 */
+/** AML 展示名 → EgNetworkTooltip v-model（FILTER 网络 key）。 */
+export function resolveAmlQueryFilterNetworkKeyFromLabel(networkLabel: string): string {
+  const trimmed = networkLabel.trim();
+  if (!trimmed) return '';
+  const legacyKey = mapRowNetworkLabelToFilterKey(trimmed);
+  if (!legacyKey) return '';
+  return resolveCanonicalEgFilterNetworkKey(legacyKey);
+}
+
+/** EgNetworkTooltip v-model（FILTER 网络 key）→ AML 查询结果 / 落库展示名。 */
+export function resolveAmlQueryNetworkLabelFromFilterKey(filterKey: string): string {
+  const canonical = resolveCanonicalEgFilterNetworkKey(filterKey.trim());
+  if (!canonical) return '';
+
+  const amlLabel = AML_QUERY_NETWORK_OPTIONS.find((label) => {
+    const legacyKey = mapRowNetworkLabelToFilterKey(label);
+    if (!legacyKey) return false;
+    return resolveCanonicalEgFilterNetworkKey(legacyKey) === canonical;
+  });
+  if (amlLabel) return amlLabel;
+
+  const filterRow = FILTER_CURRENCY_NETWORK_OPTIONS.find((row) => row.key === canonical);
+  return filterRow?.label ?? canonical;
+}
+
 /** EgCryptoTooltip v-model → AML 查询结果 / 落库用的网络展示名。 */
 export function resolveAmlQueryNetworkLabelFromCurrencyPickerValue(raw: string): string {
   const trimmed = raw.trim();
@@ -110,17 +134,8 @@ export function resolveAmlQueryNetworkLabelFromCurrencyPickerValue(raw: string):
 
   const filterNetworkKey = resolveCanonicalEgFilterNetworkKey(networkKey.trim());
   if (filterNetworkKey) {
-    const amlLabel = AML_QUERY_NETWORK_OPTIONS.find((label) => {
-      const legacyKey = mapRowNetworkLabelToFilterKey(label);
-      if (!legacyKey) return false;
-      return resolveCanonicalEgFilterNetworkKey(legacyKey) === filterNetworkKey;
-    });
-    if (amlLabel) return amlLabel;
-
-    const filterRow = FILTER_CURRENCY_NETWORK_OPTIONS.find(
-      (row) => row.key === filterNetworkKey,
-    );
-    return filterRow?.label ?? '';
+    const fromKey = resolveAmlQueryNetworkLabelFromFilterKey(filterNetworkKey);
+    if (fromKey) return fromKey;
   }
 
   const preset = FILTER_CURRENCY_PRESETS.find((row) => row.id === currencyId);

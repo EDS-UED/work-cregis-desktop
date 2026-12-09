@@ -67,7 +67,8 @@
     },
     "src/scenes/payment-engine/PaymentEngineDataListPage.vue": {
       "kind": "pending-store",
-      "reason": "回调忽略 / 批处理应改记录状态，当前 mock 不落状态"
+      "reason": "回调忽略 / 批处理应改记录状态，当前 mock 不落状态",
+      "ignoreReach": ["src/scenes/wallet/useAddressListDefaultScopeSeed.ts"]
     },
     "src/scenes/payment-engine/usePaymentEngineDetailFlow.ts": {
       "kind": "pending-store",

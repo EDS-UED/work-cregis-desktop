@@ -16,7 +16,7 @@ import {
   WALLET_SUB_ADDRESS_MORE_MENU_SECONDARY,
 } from './walletSubAddressMoreMenuItems';
 import { useWalletAddressRefreshFunds } from '@/scenes/wallet/useWalletAddressRefreshFunds';
-import { buildWalletDefaultAddressScopeKey } from '@/scenes/wallet/walletAddressCurrencyPickerData';
+import { buildWalletDefaultAddressScopeKey } from '@/scenes/wallet/walletDefaultAddressScopeKey';
 import { useWalletAddressDefaultTags } from '@/scenes/wallet/useWalletAddressDefaultTags';
 import type { WaasSubAddressMoreMenuItem } from '@/scenes/waas-project/list-field/waasSubAddressMoreMenuItems';
 import { resolveStellarXrplContextFromRecordRow } from '@/scenes/shared/stellarXrpl/resolveStellarXrplRecordContext';
@@ -122,6 +122,7 @@ function onMoreMenuItemClick(action: WaasSubAddressMoreMenuItem, close: () => vo
       buildWalletReceivePrefillFromAddressToolbar(walletAddressCurrencySelection.value, {
         stellarXrplContext: resolveStellarContext(),
         depositAddress: props.address,
+        initiationModule: 'wallet',
       }),
     );
   } else if (action.key === 'establish-trustline') {
@@ -144,6 +145,7 @@ function onSendClick() {
       senderAddress: props.address,
       senderAlias: props.alias,
       stellarXrplContext: resolveStellarContext(),
+      initiationModule: 'wallet',
     }),
   );
 }

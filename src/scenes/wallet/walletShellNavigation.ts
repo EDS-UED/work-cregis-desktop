@@ -1,5 +1,8 @@
 import { ref } from 'vue';
-import { selectAppShellModuleMenuItem } from '@/app/appShellMenuNavigation';
+import {
+  selectAppShellModule,
+  selectAppShellModuleMenuItem,
+} from '@/app/appShellMenuNavigation';
 import type { StellarXrplAddressContext } from '@/scenes/shared/stellarXrpl/stellarXrplTypes';
 import type { WalletAddressCurrencySelection } from './walletAddressCurrencyPickerData';
 import type { WalletSendInitiationModule } from './walletSendInitiationModule';
@@ -56,6 +59,7 @@ export function navigateToWalletReceive(prefill: WalletReceivePrefill) {
     depositAddress: depositAddress || undefined,
     initiationModule: prefill.initiationModule === 'waas' ? 'waas' : 'wallet',
   };
+  selectAppShellModule('Wallet');
   selectAppShellModuleMenuItem(WALLET_RECEIVE_MENU_ITEM);
 }
 
@@ -99,6 +103,7 @@ export function navigateToWalletSend(prefill: WalletSendPrefill) {
     amount: prefill.amount?.trim() || undefined,
     initiationModule: prefill.initiationModule === 'waas' ? 'waas' : 'wallet',
   };
+  selectAppShellModule('Wallet');
   selectAppShellModuleMenuItem(WALLET_SEND_MENU_ITEM);
 }
 

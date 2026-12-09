@@ -20,10 +20,7 @@ import {
   resetEstablishTrustlineGateBaseline,
 } from '@/scenes/shared/stellarXrpl/establishTrustlineGate';
 import { useStellarXrplTrustlineSkidHost } from '@/scenes/shared/stellarXrpl/useStellarXrplTrustlineSkidHost';
-import {
-  buildWalletSendNetworkTooltipOptions,
-  resolveWalletSendCurrencyIdForNetworkKey,
-} from './buildWalletReceiveCurrencyFilterOptions';
+import { resolveWalletSendCurrencyIdForNetworkKey } from './buildWalletReceiveCurrencyFilterOptions';
 import { useAppI18n } from '@/composables/useAppI18n';
 import { useCopyableValue } from '@/composables/useCopyableValue';
 import { useScrollChromeScrim } from '@/scenes/tasks/shared/useScrollChromeScrim';
@@ -59,8 +56,6 @@ const { canScroll, topScrim, update } = useScrollChromeScrim(scrollRef, {
 });
 
 const toolbarScrimActive = computed(() => canScroll.value && topScrim.value);
-
-const walletReceiveNetworkOptions = buildWalletSendNetworkTooltipOptions();
 
 const selectedCurrencyId = ref<string | null>(null);
 const selectedNetworkId = ref<string | null>(null);
@@ -425,10 +420,10 @@ onBeforeUnmount(() => {
                       <EgNetworkTooltip
                         v-model="receiveNetworkPickerValue"
                         :class="styles.currencyPicker"
-                        :network-options="walletReceiveNetworkOptions"
                         :placeholder="ui('Please Select')"
                         trigger-style="subtle"
                         trigger-width-mode="trigger"
+                        menu-height-mode="adaptive"
                         boundary-selector=".app-preview"
                         cascade-placement="auto"
                         picker-align="start"

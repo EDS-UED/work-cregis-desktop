@@ -27,7 +27,7 @@ const {
   selectedProject,
 } = useWaasProjectStore();
 
-const shellPageKey = computed(() => (shellView.value === 'create' ? 'create' : 'list'));
+const usesCreatePageStack = computed(() => shellView.value === 'create');
 
 const showWaasEmpty = computed(
   () => !hasProjects.value && shellView.value !== 'create',
@@ -73,37 +73,36 @@ const showWaasStandardContent = computed(
 
 <template>
   <LayoutChromePageStack
+    v-if="usesCreatePageStack"
     :enabled="true"
-    :page-key="shellPageKey"
+    page-key="create"
     :class="styles.pageStackHost"
   >
-    <template #list>
-      <div :class="styles.contentLayer">
-        <WaasProjectEmptyPage v-if="showWaasEmpty" />
-        <WaasProjectSettingsPage v-show="showWaasSettings" />
-        <WaasOrderModeDataListPage
-          v-if="showWaasOrderModeList && menuItem"
-          v-show="showWaasOrderModeList"
-          :key="`${selectedProject?.id ?? 'default'}:${menuItem}`"
-          :menu-item="menuItem"
-        />
-        <WaasStandardDataListPage
-          v-if="showWaasStandardDataList && menuItem"
-          v-show="showWaasStandardDataList"
-          :key="`${selectedProject?.id ?? 'default'}:${menuItem}`"
-          :menu-item="menuItem"
-        />
-        <WaasModuleContentPage
-          v-if="showWaasStandardContent && menuItem"
-          v-show="showWaasStandardContent"
-          :key="`${selectedProject?.id ?? 'default'}:${menuItem}`"
-          :menu-item="menuItem"
-        />
-      </div>
-    </template>
-
     <template #create>
       <WaasProjectCreatePage />
     </template>
   </LayoutChromePageStack>
+
+  <div v-else :class="[styles.pageStackHost, styles.contentLayer]">
+    <WaasProjectEmptyPage v-if="showWaasEmpty" />
+    <WaasProjectSettingsPage v-show="showWaasSettings" />
+    <WaasOrderModeDataListPage
+      v-if="showWaasOrderModeList && menuItem"
+      v-show="showWaasOrderModeList"
+      :key="`${selectedProject?.id ?? 'default'}:${menuItem}`"
+      :menu-item="menuItem"
+    />
+    <WaasStandardDataListPage
+      v-if="showWaasStandardDataList && menuItem"
+      v-show="showWaasStandardDataList"
+      :key="`${selectedProject?.id ?? 'default'}:${menuItem}`"
+      :menu-item="menuItem"
+    />
+    <WaasModuleContentPage
+      v-if="showWaasStandardContent && menuItem"
+      v-show="showWaasStandardContent"
+      :key="`${selectedProject?.id ?? 'default'}:${menuItem}`"
+      :menu-item="menuItem"
+    />
+  </div>
 </template>

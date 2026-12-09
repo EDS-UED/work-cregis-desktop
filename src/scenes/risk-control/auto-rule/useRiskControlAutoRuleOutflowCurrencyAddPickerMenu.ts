@@ -4,6 +4,7 @@ import {
   type FilterCurrencyPreset,
 } from '@eds/desktop-components/organisms/filter/filterCurrencyPresets';
 import { useScrollChromeScrim } from '@/scenes/tasks/shared/useScrollChromeScrim';
+import { buildWalletAssetsCurrencyPickerCatalog } from '@/scenes/wallet/walletAssetsCurrencyPickerOptions';
 import { AUTO_RULE_CURRENCY_PICKER_CATALOG } from './riskControlAutoRuleCurrencyPickerCatalog';
 import { buildAutoRuleOutflowCurrencyValueKey } from './riskControlAutoRuleOutflowCurrencyOptions';
 
@@ -16,11 +17,18 @@ const cascadeSubmenuStyle = {
 
 export type CurrencyAddPickerParentMessageMode = 'selection' | 'networkTotal';
 
+export type CurrencyAddPickerCatalogMode = 'auto-rule' | 'wallet-assets';
+
 export function useRiskControlAutoRuleOutflowCurrencyAddPickerMenu(options: {
   committedValueKeys: ComputedRef<readonly string[]>;
   translate: (key: string) => string;
   /** 打开面板时预勾选 draft（如钱包币种管理默认选 Base）。 */
   seedDraftValueKeys?: ComputedRef<readonly string[]>;
+  catalogMode?: ComputedRef<CurrencyAddPickerCatalogMode | undefined>;
+  /**
+   * 覆盖默认 28 行 Filter catalog（如钱包资产页币种管理）。
+   */
+  currencyCatalog?: ComputedRef<readonly FilterCurrencyPreset[] | undefined>;
   /**
    * 多链父行 subtle 数字：`selection` = 已选网络数（0 时回退总数，与 EgFilter multi 一致）；
    * `networkTotal` = 始终为可选网络总数（与 EgFilter 单选浏览态 `messageText` 一致）。
@@ -35,8 +43,14 @@ export function useRiskControlAutoRuleOutflowCurrencyAddPickerMenu(options: {
   const cascadeScrollRef = ref<HTMLElement | null>(null);
   const cascadeListRef = ref<HTMLElement | null>(null);
 
-  /** EgCryptoTooltip 默认 catalog（28 行）；仅搜索框收窄，不按已提交 entry 删行。 */
-  const visibleCurrencyPresets = computed((): FilterCurrencyPreset[] => AUTO_RULE_CURRENCY_PICKER_CATALOG);
+  const visibleCurrencyPresets = computed((): FilterCurrencyPreset[] => {
+    if (options.catalogMode?.value === 'wallet-assets') {
+      return buildWalletAssetsCurrencyPickerCatalog();
+    }
+    const catalog = options.currencyCatalog?.value;
+    if (catalog?.length) return [...catalog];
+    return AUTO_RULE_CURRENCY_PICKER_CATALOG;
+  });
 
   const searchMatchedOptions = computed(() => {
     const query = searchQuery.value.trim().toLowerCase();

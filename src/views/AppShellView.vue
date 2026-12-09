@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, provide, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, provide, ref, watch } from 'vue';
 import { APP_SHELL_CURRENT_USER } from '@/app/appShellCurrentUser';
 import {
   appShellMenuNavigationKey,
@@ -326,9 +326,32 @@ function onNavClick(event: MouseEvent) {
   if (englishLabel.trim()) activeNavLabel.value = englishLabel;
 }
 
+/**
+ * EgNavBar 模块聚焦在组件内维护；业务 programmatic 切模块时须同步点击对应 Nav 按钮，
+ * 否则会出现侧栏已是钱包、顶栏仍高亮 WaaS 的错位（WaaS 子地址 → 钱包发送等）。
+ */
+function syncNavBarModuleFocus(moduleTitle: CregisModuleMenuBusinessTitle) {
+  if (typeof document === 'undefined') return;
+
+  const nav = document.querySelector('.app-preview .eds-nav-bar');
+  if (!nav) return;
+
+  for (const button of nav.querySelectorAll<HTMLButtonElement>('button[aria-label]')) {
+    const ariaLabel = button.getAttribute('aria-label') ?? '';
+    const navState = resolveNavBarClickState(ariaLabel, ui);
+    if (navState?.moduleTitle === moduleTitle) {
+      button.click();
+      return;
+    }
+  }
+}
+
 function selectAppShellModule(moduleTitle: CregisModuleMenuBusinessTitle) {
   activeNavLabel.value = moduleTitle;
   activeModuleTitle.value = moduleTitle;
+  void nextTick(() => {
+    syncNavBarModuleFocus(moduleTitle);
+  });
 }
 
 function selectModuleMenuItem(catalogLabel: string) {
