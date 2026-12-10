@@ -191,6 +191,8 @@
 
 .addressCard {
   composes: addressCard from '../manage/overview/ManageOverviewRechargeSkidBody.module.css';
+  border-radius: var(--radius-md);
+  overflow: clip;
 }
 
 .addressRow {
@@ -272,6 +274,7 @@
   composes: qrHost from '../manage/overview/ManageOverviewRechargeSkidBody.module.css';
   width: calc(var(--scale-40) + var(--spacing-2));
   height: calc(var(--scale-40) + var(--spacing-2));
+  border-radius: var(--radius-md);
 }
 
 .qrCanvas {

@@ -1,4 +1,3 @@
-import { FILTER_CURRENCY_PRESETS } from '@eds/desktop-components/organisms/filter/filterCurrencyPresets';
 import { mapRowNetworkLabelToFilterKey } from '@/scenes/shared/mapRowNetworkLabelToFilterKey';
 import type { StellarXrplAddressContext } from '@/scenes/shared/stellarXrpl/stellarXrplTypes';
 import type { WalletAddressCurrencySelection } from './walletAddressCurrencyPickerData';
@@ -8,17 +7,12 @@ import {
 } from './walletReceiveMockData';
 import { resolveWalletReceiveNativeNetworkForPreset } from './walletReceiveNativeNetworkRegistry';
 import type { WalletAssetListRow, WalletAssetNetworkBreakdown } from './walletAssetsMockData';
+import {
+  resolveWalletAssetCurrencyId,
+  resolveWalletAssetNetworkFilterKey,
+} from './buildWalletAssetsCurrencyFilterOptions';
 import type { WalletSendInitiationModule } from './walletSendInitiationModule';
 import type { WalletSendPrefill } from './walletShellNavigation';
-
-function resolveWalletCurrencyIdBySymbol(symbol: string): string | null {
-  const normalized = symbol.trim().toUpperCase();
-  if (!normalized) return null;
-  const preset = FILTER_CURRENCY_PRESETS.find(
-    (option) => option.label.trim().toUpperCase() === normalized,
-  );
-  return preset?.id ?? null;
-}
 
 export function resolveWalletSendNetworkId(
   currencyId: string,
@@ -62,20 +56,23 @@ export function resolveWalletSendNetworkId(
 }
 
 export function buildWalletSendPrefillFromAssetRow(
-  row: Pick<WalletAssetListRow, 'symbol' | 'multichain'>,
-  network?: Pick<WalletAssetNetworkBreakdown, 'networkLabel'>,
+  row: WalletAssetListRow,
+  network?: WalletAssetNetworkBreakdown,
 ): WalletSendPrefill | null {
-  const currencyId = resolveWalletCurrencyIdBySymbol(row.symbol);
+  const currencyId = resolveWalletAssetCurrencyId(row).trim();
   if (!currencyId) return null;
 
-  const networkLabel = network?.networkLabel;
-  const networkId = resolveWalletSendNetworkId(
-    currencyId,
-    row.multichain ? networkLabel : undefined,
-  );
+  const networkId = network
+    ? resolveWalletAssetNetworkFilterKey(network)
+      ?? resolveWalletSendNetworkId(currencyId, network.networkLabel)
+    : resolveWalletSendNetworkId(currencyId, undefined);
   if (!networkId) return null;
 
-  return { currencyId, networkId };
+  return {
+    currencyId,
+    networkId,
+    initiationModule: 'wallet',
+  };
 }
 
 export function buildWalletSendPrefillFromAddressToolbar(

@@ -9,6 +9,7 @@ import {
 } from '@/scenes/shared/mapRowNetworkLabelToFilterKey';
 import {
   WALLET_ASSETS_LIST_ROWS,
+  resolveWalletAssetAvailabilityDisplay,
   type WalletAssetListRow,
   type WalletAssetNetworkBreakdown,
 } from './walletAssetsMockData';
@@ -71,6 +72,19 @@ function mapAssetNetworkToFilterOption(
   };
 }
 
+/** 资产页子网络行 → 发送 / 接收预填 networkId（与 EgCryptoTooltip 级联一致）。 */
+export function resolveWalletAssetNetworkFilterKey(
+  network: Pick<WalletAssetNetworkBreakdown, 'networkLabel' | 'networkCryptoName'>,
+): string | null {
+  const mapped = mapAssetNetworkToFilterOption({
+    networkLabel: network.networkLabel,
+    amountText: '',
+    fiatApprox: '',
+    networkCryptoName: network.networkCryptoName,
+  });
+  return mapped?.key ?? null;
+}
+
 /**
  * 钱包资产列表种子 → EgCryptoTooltip / 发送币种+网络级联选项（与资产页币种区一致）。
  */
@@ -131,6 +145,45 @@ export function walletAssetsCurrencyFilterOptionToPreset(
     messageText: option.messageText,
     networks: option.networks,
   };
+}
+
+function stripGroupedAvailabilityAmount(display: string): string {
+  const normalized = display.trim().replace(/,/g, '');
+  return normalized || '0';
+}
+
+/** 发送页「可用」与资产页同币种+网络行的可用币量一致（无千分位，供再 format）。 */
+export function resolveWalletAssetAvailableBalanceForSend(
+  currencyId: string | null | undefined,
+  networkId: string | null | undefined,
+  rows: readonly WalletAssetListRow[] = WALLET_ASSETS_LIST_ROWS,
+): string | null {
+  const cid = currencyId?.trim() ?? '';
+  const nid = networkId?.trim() ?? '';
+  if (!cid || !nid) return null;
+
+  const assetRow = resolveWalletAssetRowByFilterCurrencyId(cid, rows);
+  if (!assetRow) return null;
+
+  if (assetRow.multichain && assetRow.networks?.length) {
+    const network = assetRow.networks.find(
+      (row) => resolveWalletAssetNetworkFilterKey(row) === nid,
+    );
+    if (!network) return null;
+    return stripGroupedAvailabilityAmount(
+      resolveWalletAssetAvailabilityDisplay(network).available,
+    );
+  }
+
+  const option = resolveWalletAssetsCurrencyFilterOptionById(cid, rows);
+  const mappedNetworks = option?.networks;
+  if (mappedNetworks?.length && !mappedNetworks.some((row) => row.key === nid)) {
+    return null;
+  }
+
+  return stripGroupedAvailabilityAmount(
+    resolveWalletAssetAvailabilityDisplay(assetRow).available,
+  );
 }
 
 export function resolveWalletAssetRowByFilterCurrencyId(

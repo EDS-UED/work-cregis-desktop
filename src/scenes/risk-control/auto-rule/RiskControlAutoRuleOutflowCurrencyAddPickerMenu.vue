@@ -41,7 +41,7 @@ const props = withDefaults(
   }>(),
   {
     seedDraftValueKeys: () => [],
-    parentMessageMode: 'selection',
+    parentMessageMode: 'networkTotal',
     currencyCatalog: () => [],
     catalogMode: 'auto-rule',
   },

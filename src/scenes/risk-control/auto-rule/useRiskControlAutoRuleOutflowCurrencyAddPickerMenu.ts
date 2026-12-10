@@ -224,9 +224,16 @@ export function useRiskControlAutoRuleOutflowCurrencyAddPickerMenu(options: {
 
   function getOptionParentNetworkTotalCount(option: FilterCurrencyPreset): number {
     const networks = option.networks ?? [];
+    const parsedMessage = Number(option.messageText);
+    if (
+      options.catalogMode?.value !== 'wallet-assets'
+      && Number.isFinite(parsedMessage)
+      && parsedMessage > 0
+    ) {
+      return Math.max(parsedMessage, networks.length);
+    }
     if (networks.length) return networks.length;
-    const parsed = Number(option.messageText);
-    return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+    return Number.isFinite(parsedMessage) && parsedMessage > 0 ? parsedMessage : 0;
   }
 
   function showOptionParentMessage(option: FilterCurrencyPreset): boolean {

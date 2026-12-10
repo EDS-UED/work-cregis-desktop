@@ -135,14 +135,10 @@ function onCurrencyRowTrailingClick(row: WalletAssetListRow, event: MouseEvent) 
   }
 }
 
-function onAssetRowSend(row: WalletAssetListRow) {
-  closeAllAnchoredTooltips();
-  const prefill = buildWalletSendPrefillFromAssetRow(row);
-  if (!prefill) return;
-  navigateToWalletSend(prefill);
-}
-
-function onAssetNetworkSend(row: WalletAssetListRow, network: WalletAssetNetworkBreakdown) {
+function onAssetSend(
+  row: WalletAssetListRow,
+  network?: WalletAssetNetworkBreakdown,
+) {
   closeAllAnchoredTooltips();
   const prefill = buildWalletSendPrefillFromAssetRow(row, network);
   if (!prefill) return;
@@ -325,7 +321,7 @@ function onAssetNetworkSend(row: WalletAssetListRow, network: WalletAssetNetwork
                   <WalletAssetNetworkActions
                     v-if="row.showSendCollect"
                     :collect-enabled="row.collectEnabled !== false"
-                    @send="onAssetRowSend(row)"
+                    @send="onAssetSend(row)"
                   />
                   <EgIcon
                     v-else-if="row.multichain"
@@ -393,11 +389,14 @@ function onAssetNetworkSend(row: WalletAssetListRow, network: WalletAssetNetwork
                         </div>
                       </div>
                     </div>
-                    <div :class="styles.networkTrailing">
+                    <div
+                      :class="styles.networkTrailing"
+                      @click.stop
+                    >
                       <WalletAssetNetworkActions
                         button-size="sm"
                         :collect-enabled="resolveWalletAssetNetworkCollectEnabled(network)"
-                        @send="onAssetNetworkSend(row, network)"
+                        @send="onAssetSend(row, network)"
                       />
                     </div>
                   </li>
