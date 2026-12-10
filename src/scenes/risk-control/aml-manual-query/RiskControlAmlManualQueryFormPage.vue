@@ -88,7 +88,16 @@ function selectDirection(nextDirectionId: AmlQueryDirectionId, close: () => void
   close();
 }
 
-watch(queryTypeId, () => {
+watch(queryTypeId, (next, prev) => {
+  if (next === prev) return;
+  const switchingBetweenQueryTypes =
+    (prev === 'address' || prev === 'transaction-hash')
+    && (next === 'address' || next === 'transaction-hash')
+    && prev !== next;
+  const collapsingQueryType = !next;
+  if (!switchingBetweenQueryTypes && !collapsingQueryType) {
+    return;
+  }
   directionId.value = '';
   network.value = '';
   transactionCurrencyPickerValue.value = '';

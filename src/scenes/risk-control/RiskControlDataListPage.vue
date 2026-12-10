@@ -174,6 +174,7 @@ onMounted(() => {
     applyQaAddressQueryPreset: () => {
       amlManualQueryFormRef.value?.applyQaAddressQueryPreset();
     },
+    getManualQueryCanSubmit: () => amlManualQueryFormRef.value?.canSubmit ?? false,
   });
 });
 

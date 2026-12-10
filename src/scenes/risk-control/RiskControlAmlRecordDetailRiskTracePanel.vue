@@ -5,8 +5,11 @@ import SigningBatchDataListPaginerBar from '@/scenes/tasks/signing/batch/Signing
 import detailChromeStyles from '@/scenes/tasks/shared/detailPopupChrome.module.css';
 import { buildAmlRiskTraceTableRows, type AmlRiskTraceTableRow } from './riskControlAmlRiskTraceTableRows';
 import { useAppI18n } from '@/composables/useAppI18n';
+import { resolveAmlServiceProviderKind } from './resolveAmlServiceProviderKind';
+import RiskControlAmlRecordDetailChainalysisRiskTracePlaceholder from './RiskControlAmlRecordDetailChainalysisRiskTracePlaceholder.vue';
 import RiskControlAmlRecordDetailRiskTraceDataList from './RiskControlAmlRecordDetailRiskTraceDataList.vue';
 import styles from './RiskControlAmlRecordDetailRiskTracePanel.module.css';
+import queryResultStyles from './RiskControlAmlRecordDetailQueryResultPanel.module.css';
 
 const props = defineProps<{
   sourceTrace: RiskControlAmlRiskTraceSection;
@@ -18,6 +21,10 @@ const { ui } = useAppI18n();
 
 const traceRows = computed(() =>
   buildAmlRiskTraceTableRows(props.sourceTrace, props.destinationTrace, ui),
+);
+
+const isChainalysisProvider = computed(
+  () => resolveAmlServiceProviderKind(props.serviceProvider ?? '') === 'chainalysis',
 );
 
 const displayRows = ref<AmlRiskTraceTableRow[]>([]);
@@ -41,20 +48,25 @@ function onPaginatedChange(rows: AmlRiskTraceTableRow[]) {
     :class="[
       detailChromeStyles.appendSection,
       detailChromeStyles.appendSectionTabFlushTop,
-      styles.dataListRegion,
+      isChainalysisProvider
+        ? queryResultStyles.queryResultAppendEmptyFill
+        : styles.dataListRegion,
     ]"
     data-aml-risk-trace-append
   >
+    <RiskControlAmlRecordDetailChainalysisRiskTracePlaceholder
+      v-if="isChainalysisProvider"
+      :rows="traceRows"
+    />
     <div
+      v-else
       :class="styles.dataListTable"
       data-aml-risk-trace-list-shell
     >
-      <RiskControlAmlRecordDetailRiskTraceDataList
-        :rows="displayRows"
-        :service-provider="serviceProvider"
-      />
+      <RiskControlAmlRecordDetailRiskTraceDataList :rows="displayRows" />
     </div>
     <SigningBatchDataListPaginerBar
+      v-if="!isChainalysisProvider"
       :class="styles.paginerBar"
       :items="traceRows"
       @paginated-change="onPaginatedChange"

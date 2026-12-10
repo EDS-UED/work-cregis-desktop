@@ -27,7 +27,11 @@ import {
   SHELL_DEBUG_POPOVER_MAX_HEIGHT,
   shellDebugPopoverContentMinHeight,
 } from '../shellDebugPopover.constants';
-import { markShellDebugUiInteraction } from '../shellDebugFloatInteraction';
+import {
+  clearShellDebugUiInteraction,
+  markShellDebugUiInteraction,
+} from '../shellDebugFloatInteraction';
+import { closeAllAnchoredTooltipsForShellDebugScenarioReset } from '../shellDebugScenarioAnchoredLayers';
 import {
   registerShellDebugQaPopoverExceptRoot,
   unregisterShellDebugQaPopoverExceptRoot,
@@ -247,6 +251,8 @@ onBeforeUnmount(() => {
   shellResizeObserver?.disconnect();
   teardownTopToolHead();
   unregisterShellDebugQaPopoverExceptRoot();
+  clearShellDebugUiInteraction();
+  closeAllAnchoredTooltipsForShellDebugScenarioReset();
 });
 
 watch(segmentedIndex, async (index) => {
@@ -274,8 +280,12 @@ watch(shellRef, (root) => {
 
 async function applyScenario(id: string, apply: () => void | Promise<void>) {
   markShellDebugUiInteraction(400);
-  await apply();
-  lastAppliedId.value = id;
+  try {
+    await apply();
+    lastAppliedId.value = id;
+  } finally {
+    clearShellDebugUiInteraction();
+  }
 }
 
 function onExecutePointerDown() {

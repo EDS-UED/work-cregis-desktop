@@ -15,6 +15,10 @@ import {
   teamAmlFreeRemainingQueries,
 } from './teamAmlFreeQueryQuota';
 import styles from './RiskControlAmlManualQuerySubmitConfirmPopoverActions.module.css';
+import {
+  requestAnchoredLayerPositionRefresh,
+  waitForMotionPageStackIdle,
+} from '@/scenes/project/waitForMotionPageStackIdle';
 
 type ComboTone = 'brand' | 'decor';
 
@@ -37,24 +41,46 @@ const emit = defineEmits<{
 const { ui } = useAppI18n();
 
 const popoverRef = ref<{ open: () => void } | null>(null);
+const openFromTriggerClick = ref<(() => void) | null>(null);
+
+function registerSubmitConfirmTriggerOpen(onClick: () => void) {
+  openFromTriggerClick.value = onClick;
+  return '';
+}
 
 function onConfirm(close: () => void) {
   emit('confirm');
   close();
 }
 
+async function openSubmitConfirmPreviewPopover() {
+  await waitForMotionPageStackIdle();
+  await nextTick();
+  await new Promise<void>((resolve) => {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => resolve());
+    });
+  });
+  if (props.confirmDisabled) return;
+  const open = openFromTriggerClick.value ?? (() => popoverRef.value?.open());
+  open();
+  await nextTick();
+  requestAnchoredLayerPositionRefresh();
+}
+
 watch(
   () => props.submitConfirmPreviewPulse,
   (pulse, previous) => {
     if (pulse === undefined || pulse === previous) return;
-    void nextTick(() => {
-      requestAnimationFrame(() => {
-        if (props.confirmDisabled) return;
-        popoverRef.value?.open();
-      });
-    });
+    void openSubmitConfirmPreviewPopover();
   },
 );
+
+function onPopoverOpen() {
+  void waitForMotionPageStackIdle().then(() => {
+    requestAnchoredLayerPositionRefresh();
+  });
+}
 </script>
 
 <template>
@@ -62,7 +88,8 @@ watch(
     ref="popoverRef"
     placement="top"
     align="center"
-    boundary-selector=".eds-popup"
+    boundary-selector=".app-preview"
+    :close-on-scroll="false"
     teleport-to=".app-preview"
     width-mode="fixed"
     :width="POPOVER_PRESET_WIDTH_BASE"
@@ -70,9 +97,12 @@ watch(
     top-tool
     :top-tool-title="popoverTitle"
     :top-tool-closable="true"
+    @open="onPopoverOpen"
   >
     <template #trigger="{ onClick, active }">
+      {{ registerSubmitConfirmTriggerOpen(onClick) }}
       <span
+        data-eds-trigger-metrics
         :class="[
           triggerStyles.triggerHost,
           active && triggerStyles.triggerDecorSolidPressed,

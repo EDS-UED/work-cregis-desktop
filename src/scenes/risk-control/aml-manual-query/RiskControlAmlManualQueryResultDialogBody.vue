@@ -34,6 +34,12 @@ const tierStyleKey = computed(
 
 const visual = computed(() => resolveAmlRiskRatingVisual(tierStyleKey.value));
 
+const headlineIconToneClass = computed(() => {
+  if (visual.value.tone === 'danger') return styles.resultHeadlineIconDanger;
+  if (visual.value.tone === 'warning') return styles.resultHeadlineIconWarning;
+  return styles.resultHeadlineIconSuccess;
+});
+
 const titleKey = computed(() => {
   if (props.tier === 'safe') return 'AML manual query result safe title';
   if (props.tier === 'suspicious') return 'AML manual query result suspicious title';
@@ -58,7 +64,9 @@ const networkLabel = computed(() => props.queryNetwork.trim());
 <template>
   <div :class="styles.resultBody">
     <div :class="styles.resultHeadline">
-      <EgIcon :class="styles.resultHeadlineIcon" :name="visual.iconName" size="lg" />
+      <span :class="[styles.resultHeadlineIcon, headlineIconToneClass]">
+        <EgIcon :name="visual.iconName" size="lg" fit fill-tone="primary" />
+      </span>
       <p :class="styles.resultTitle">{{ ui(titleKey) }}</p>
     </div>
     <div :class="styles.row">

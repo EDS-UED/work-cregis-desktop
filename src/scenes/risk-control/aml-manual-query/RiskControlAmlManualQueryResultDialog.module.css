@@ -21,7 +21,32 @@
 }
 
 .resultHeadlineIcon {
+  display: inline-flex;
   flex: none;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+}
+
+.resultHeadlineIconSuccess {
+  color: var(--status-success);
+}
+
+.resultHeadlineIconWarning {
+  color: var(--status-warning);
+}
+
+.resultHeadlineIconDanger {
+  color: var(--status-danger);
+}
+
+.resultHeadlineIconSuccess :global(.eds-i-f),
+.resultHeadlineIconSuccess :global(.eds-i-f path),
+.resultHeadlineIconWarning :global(.eds-i-f),
+.resultHeadlineIconWarning :global(.eds-i-f path),
+.resultHeadlineIconDanger :global(.eds-i-f),
+.resultHeadlineIconDanger :global(.eds-i-f path) {
+  fill: currentColor;
 }
 
 .resultTitle {

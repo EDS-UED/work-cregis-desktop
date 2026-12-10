@@ -91,16 +91,6 @@ function formatDirectionHighRiskPercent(value: number): string {
             <template v-if="isChainalysisProvider">
               <div :class="styles.directionBlock">
                 <div :class="styles.directionLabelRow">
-                  <span
-                    :class="[
-                      styles.directionSectionIcon,
-                      styles.directionSectionIconSource,
-                    ]"
-                  >
-                    <span :class="styles.directionSectionIconGlyph">
-                      <EgIcon name="eds-module-three" fit />
-                    </span>
-                  </span>
                   <span :class="['typography-body-medium', styles.directionLabel]">
                     {{ ui('Risk Exposure') }}
                     <span :class="styles.directionLabelPercent">

@@ -246,7 +246,7 @@ export function useRiskControlAmlManualQueryFlow() {
     queryProgressOpen.value = true;
   }
 
-  /** Shell Debug QA：跳过交易密码 Verify，避免半途 mount 的 Popup 挡住创建页点击。 */
+  /** Shell Debug QA：直接预览结果 / 异常 EgDialog（跳过 Verify · 查询中）。 */
   function applyShellDebugOutcomePreview(
     outcome: AmlManualQueryOutcome,
     payload: AmlManualQuerySubmitPayload,
@@ -257,8 +257,13 @@ export function useRiskControlAmlManualQueryFlow() {
     pendingQueryType.value = payload.queryType;
     pendingQueryNetwork.value = payload.network.trim();
     dismissOverlayPopups();
-    formOpen.value = true;
-    beginQueryProgressThenOutcome();
+    pendingOutcomeAfterProgress = false;
+    querySessionActive = false;
+    clearQueryProgressTimer();
+    clearQueryResultWaitTimer();
+    queryProgressOpen.value = false;
+    formOpen.value = false;
+    openPostVerifyOutcome();
   }
 
   const overlaySurface = {

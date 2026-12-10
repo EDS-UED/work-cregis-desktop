@@ -8,3 +8,7 @@ export function markShellDebugUiInteraction(durationMs = 120): void {
 export function isShellDebugUiInteractionPending(): boolean {
   return performance.now() < pendingUntil;
 }
+
+export function clearShellDebugUiInteraction(): void {
+  pendingUntil = 0;
+}
