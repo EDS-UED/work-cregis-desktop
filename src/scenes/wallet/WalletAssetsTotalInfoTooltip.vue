@@ -42,7 +42,7 @@ const statusHints = [
 
     <template #content>
       <div :class="styles.panel">
-        <p class="typography-body-small-strong" :class="styles.panelTitle">
+        <p class="typography-body-medium" :class="styles.panelTitle">
           {{ ui('Wallet Total Assets Include Title') }}
         </p>
         <EgDivider type="page" direction="horizontal" />
