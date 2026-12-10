@@ -1,6 +1,8 @@
 import { ref } from 'vue';
 import { closeAllAnchoredTooltips } from '@eds/desktop-components';
 import type { AmlQueryTypeId } from '@/scenes/risk-control/riskControlAmlQueryOptions';
+import type { AmlQueryDirectionId } from '@/scenes/risk-control/riskControlAmlQueryOptions';
+import { publishAmlManualQueryResult } from './riskControlAmlManualQueryPublishedStore';
 import {
   AML_MANUAL_QUERY_DEFAULT_OUTCOME,
   type AmlManualQueryOutcome,
@@ -11,6 +13,8 @@ export type AmlManualQuerySubmitPayload = {
   queryTarget: string;
   queryType: AmlQueryTypeId;
   network: string;
+  serviceProvider: string;
+  directionId?: AmlQueryDirectionId | '';
 };
 
 const MOCK_TRADE_PASSWORD = '111111';
@@ -28,6 +32,9 @@ export function useRiskControlAmlManualQueryFlow() {
   const pendingQueryTarget = ref('');
   const pendingQueryType = ref<AmlQueryTypeId>('address');
   const pendingQueryNetwork = ref('');
+  const pendingServiceProvider = ref('Elliptic');
+  const pendingDirectionId = ref<AmlQueryDirectionId | ''>('');
+  let persistManualQueryResultOnOutcome = false;
   const outcomeMock = ref<AmlManualQueryOutcome>(AML_MANUAL_QUERY_DEFAULT_OUTCOME);
   const resultDialogOpen = ref(false);
   const resultTier = ref<AmlManualQueryResultTier>('safe');
@@ -87,6 +94,9 @@ export function useRiskControlAmlManualQueryFlow() {
     pendingQueryTarget.value = '';
     pendingQueryType.value = 'address';
     pendingQueryNetwork.value = '';
+    pendingServiceProvider.value = 'Elliptic';
+    pendingDirectionId.value = '';
+    persistManualQueryResultOnOutcome = false;
   }
 
   function onConfigFormPageSettled() {
@@ -104,6 +114,9 @@ export function useRiskControlAmlManualQueryFlow() {
     pendingQueryTarget.value = payload.queryTarget.trim();
     pendingQueryType.value = payload.queryType;
     pendingQueryNetwork.value = payload.network.trim();
+    pendingServiceProvider.value = payload.serviceProvider.trim() || 'Elliptic';
+    pendingDirectionId.value = payload.directionId ?? '';
+    persistManualQueryResultOnOutcome = true;
     verifyOpen.value = true;
   }
 
@@ -169,6 +182,17 @@ export function useRiskControlAmlManualQueryFlow() {
       resultQueryTarget.value = target;
       resultQueryType.value = pendingQueryType.value;
       resultQueryNetwork.value = pendingQueryNetwork.value;
+      if (persistManualQueryResultOnOutcome) {
+        publishAmlManualQueryResult({
+          queryTarget: target,
+          queryType: pendingQueryType.value,
+          network: pendingQueryNetwork.value,
+          serviceProvider: pendingServiceProvider.value,
+          directionId: pendingDirectionId.value,
+          tier: outcome.tier,
+        });
+        persistManualQueryResultOnOutcome = false;
+      }
       resultDialogOpen.value = true;
       return;
     }
@@ -259,6 +283,7 @@ export function useRiskControlAmlManualQueryFlow() {
     dismissOverlayPopups();
     pendingOutcomeAfterProgress = false;
     querySessionActive = false;
+    persistManualQueryResultOnOutcome = false;
     clearQueryProgressTimer();
     clearQueryResultWaitTimer();
     queryProgressOpen.value = false;

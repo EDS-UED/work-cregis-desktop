@@ -18,8 +18,8 @@ const listHeightPx = AML_EMBEDDED_DATA_LIST_EMPTY_BODY_HEIGHT;
 const amlSafeRiskIcon = resolveAmlRiskRatingVisual('aml-safe');
 
 const displayRows = computed(() => {
-  const kind = amlChainalysisCounterpartyRiskTraceQaKindRef.value;
-  if (!kind) return props.rows;
+  const kind =
+    amlChainalysisCounterpartyRiskTraceQaKindRef.value ?? 'provider-unavailable';
   if (kind === 'no-transaction-risk') {
     return props.rows.filter((row) => row.exposureTypeIconTone === 'success');
   }

@@ -21,6 +21,8 @@ export function buildLogExpandedCurrencyValueEntries(
   return buildRiskControlExpandedCurrencyValueEntries(
     detail.currencyConditions,
     translate,
+    undefined,
+    detail.hiddenCurrencyConditionCount,
   );
 }
 

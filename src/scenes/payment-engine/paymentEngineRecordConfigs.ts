@@ -335,6 +335,8 @@ export type PaymentEngineRecordRow = {
   autoRuleServiceProvider?: string;
   /** AML 自动规则 · 分级标准（Elliptic 评分数值 / Chainalysis 等级）。 */
   autoRuleRiskRatingThreshold?: string;
+  /** AML 自动规则 · 创建/编辑时持久化的详情快照（触发条件、币种、通知等）。 */
+  autoRuleDetailSnapshot?: RiskControlAutoRuleDetailRecord;
   /** AML 查询记录 · 异常行（列表 NA / 详情占位）。 */
   amlQueryException?: boolean;
   /** AML 查询记录 · 查询失败（列表仅展示 NA）。 */

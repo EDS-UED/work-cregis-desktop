@@ -12,6 +12,8 @@ export const USER_CREATED_BUCKET_TEAM_API_DELTA = 'manage.team-api-delta.v1';
 export const USER_CREATED_BUCKET_WAAS_USER_PROJECTS = 'project.waas-user-projects.v1';
 export const USER_CREATED_BUCKET_RISK_AUTO_RULE = 'risk-control.auto-rule.v1';
 export const USER_CREATED_BUCKET_RISK_AML_PATCHES = 'risk-control.aml-query-patches.v1';
+export const USER_CREATED_BUCKET_RISK_AML_MANUAL_QUERIES =
+  'risk-control.aml-manual-queries.v1';
 export const USER_CREATED_BUCKET_MANAGE_MEMBER_DELETED = 'manage.member-deleted-ids.v1';
 export const USER_CREATED_BUCKET_MANAGE_ROLE = 'manage.role-session.v1';
 export const USER_CREATED_BUCKET_MANAGE_OVERVIEW = 'manage.overview-session.v1';

@@ -34,10 +34,8 @@ import { riskControlAutoRulePageStackKey } from './auto-rule/riskControlAutoRule
 import { useRiskControlAutoRuleFlow } from './auto-rule/useRiskControlAutoRuleFlow';
 import { riskControlAutoRuleRowsRef } from './auto-rule/riskControlAutoRuleStore';
 import { buildRiskControlRecordRows } from './riskControlRecordData';
-import {
-  mergeAmlQueryRecordPatch,
-  riskControlAmlQueryRecordPatchesRef,
-} from './riskControlAmlQueryRecordStore';
+import { buildRiskControlAmlQueryListRows } from './riskControlAmlQueryListRows';
+import { riskControlAmlQueryRecordPatchesRef } from './riskControlAmlQueryRecordStore';
 import { resolveRiskControlRecordConfig } from './riskControlRecordConfigs';
 import {
   isRiskControlAmlMenuItem,
@@ -192,6 +190,8 @@ function onAmlManualQueryRequestSubmit() {
     queryTarget: form?.queryTargetForResult?.trim() ?? '',
     queryType,
     network: form?.queryNetworkForResult?.trim() ?? '',
+    serviceProvider: form?.serviceProviderForResult?.trim() ?? 'Elliptic',
+    directionId: form?.directionIdForResult ?? '',
   });
 }
 
@@ -241,9 +241,10 @@ function canOpenDetailOnRowClick(row: PaymentEngineRecordRow, menuItem: string):
 function buildRows(menuItem: string, count: number) {
   void riskControlAutoRuleRowsRef.value;
   void riskControlAmlQueryRecordPatchesRef.value;
-  const rows = buildRiskControlRecordRows(menuItem, count);
-  if (!isRiskControlAmlMenuItem(menuItem)) return rows;
-  return rows.map(mergeAmlQueryRecordPatch);
+  if (isRiskControlAmlMenuItem(menuItem)) {
+    return buildRiskControlAmlQueryListRows(count);
+  }
+  return buildRiskControlRecordRows(menuItem, count);
 }
 </script>
 

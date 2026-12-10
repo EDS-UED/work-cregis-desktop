@@ -29,6 +29,8 @@ import {
   setAmlChainalysisCounterpartyRiskTraceQaKind,
   type AmlChainalysisCounterpartyRiskTraceQaKind,
 } from '@/scenes/risk-control/riskControlAmlChainalysisRiskTraceQaSession';
+import { clearAmlManualQueryPublishedRows } from '@/scenes/risk-control/aml-manual-query/riskControlAmlManualQueryPublishedStore';
+import { flushUserCreatedDataSync } from '@/utils/appUserCreatedDataSync';
 
 export const AML_OUTFLOW_DANGER_ROW_INDEX = 0;
 export const AML_SUSPICIOUS_ROW_INDEX = 1;
@@ -42,6 +44,7 @@ const AML_MANUAL_QUERY_QA_SUBMIT: AmlManualQuerySubmitPayload = {
   queryTarget: getPinnedAddressForRow(0) ?? '',
   queryType: 'address',
   network: 'Arbitrum',
+  serviceProvider: 'Elliptic',
 };
 
 async function waitForManualQuerySubmitReady(
@@ -72,6 +75,8 @@ export function resetRiskControlQueryRecordsQaBaseline() {
   clearQaLoadingTimeout();
   closeAllAnchoredTooltipsForShellDebugScenarioReset();
   clearAmlQueryRecordPatches();
+  clearAmlManualQueryPublishedRows();
+  flushUserCreatedDataSync();
   setAmlChainalysisCounterpartyRiskTraceQaKind(null);
 
   const manualQuery = riskControlAmlManualQueryOverlayRegistry.value;

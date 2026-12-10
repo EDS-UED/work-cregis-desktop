@@ -162,6 +162,10 @@ function applyQaAddressQueryPreset() {
   addressValue.value = getPinnedAddressForRow(0) ?? '';
 }
 
+const serviceProviderForResult = computed(() => serviceProviderKey.value.trim());
+
+const directionIdForResult = computed(() => directionId.value);
+
 defineExpose({
   canSubmit,
   contentRevision,
@@ -169,6 +173,8 @@ defineExpose({
   queryTargetForResult,
   queryTypeForResult,
   queryNetworkForResult,
+  serviceProviderForResult,
+  directionIdForResult,
   applyQaAddressQueryPreset,
 });
 </script>
