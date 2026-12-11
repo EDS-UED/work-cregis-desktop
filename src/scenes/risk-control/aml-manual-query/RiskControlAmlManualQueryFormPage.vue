@@ -320,14 +320,31 @@ defineExpose({
           @select="onServiceProviderSelect(SERVICE_PROVIDER_ELLIPTIC)"
         >
           <template #description>
-            <EgLinkButton
-              tone="brand"
-              size="sm"
-              href="#"
-              @click.stop
-            >
-              {{ ui('Learn more') }}
-            </EgLinkButton>
+            <span :class="styles.serviceProviderFeeLine">
+              <span :class="styles.serviceProviderFeePrimaryCluster">
+                <span :class="styles.serviceProviderFeeAmount">
+                  {{ AML_MANUAL_QUERY_ELLIPTIC_UNIT_FEE_DISPLAY }}
+                </span>
+                <span :class="styles.serviceProviderFeeSuffix">
+                  {{ ui('Auto rule service provider per query sep')
+                  }}{{ ui('Auto rule service provider per query unit') }}
+                </span>
+              </span>
+              <EgDivider
+                type="navigator"
+                direction="vertical"
+                :class="styles.serviceProviderFeeDivider"
+              />
+              <EgLinkButton
+                :class="styles.serviceProviderLearnMore"
+                tone="brand"
+                size="sm"
+                href="#"
+                @click.stop
+              >
+                {{ ui('Learn more') }}
+              </EgLinkButton>
+            </span>
           </template>
           <template #trailing>
             <EllipticProviderLogo :class="styles.serviceProviderLogo" />
@@ -342,14 +359,31 @@ defineExpose({
           @select="onServiceProviderSelect(SERVICE_PROVIDER_CHAINALYSIS)"
         >
           <template #description>
-            <EgLinkButton
-              tone="brand"
-              size="sm"
-              href="#"
-              @click.stop
-            >
-              {{ ui('Learn more') }}
-            </EgLinkButton>
+            <span :class="styles.serviceProviderFeeLine">
+              <span :class="styles.serviceProviderFeePrimaryCluster">
+                <span :class="styles.serviceProviderFeeAmount">
+                  {{ AML_MANUAL_QUERY_CHAINALYSIS_UNIT_FEE_DISPLAY }}
+                </span>
+                <span :class="styles.serviceProviderFeeSuffix">
+                  {{ ui('Auto rule service provider per query sep')
+                  }}{{ ui('Auto rule service provider per query unit') }}
+                </span>
+              </span>
+              <EgDivider
+                type="navigator"
+                direction="vertical"
+                :class="styles.serviceProviderFeeDivider"
+              />
+              <EgLinkButton
+                :class="styles.serviceProviderLearnMore"
+                tone="brand"
+                size="sm"
+                href="#"
+                @click.stop
+              >
+                {{ ui('Learn more') }}
+              </EgLinkButton>
+            </span>
           </template>
           <template #trailing>
             <ChainalysisProviderLogo :class="styles.serviceProviderLogo" />
@@ -363,8 +397,9 @@ defineExpose({
       <span :class="styles.fieldLabel">{{ ui('AML Query Fee') }}</span>
       <div :class="styles.feeSectionContent">
         <p :class="styles.queryFeeLine">
-          <span :class="styles.queryFeeAmount">{{ selectedQueryFeeDisplay }}</span>
-          {{ ui('Auto rule service provider per query') }}
+          <span :class="styles.queryFeeAmount">{{ selectedQueryFeeDisplay }}</span
+          >{{ ui('Auto rule service provider per query sep')
+          }}{{ ui('Auto rule service provider per query unit') }}
         </p>
       </div>
     </section>

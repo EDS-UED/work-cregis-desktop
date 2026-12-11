@@ -8,7 +8,9 @@ import {
   EgButton,
   EgFormSubmission,
   EgIcon,
+  EgDivider,
   EgInput,
+  EgLinkButton,
 } from '@eds/desktop-components';
 import feedbackStyles from '@eds/desktop-components/molecules/feedback/Feedback.module.css';
 import { useAppI18n } from '@/composables/useAppI18n';
@@ -747,12 +749,29 @@ defineExpose({
                 >
                   <template #description>
                     <span :class="styles.serviceProviderFeeLine">
-                      <span :class="styles.serviceProviderFeeAmount">
-                        {{ AUTO_RULE_ELLIPTIC_UNIT_FEE_DISPLAY }}
+                      <span :class="styles.serviceProviderFeePrimaryCluster">
+                        <span :class="styles.serviceProviderFeeAmount">
+                          {{ AUTO_RULE_ELLIPTIC_UNIT_FEE_DISPLAY }}
+                        </span>
+                        <span :class="styles.serviceProviderFeeSuffix">
+                          {{ ui('Auto rule service provider per query sep')
+                          }}{{ ui('Auto rule service provider per query unit') }}
+                        </span>
                       </span>
-                      <span :class="styles.serviceProviderFeeSuffix">
-                        {{ ui('Auto rule service provider per query') }}
-                      </span>
+                      <EgDivider
+                        type="navigator"
+                        direction="vertical"
+                        :class="styles.serviceProviderFeeDivider"
+                      />
+                      <EgLinkButton
+                        :class="styles.serviceProviderLearnMore"
+                        tone="brand"
+                        size="sm"
+                        href="#"
+                        @click.stop
+                      >
+                        {{ ui('Learn more') }}
+                      </EgLinkButton>
                     </span>
                   </template>
                   <template #trailing>
@@ -769,12 +788,29 @@ defineExpose({
                 >
                   <template #description>
                     <span :class="styles.serviceProviderFeeLine">
-                      <span :class="styles.serviceProviderFeeAmount">
-                        {{ AUTO_RULE_CHAINALYSIS_UNIT_FEE_DISPLAY }}
+                      <span :class="styles.serviceProviderFeePrimaryCluster">
+                        <span :class="styles.serviceProviderFeeAmount">
+                          {{ AUTO_RULE_CHAINALYSIS_UNIT_FEE_DISPLAY }}
+                        </span>
+                        <span :class="styles.serviceProviderFeeSuffix">
+                          {{ ui('Auto rule service provider per query sep')
+                          }}{{ ui('Auto rule service provider per query unit') }}
+                        </span>
                       </span>
-                      <span :class="styles.serviceProviderFeeSuffix">
-                        {{ ui('Auto rule service provider per query') }}
-                      </span>
+                      <EgDivider
+                        type="navigator"
+                        direction="vertical"
+                        :class="styles.serviceProviderFeeDivider"
+                      />
+                      <EgLinkButton
+                        :class="styles.serviceProviderLearnMore"
+                        tone="brand"
+                        size="sm"
+                        href="#"
+                        @click.stop
+                      >
+                        {{ ui('Learn more') }}
+                      </EgLinkButton>
                     </span>
                   </template>
                   <template #trailing>

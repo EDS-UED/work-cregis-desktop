@@ -132,6 +132,30 @@
   composes: serviceProviderLogo from '../auto-rule/RiskControlAutoRuleFormPage.module.css';
 }
 
+.serviceProviderFeeLine {
+  composes: serviceProviderFeeLine from '../auto-rule/RiskControlAutoRuleFormPage.module.css';
+}
+
+.serviceProviderFeePrimaryCluster {
+  composes: serviceProviderFeePrimaryCluster from '../auto-rule/RiskControlAutoRuleFormPage.module.css';
+}
+
+.serviceProviderFeeAmount {
+  composes: serviceProviderFeeAmount from '../auto-rule/RiskControlAutoRuleFormPage.module.css';
+}
+
+.serviceProviderFeeSuffix {
+  composes: serviceProviderFeeSuffix from '../auto-rule/RiskControlAutoRuleFormPage.module.css';
+}
+
+.serviceProviderLearnMore {
+  composes: serviceProviderLearnMore from '../auto-rule/RiskControlAutoRuleFormPage.module.css';
+}
+
+.serviceProviderFeeDivider {
+  composes: serviceProviderFeeDivider from '../auto-rule/RiskControlAutoRuleFormPage.module.css';
+}
+
 .queryFeeLine {
   margin: 0;
   color: var(--text-base-primary);

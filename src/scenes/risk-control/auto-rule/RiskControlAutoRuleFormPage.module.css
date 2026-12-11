@@ -178,17 +178,43 @@
 }
 
 .serviceProviderFeeLine {
-  display: inline;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-1-5);
+  min-width: 0;
+}
+
+.serviceProviderFeePrimaryCluster {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  min-width: 0;
 }
 
 .serviceProviderFeeAmount {
   composes: typography-footnote-strong from global;
-  color: var(--text-brand-primary);
+  color: var(--text-base-secondary);
 }
 
 .serviceProviderFeeSuffix {
   composes: typography-footnote from global;
   color: var(--text-base-secondary);
+  /* flex 子项块化后行首空格会折叠；sep 为 ` / ` 须保留金额后的空格 */
+  white-space: pre;
+}
+
+.serviceProviderFeeDivider:global(.eds-divider) {
+  align-self: center;
+  flex-shrink: 0;
+  height: var(--scale-2-5);
+  min-height: var(--scale-2-5);
+  max-height: var(--scale-2-5);
+  background: var(--stroke-base-quaternary);
+}
+
+.serviceProviderLearnMore:global(.eds-link) {
+  flex-shrink: 0;
 }
 
 .serviceProviderLogo {
