@@ -115,14 +115,14 @@
 }
 
 /*
- * `--icon-sm` 槽 + fit：圆底仍为 20px，仅放大槽内 glyph；
+ * `--scale-2`（8px）槽 + fit：圆底仍为 20px；
  * EgIcon 根勿直接挂在圆底上（fit 会按圆底尺寸算 SVG / stroke）。
  */
 .directionSectionIconGlyph {
   display: block;
   flex-shrink: 0;
-  width: var(--icon-sm);
-  height: var(--icon-sm);
+  width: var(--scale-2);
+  height: var(--scale-2);
   --eds-icon-stroke-screen: var(--stroke-lg);
 }
 

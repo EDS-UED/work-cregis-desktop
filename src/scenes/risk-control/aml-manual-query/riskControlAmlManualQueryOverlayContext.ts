@@ -6,6 +6,8 @@ export type RiskControlAmlManualQueryOverlaySurface = ReturnType<
 >['overlaySurface'] & {
   /** Shell Debug：预填地址查询表单以便展开提交确认 Popover。 */
   applyQaAddressQueryPreset?: () => void;
+  /** Shell Debug：提交门禁（预填完成且可展开确认 Popover 时为 true）。 */
+  getManualQueryCanSubmit?: () => boolean;
 };
 
 // @state runtime — 宿主注册表

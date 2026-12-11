@@ -9,6 +9,7 @@ import {
 import { useAppI18n } from '@/composables/useAppI18n';
 import detailChromeStyles from '@/scenes/tasks/shared/detailPopupChrome.module.css';
 import { riskControlAmlRecordDetailOverlayRegistry } from './riskControlAmlRecordDetailOverlayContext';
+import queryResultStyles from './RiskControlAmlRecordDetailQueryResultPanel.module.css';
 import styles from './RiskControlAmlRecordDetailExceptionHandling.module.css';
 import triggerStyles from './riskControlAmlActionPopoverTrigger.module.css';
 
@@ -29,25 +30,28 @@ const overlay = computed(() => riskControlAmlRecordDetailOverlayRegistry.value);
 
 <template>
   <section
-    :class="[embedded ? styles.hostEmbedded : detailChromeStyles.appendSection, styles.host]"
+    :class="[
+      embedded ? detailChromeStyles.sectionContent : detailChromeStyles.appendSection,
+      styles.host,
+    ]"
     data-aml-exception-handling
   >
-    <div :class="styles.sectionBody">
-      <div :class="styles.handlingIntro">
+    <div
+      :class="[detailChromeStyles.sectionTitleRow, queryResultStyles.handlingTitleRow]"
+    >
+      <div :class="queryResultStyles.handlingIntro">
         <h3
-          :class="[
-            'typography-body-small-strong',
-            detailChromeStyles.sectionTitle,
-            styles.handlingSectionTitle,
-          ]"
+          :class="['typography-body-small-strong', queryResultStyles.handlingSectionTitle]"
         >
           {{ ui('AML exception handling title') }}
         </h3>
-        <p :class="styles.handlingLead">
+        <p :class="queryResultStyles.handlingLead">
           {{ ui('AML exception handling lead') }}
         </p>
       </div>
+    </div>
 
+    <div :class="styles.sectionBody">
       <div :class="styles.actionCardRow">
         <div :class="styles.actionCard">
           <div :class="styles.actionCardHead">

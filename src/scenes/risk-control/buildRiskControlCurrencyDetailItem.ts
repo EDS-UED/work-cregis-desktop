@@ -43,9 +43,14 @@ export function buildRiskControlExpandedCurrencyValueEntries(
   visibleConditions: RiskControlCurrencyCondition[],
   translate: (key: string) => string,
   thresholdLabelKey?: string,
+  hiddenCount = 0,
 ): DetailItemValueEntry[] {
+  const conditions =
+    hiddenCount > 0
+      ? mergeRiskControlCurrencyConditions(visibleConditions)
+      : visibleConditions;
   return buildRiskControlCurrencyConditionValueEntries(
-    mergeRiskControlCurrencyConditions(visibleConditions),
+    conditions,
     translate,
     thresholdLabelKey,
   );

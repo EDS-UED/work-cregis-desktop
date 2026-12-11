@@ -1,3 +1,4 @@
+import { nextTick } from 'vue';
 import { closeAllAnchoredTooltipsForShellDebugScenarioReset } from '../../../shellDebugScenarioAnchoredLayers';
 import { paymentEngineDetailFlowRegistry } from '@/scenes/payment-engine/paymentEngineDetailFlowContext';
 import { buildRiskControlRecordRows } from '@/scenes/risk-control/riskControlRecordData';
@@ -19,22 +20,47 @@ import { clearQaLoadingTimeout } from '../../commonScenarioActions';
 import { waitForPaymentEngineDetailFlow } from '../../waitForPaymentEngineDetailFlow';
 import { navigateToRiskControlAmlSubmenu } from '../riskControlQaNavigation';
 import { waitForShellDebugRegistry } from '../waitForShellDebugRegistry';
+import { waitForMotionPageStackIdle } from '@/scenes/project/waitForMotionPageStackIdle';
 import {
   TEAM_AML_FREE_REMAINING_QUERIES_DEFAULT,
   teamAmlFreeRemainingQueries,
 } from '@/scenes/risk-control/aml-manual-query/teamAmlFreeQueryQuota';
+import {
+  setAmlChainalysisCounterpartyRiskTraceQaKind,
+  type AmlChainalysisCounterpartyRiskTraceQaKind,
+} from '@/scenes/risk-control/riskControlAmlChainalysisRiskTraceQaSession';
+import { clearAmlManualQueryPublishedRows } from '@/scenes/risk-control/aml-manual-query/riskControlAmlManualQueryPublishedStore';
+import { flushUserCreatedDataSync } from '@/utils/appUserCreatedDataSync';
 
 export const AML_OUTFLOW_DANGER_ROW_INDEX = 0;
 export const AML_SUSPICIOUS_ROW_INDEX = 1;
 export const AML_DESIGNATED_HANDLER_EXCEPTION_ROW_INDEX = 2;
 export const AML_QUERY_FAILED_ROW_INDEX = 3;
 export const AML_DESIGNATED_HANDLER_EXCEPTION_RECORD_ID = 'AML-00003';
+/** 查询记录种子 · Chainalysis 服务商（AML-00002）。 */
+export const AML_CHAINALYSIS_QUERY_RECORD_ROW_INDEX = 1;
 
 const AML_MANUAL_QUERY_QA_SUBMIT: AmlManualQuerySubmitPayload = {
   queryTarget: getPinnedAddressForRow(0) ?? '',
   queryType: 'address',
   network: 'Arbitrum',
+  serviceProvider: 'Elliptic',
 };
+
+async function waitForManualQuerySubmitReady(
+  overlay: NonNullable<typeof riskControlAmlManualQueryOverlayRegistry.value>,
+) {
+  for (let attempt = 0; attempt < 80; attempt += 1) {
+    overlay.applyQaAddressQueryPreset?.();
+    if (overlay.getManualQueryCanSubmit?.()) {
+      return;
+    }
+    await nextTick();
+    await new Promise<void>((resolve) => {
+      requestAnimationFrame(() => resolve());
+    });
+  }
+}
 
 function resolveAmlDetailTabIndex(
   row: ReturnType<typeof buildRiskControlRecordRows>[number],
@@ -49,6 +75,9 @@ export function resetRiskControlQueryRecordsQaBaseline() {
   clearQaLoadingTimeout();
   closeAllAnchoredTooltipsForShellDebugScenarioReset();
   clearAmlQueryRecordPatches();
+  clearAmlManualQueryPublishedRows();
+  flushUserCreatedDataSync();
+  setAmlChainalysisCounterpartyRiskTraceQaKind(null);
 
   const manualQuery = riskControlAmlManualQueryOverlayRegistry.value;
   manualQuery?.dismissOverlayPopups();
@@ -86,6 +115,18 @@ export async function applyAmlQueryRecordDetailTabKindQa(
   const row = buildRiskControlRecordRows('Query Records')[rowIndex];
   if (!row) return;
   await applyAmlQueryRecordDetailQa(rowIndex, resolveAmlDetailTabIndex(row, tabKind));
+}
+
+export async function applyAmlChainalysisCounterpartyRiskTraceTabQa(
+  qaKind: AmlChainalysisCounterpartyRiskTraceQaKind | null = null,
+) {
+  const row = buildRiskControlRecordRows('Query Records')[AML_CHAINALYSIS_QUERY_RECORD_ROW_INDEX];
+  if (!row) return;
+  await applyAmlQueryRecordDetailQa(
+    AML_CHAINALYSIS_QUERY_RECORD_ROW_INDEX,
+    resolveAmlDetailTabIndex(row, 'riskTrace'),
+  );
+  setAmlChainalysisCounterpartyRiskTraceQaKind(qaKind);
 }
 
 export async function applyAmlExceptionHandlingResolvedPreviewQa(
@@ -177,9 +218,14 @@ async function applyAmlManualQuerySubmitConfirmPreviewQa(usesFreeQuota: boolean)
 
   closeAllAnchoredTooltipsForShellDebugScenarioReset();
   overlay.openForm();
-  overlay.applyQaAddressQueryPreset?.();
+  await nextTick();
+  await nextTick();
+  await waitForMotionPageStackIdle();
+  await waitForManualQuerySubmitReady(overlay);
   await new Promise<void>((resolve) => {
-    requestAnimationFrame(() => resolve());
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => resolve());
+    });
   });
   overlay.pulseSubmitConfirmPreview();
 }

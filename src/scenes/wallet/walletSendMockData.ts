@@ -15,6 +15,7 @@ import {
   convertCryptoAmountToUsdAmount,
   convertUsdAmountToCryptoAmount,
 } from './walletCryptoUsdRates';
+import { resolveWalletAssetAvailableBalanceForSend } from './buildWalletAssetsCurrencyFilterOptions';
 
 export type WalletSendEndpoint = {
   id: string;
@@ -162,6 +163,9 @@ export function resolveWalletSendAvailableBalance(
   if (!key) return null;
   const pinned = WALLET_SEND_AVAILABLE_BY_PAIR[key];
   if (pinned) return pinned;
+
+  const fromAssets = resolveWalletAssetAvailableBalanceForSend(currencyId, networkId);
+  if (fromAssets != null) return fromAssets;
 
   const preset = resolveWalletReceiveCurrencyPreset(currencyId);
   if (!preset) return null;

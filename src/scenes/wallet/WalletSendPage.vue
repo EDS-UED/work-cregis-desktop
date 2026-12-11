@@ -8,13 +8,11 @@ import {
   EgComboPageButton,
   EgCrypto,
   EgCryptoTooltip,
-  EgDivider,
   EgFlotation,
   EgFlotationMenu,
   EgFlotationMenuItem,
   EgFlotationTrigger,
   EgIcon,
-  EgAmountInput,
   EgInput,
   EgLayout,
   EgLinkButton,
@@ -363,6 +361,11 @@ const availableAsideText = computed(() => {
   if (balance == null) return '';
   return `${formatGroupedTrimmedAmount(balance)} ${ui('Wallet Asset Available Short')}`;
 });
+
+function onAmountMaxClick() {
+  const balance = availableBalance.value?.trim().replace(/,/g, '') ?? '';
+  amountRaw.value = balance || '0';
+}
 
 const fiatApproxDisplay = computed((): string | null => {
   void walletCryptoUsdLiveRates.value;
@@ -1835,16 +1838,32 @@ onBeforeUnmount(() => {
                 >
                   <div :class="styles.amountCard">
                     <div :class="styles.amountHero">
-                      <EgAmountInput
-                        :key="amountEntryMode"
-                        v-model="amountFieldModel"
-                        :class="styles.amountAmountInput"
-                        width-mode="full"
-                        :unit="amountFieldUnit"
-                        amount-placeholder="0"
-                        :clearable="false"
-                        :show-max="false"
-                      />
+                      <div :class="styles.amountAmountInput">
+                        <EgInput
+                          :key="amountEntryMode"
+                          v-model="amountFieldModel"
+                          type="amount"
+                          size="lg"
+                          width-mode="full"
+                          :unit="amountFieldUnit"
+                          amount-placeholder="0"
+                          :clearable="false"
+                          inputmode="decimal"
+                          overflow-feedback
+                        >
+                          <template #suffix>
+                            <button
+                              type="button"
+                              class="motion-ease is-paint"
+                              :class="styles.amountMaxButton"
+                              @mousedown.prevent
+                              @click="onAmountMaxClick"
+                            >
+                              {{ ui('Wallet Send Amount Max') }}
+                            </button>
+                          </template>
+                        </EgInput>
+                      </div>
                       <div
                         v-if="amountSecondaryDisplay != null"
                         :class="styles.amountFiatHintBlock"
@@ -1871,9 +1890,6 @@ onBeforeUnmount(() => {
                           }}</span>
                         </div>
                       </div>
-                    </div>
-                    <div :class="styles.amountCardDivider">
-                      <EgDivider type="page" direction="horizontal" />
                     </div>
                     <div :class="styles.amountMetaBlock">
                       <div :class="styles.amountMetaRow">

@@ -5,7 +5,7 @@ import type {
 import { compareDataListFilterCurrencyLabels } from '@/scenes/shared/dataListFilterOptionUtils';
 import { resolveDataListFilterOptionId } from '@/scenes/shared/dataListFilterOptionUtils';
 import { mapRowNetworkLabelToFilterKey } from '@/scenes/shared/mapRowNetworkLabelToFilterKey';
-import { buildRiskControlRecordRows } from '@/scenes/risk-control/riskControlRecordData';
+import { buildRiskControlAmlQueryListRows } from '@/scenes/risk-control/riskControlAmlQueryListRows';
 import {
   QUERY_RECORDS_OBJECT_KEYS,
   QUERY_RECORDS_PROVIDER_KEYS,
@@ -39,7 +39,7 @@ export function buildQueryRecordsResultFilterOptions(
 export function buildQueryRecordsProviderFilterOptions(
   rowCount: number,
 ): EgFilterFieldDropdownOption[] {
-  const rows = buildRiskControlRecordRows('AML', rowCount);
+  const rows = buildRiskControlAmlQueryListRows(rowCount);
   const seen = new Set<string>();
   const options: EgFilterFieldDropdownOption[] = [];
 
@@ -85,7 +85,7 @@ export function buildQueryRecordsTypeFilterOptions(
 export function buildQueryRecordsWaasProjectFilterOptions(
   rowCount: number,
 ): EgFilterFieldDropdownOption[] {
-  const rows = buildRiskControlRecordRows('AML', rowCount);
+  const rows = buildRiskControlAmlQueryListRows(rowCount);
   const seen = new Set<string>();
   const options: EgFilterFieldDropdownOption[] = [];
 
@@ -104,7 +104,7 @@ export function buildQueryRecordsWaasProjectFilterOptions(
 export function buildQueryRecordsCurrencyFilterOptions(
   rowCount: number,
 ): EgFilterFieldCurrencyOption[] {
-  const rows = buildRiskControlRecordRows('AML', rowCount);
+  const rows = buildRiskControlAmlQueryListRows(rowCount);
   const bySymbol = new Map<string, CurrencyFilterAccumulator>();
 
   for (const row of rows) {

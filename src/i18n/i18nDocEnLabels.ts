@@ -381,7 +381,8 @@ export const I18N_DOC_EN_LABELS: Record<string, string> = {
     'Upon unselecting, Cregis AML will query the receiving address even if the address is your internal team address. Each query will cost one free query or be charged at the unit price.',
   'Auto rule select wallet before currency': 'Please select a wallet first',
   'Auto rule select waas project before currency': 'Please select a WaaS project first',
-  'Auto rule service provider per query': ' / Query',
+  'Auto rule service provider per query sep': ' / ',
+  'Auto rule service provider per query unit': 'Query',
   'Skip addresses in whitelist': 'Skip Addresses in Whitelist',
   'Skip internal team addresses': 'Skip Internal Team Addresses',
   'Screening Node': 'Screening Node',
@@ -431,6 +432,7 @@ export const I18N_DOC_EN_LABELS: Record<string, string> = {
   'AML Error': 'AML Error',
   'AML Querying': 'AML Querying',
   'AML Query Fee': 'AML Query Fee',
+  'AML manual query fee no payment required': 'No payment is required for this query',
   'AML manual query submit confirm message':
     'Each AML query requires a payment of {fee}. Continue?',
   'AML manual query submit confirm free lead': 'You have ',

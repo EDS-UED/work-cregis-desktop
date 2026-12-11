@@ -1,6 +1,7 @@
 import {
   USER_CREATED_BUCKET_RISK_AML_PATCHES,
   USER_CREATED_BUCKET_RISK_AUTO_RULE,
+  USER_CREATED_BUCKET_RISK_AML_MANUAL_QUERIES,
 } from '@/utils/appUserCreatedDataBuckets';
 import {
   deleteUserCreatedBucket,
@@ -19,6 +20,12 @@ import {
   importRiskControlAutoRuleSession,
   type RiskControlAutoRulePersistedState,
 } from './auto-rule/riskControlAutoRuleStore';
+import {
+  clearAmlManualQueryPublishedRows,
+  exportAmlManualQueryPublishedState,
+  importAmlManualQueryPublishedState,
+  type AmlManualQueryPublishedPersistedState,
+} from './aml-manual-query/riskControlAmlManualQueryPublishedStore';
 
 defineUserCreatedDataModule({
   id: 'risk-control.auto-rule',
@@ -58,4 +65,25 @@ defineUserCreatedDataModule({
     writeUserCreatedBucket(USER_CREATED_BUCKET_RISK_AML_PATCHES, patches);
   },
   clearInMemory: clearRiskControlAmlQueryPatches,
+});
+
+defineUserCreatedDataModule({
+  id: 'risk-control.aml-manual-queries',
+  buckets: [USER_CREATED_BUCKET_RISK_AML_MANUAL_QUERIES],
+  hydrate() {
+    importAmlManualQueryPublishedState(
+      readUserCreatedBucket<AmlManualQueryPublishedPersistedState>(
+        USER_CREATED_BUCKET_RISK_AML_MANUAL_QUERIES,
+      ),
+    );
+  },
+  sync() {
+    const state = exportAmlManualQueryPublishedState();
+    if (!state.records.length) {
+      deleteUserCreatedBucket(USER_CREATED_BUCKET_RISK_AML_MANUAL_QUERIES);
+      return;
+    }
+    writeUserCreatedBucket(USER_CREATED_BUCKET_RISK_AML_MANUAL_QUERIES, state);
+  },
+  clearInMemory: clearAmlManualQueryPublishedRows,
 });

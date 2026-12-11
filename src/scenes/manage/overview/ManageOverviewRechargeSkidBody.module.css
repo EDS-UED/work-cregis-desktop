@@ -63,7 +63,7 @@
   align-items: stretch;
   min-width: 0;
   padding: var(--spacing-2) var(--spacing-4) var(--spacing-2) var(--spacing-2);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   background: var(--material-card-subtle);
   box-sizing: border-box;
 }

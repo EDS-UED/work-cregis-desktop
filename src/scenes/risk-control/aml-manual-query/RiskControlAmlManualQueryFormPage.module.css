@@ -48,7 +48,6 @@
   align-items: stretch;
   width: 100%;
   min-width: 0;
-  margin-top: var(--spacing-1);
   gap: var(--spacing-1-5);
 }
 
@@ -132,15 +131,42 @@
   composes: serviceProviderLogo from '../auto-rule/RiskControlAutoRuleFormPage.module.css';
 }
 
+.serviceProviderFeeLine {
+  composes: serviceProviderFeeLine from '../auto-rule/RiskControlAutoRuleFormPage.module.css';
+}
+
+.serviceProviderFeePrimaryCluster {
+  composes: serviceProviderFeePrimaryCluster from '../auto-rule/RiskControlAutoRuleFormPage.module.css';
+}
+
+.serviceProviderFeeAmount {
+  composes: serviceProviderFeeAmount from '../auto-rule/RiskControlAutoRuleFormPage.module.css';
+}
+
+.serviceProviderFeeSuffix {
+  composes: serviceProviderFeeSuffix from '../auto-rule/RiskControlAutoRuleFormPage.module.css';
+}
+
+.serviceProviderLearnMore {
+  composes: serviceProviderLearnMore from '../auto-rule/RiskControlAutoRuleFormPage.module.css';
+}
+
+.serviceProviderFeeDivider {
+  composes: serviceProviderFeeDivider from '../auto-rule/RiskControlAutoRuleFormPage.module.css';
+}
+
 .queryFeeLine {
   margin: 0;
   color: var(--text-base-primary);
 }
 
 .queryFeeAmount {
-  font-size: var(--eds-title-size);
-  font-weight: var(--eds-title-weight);
-  line-height: var(--eds-title-line-height);
+  composes: typography-title from global;
+  color: var(--text-base-primary);
+}
+
+.queryFeeNoPayment {
+  composes: typography-body-medium from global;
   color: var(--text-base-primary);
 }
 

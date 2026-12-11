@@ -4,11 +4,6 @@
   box-sizing: border-box;
 }
 
-.hostEmbedded {
-  width: 100%;
-  min-width: 0;
-}
-
 .sectionBody {
   display: flex;
   flex-direction: column;
@@ -16,24 +11,6 @@
   width: 100%;
   padding-inline: var(--spacing-3);
   box-sizing: border-box;
-}
-
-.handlingIntro {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-05);
-}
-
-.handlingSectionTitle {
-  margin: 0;
-  padding: 0;
-}
-
-.handlingLead {
-  composes: typography-footnote from global;
-  font-weight: var(--eds-footnote-weight);
-  margin: 0;
-  color: var(--text-base-secondary);
 }
 
 .actionCardRow {

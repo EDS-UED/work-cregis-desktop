@@ -35,6 +35,7 @@ export function buildAutoRuleExpandedCurrencyValueEntries(
     detail.currencyConditions,
     translate,
     thresholdLabelKey,
+    detail.hiddenCurrencyConditionCount,
   );
 }
 
@@ -135,39 +136,74 @@ function buildOutflowTriggerItems(
     },
   );
 
-  const alertRecipientParts: string[] = [];
+  appendOutflowRiskAlertRecipientItems(detail, translate, items);
+
+  return items;
+}
+
+const RISK_ALERT_IN_APP = 'In-app notification';
+const RISK_ALERT_EMAIL = 'Email notification';
+
+function appendOutflowRiskAlertRecipientItems(
+  detail: ReturnType<typeof resolveRiskControlAutoRuleRecordDetail>,
+  translate: (key: string) => string,
+  items: DetailItemData[],
+) {
   const alertKeys = detail.riskAlertRecipientKeys ?? [];
-  if (alertKeys.includes('In-app notification')) {
-    const names = (detail.riskAlertInAppRecipientIds ?? [])
-      .map((id) => autoRuleTeamMemberById(id)?.name ?? id)
-      .join(', ');
-    alertRecipientParts.push(
-      names
-        ? `${translate('In-app notification')}: ${names}`
-        : translate('In-app notification'),
-    );
+  const hasInApp = alertKeys.includes(RISK_ALERT_IN_APP);
+  const hasEmail = alertKeys.includes(RISK_ALERT_EMAIL);
+  let alertRowIndex = 0;
+
+  if (hasInApp) {
+    const recipientIds = detail.riskAlertInAppRecipientIds ?? [];
+    if (recipientIds.length === 0) {
+      items.push({
+        ...createDetailApplyItemRow('text', {
+          key: AUTO_RULE_ALERT_RECIPIENT_ITEM_KEY,
+          title: translate('Risk Alert Recipient'),
+          value: translate(RISK_ALERT_IN_APP),
+        }),
+        titleIcon: 'eds-user-notification',
+      });
+      alertRowIndex += 1;
+    } else {
+      recipientIds.forEach((id, index) => {
+        const member = autoRuleTeamMemberById(id);
+        const isFirstAlertRow = alertRowIndex === 0;
+        items.push({
+          ...createDetailApplyItemRow('initiated-by', {
+            key:
+              isFirstAlertRow && index === 0
+                ? AUTO_RULE_ALERT_RECIPIENT_ITEM_KEY
+                : `auto-rule-alert-recipient-in-app-${id}`,
+            title: isFirstAlertRow ? translate('Risk Alert Recipient') : '',
+            value: member?.name ?? id,
+            valueSymbolAvatarName: member?.avatarName,
+            valueSecondary: member?.emailMasked,
+          }),
+          titleIcon: isFirstAlertRow ? 'eds-user-notification' : undefined,
+        });
+        alertRowIndex += 1;
+      });
+    }
   }
-  if (alertKeys.includes('Email notification')) {
+
+  if (hasEmail) {
     const teamNames = (detail.riskAlertEmailTeamMemberIds ?? [])
       .map((id) => autoRuleTeamMemberById(id)?.name ?? id)
       .join(', ');
-    alertRecipientParts.push(
-      teamNames
-        ? `${translate('Email notification')}: ${teamNames}`
-        : translate('Email notification'),
-    );
+    const emailValue = teamNames
+      ? `${translate(RISK_ALERT_EMAIL)}: ${teamNames}`
+      : translate(RISK_ALERT_EMAIL);
+    items.push({
+      ...createDetailApplyItemRow('text', {
+        key: hasInApp ? 'auto-rule-alert-recipient-email' : AUTO_RULE_ALERT_RECIPIENT_ITEM_KEY,
+        title: alertRowIndex === 0 ? translate('Risk Alert Recipient') : '',
+        value: emailValue,
+      }),
+      titleIcon: alertRowIndex === 0 ? 'eds-user-notification' : undefined,
+    });
   }
-  const alertRecipientValue = alertRecipientParts.join(' · ');
-  items.push({
-    ...createDetailApplyItemRow('text', {
-      key: AUTO_RULE_ALERT_RECIPIENT_ITEM_KEY,
-      title: translate('Risk Alert Recipient'),
-      value: alertRecipientValue,
-    }),
-    titleIcon: 'eds-user-notification',
-  });
-
-  return items;
 }
 
 export function buildRiskControlAutoRuleDetailSections(

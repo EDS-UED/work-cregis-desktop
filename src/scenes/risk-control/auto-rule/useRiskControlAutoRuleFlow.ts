@@ -12,6 +12,10 @@ import {
   updateAutoRuleRowEnabled,
   upsertAutoRuleRow,
 } from './riskControlAutoRuleStore';
+import {
+  currencyEntriesFromDetailSnapshot,
+  mergeAutoRuleDetailSnapshotOntoRow,
+} from './riskControlAutoRuleDetailSnapshot';
 
 type RiskControlAutoRuleVerifyIntent = 'form-submit' | 'delete';
 import type { RiskControlAutoRuleOutflowCurrencyEntry } from './riskControlAutoRuleOutflowCurrencyOptions';
@@ -115,7 +119,7 @@ function draftFromRow(row: PaymentEngineRecordRow): RiskControlAutoRuleFormDraft
   const scopeText = row.autoRuleWaasProject?.trim() ?? '';
   const isManualOutflow =
     direction === 'outflow' && withdrawalTypeKey === WITHDRAWAL_TYPE_MANUAL;
-  return {
+  const base: RiskControlAutoRuleFormDraft = {
     ...defaultDraft(direction),
     ruleName: row.ruleName?.trim() ?? '',
     withdrawalTypeKey,
@@ -130,6 +134,26 @@ function draftFromRow(row: PaymentEngineRecordRow): RiskControlAutoRuleFormDraft
       if (provider === 'Chainalysis') return '';
       return direction === 'outflow' ? '7.0' : '0.1';
     })(),
+  };
+  const snapshot = row.autoRuleDetailSnapshot;
+  if (!snapshot) return base;
+  return {
+    ...base,
+    skipWhitelist: snapshot.skipWhitelistEnabled ?? base.skipWhitelist,
+    skipInternal: snapshot.skipInternalTeamEnabled ?? base.skipInternal,
+    currencyEntries: currencyEntriesFromDetailSnapshot(snapshot.currencyConditions),
+    screeningNodeKey: snapshot.screeningNodeKey ?? base.screeningNodeKey,
+    riskControlActionKey: snapshot.riskControlActionKey ?? base.riskControlActionKey,
+    exceptionHandlingKey: snapshot.exceptionHandlingKey ?? base.exceptionHandlingKey,
+    exceptionHandlerMemberIds: [...(snapshot.exceptionHandlerMemberIds ?? [])],
+    riskAlertRecipientKeys: [...(snapshot.riskAlertRecipientKeys ?? [])],
+    riskAlertInAppRecipientIds: [...(snapshot.riskAlertInAppRecipientIds ?? [])],
+    riskAlertEmailTeamMemberIds: [...(snapshot.riskAlertEmailTeamMemberIds ?? [])],
+    riskAlertOtherEmails: [...(snapshot.riskAlertOtherEmails ?? [])],
+    waasProject:
+      direction === 'inflow'
+        ? snapshot.waasProject || base.waasProject
+        : base.waasProject,
   };
 }
 
@@ -321,18 +345,21 @@ export function useRiskControlAutoRuleFlow() {
 
     const draft = formDraft.value;
     const existing = editingRow.value;
-    const row = buildNewAutoRuleRowFromDraft({
-      direction: draft.direction,
-      ruleName: draft.ruleName,
-      withdrawalTypeKey: draft.withdrawalTypeKey,
-      scopeLabel: resolveOutflowScopeLabel(draft),
-      waasProject: draft.waasProject,
-      serviceProvider: draft.serviceProvider,
-      riskRatingThreshold: draft.riskScoreThreshold,
-      existingId: existing?.id,
-      existingNumber: existing?.ruleNumber,
-      createdAt: existing?.createdAt,
-    });
+    const row = mergeAutoRuleDetailSnapshotOntoRow(
+      buildNewAutoRuleRowFromDraft({
+        direction: draft.direction,
+        ruleName: draft.ruleName,
+        withdrawalTypeKey: draft.withdrawalTypeKey,
+        scopeLabel: resolveOutflowScopeLabel(draft),
+        waasProject: draft.waasProject,
+        serviceProvider: draft.serviceProvider,
+        riskRatingThreshold: draft.riskScoreThreshold,
+        existingId: existing?.id,
+        existingNumber: existing?.ruleNumber,
+        createdAt: existing?.createdAt,
+      }),
+      draft,
+    );
     upsertAutoRuleRow(row);
     closeForm();
     showAppEndFeedbackAfterOverlay();

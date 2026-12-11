@@ -22,6 +22,7 @@ import {
 } from '@/scenes/risk-control/riskControlAmlQueryOptions';
 import RiskControlAmlManualQueryCurrencyNetworkField from './RiskControlAmlManualQueryCurrencyNetworkField.vue';
 import RiskControlAmlManualQueryNetworkField from './RiskControlAmlManualQueryNetworkField.vue';
+import { teamAmlFreeRemainingQueries } from './teamAmlFreeQueryQuota';
 import styles from './RiskControlAmlManualQueryFormPage.module.css';
 
 const { ui } = useAppI18n();
@@ -83,12 +84,23 @@ const selectedQueryFeeDisplay = computed(() => {
   return AML_MANUAL_QUERY_ELLIPTIC_UNIT_FEE_DISPLAY;
 });
 
+const showsManualQueryUnitFeeOnForm = computed(() => teamAmlFreeRemainingQueries.value > 0);
+
 function selectDirection(nextDirectionId: AmlQueryDirectionId, close: () => void) {
   directionId.value = nextDirectionId;
   close();
 }
 
-watch(queryTypeId, () => {
+watch(queryTypeId, (next, prev) => {
+  if (next === prev) return;
+  const switchingBetweenQueryTypes =
+    (prev === 'address' || prev === 'transaction-hash')
+    && (next === 'address' || next === 'transaction-hash')
+    && prev !== next;
+  const collapsingQueryType = !next;
+  if (!switchingBetweenQueryTypes && !collapsingQueryType) {
+    return;
+  }
   directionId.value = '';
   network.value = '';
   transactionCurrencyPickerValue.value = '';
@@ -153,6 +165,10 @@ function applyQaAddressQueryPreset() {
   addressValue.value = getPinnedAddressForRow(0) ?? '';
 }
 
+const serviceProviderForResult = computed(() => serviceProviderKey.value.trim());
+
+const directionIdForResult = computed(() => directionId.value);
+
 defineExpose({
   canSubmit,
   contentRevision,
@@ -160,6 +176,8 @@ defineExpose({
   queryTargetForResult,
   queryTypeForResult,
   queryNetworkForResult,
+  serviceProviderForResult,
+  directionIdForResult,
   applyQaAddressQueryPreset,
 });
 </script>
@@ -305,14 +323,31 @@ defineExpose({
           @select="onServiceProviderSelect(SERVICE_PROVIDER_ELLIPTIC)"
         >
           <template #description>
-            <EgLinkButton
-              tone="brand"
-              size="sm"
-              href="#"
-              @click.stop
-            >
-              {{ ui('Learn more') }}
-            </EgLinkButton>
+            <span :class="styles.serviceProviderFeeLine">
+              <span :class="styles.serviceProviderFeePrimaryCluster">
+                <span :class="styles.serviceProviderFeeAmount">
+                  {{ AML_MANUAL_QUERY_ELLIPTIC_UNIT_FEE_DISPLAY }}
+                </span>
+                <span :class="styles.serviceProviderFeeSuffix">
+                  {{ ui('Auto rule service provider per query sep')
+                  }}{{ ui('Auto rule service provider per query unit') }}
+                </span>
+              </span>
+              <EgDivider
+                type="navigator"
+                direction="vertical"
+                :class="styles.serviceProviderFeeDivider"
+              />
+              <EgLinkButton
+                :class="styles.serviceProviderLearnMore"
+                tone="brand"
+                size="sm"
+                href="#"
+                @click.stop
+              >
+                {{ ui('Learn more') }}
+              </EgLinkButton>
+            </span>
           </template>
           <template #trailing>
             <EllipticProviderLogo :class="styles.serviceProviderLogo" />
@@ -327,14 +362,31 @@ defineExpose({
           @select="onServiceProviderSelect(SERVICE_PROVIDER_CHAINALYSIS)"
         >
           <template #description>
-            <EgLinkButton
-              tone="brand"
-              size="sm"
-              href="#"
-              @click.stop
-            >
-              {{ ui('Learn more') }}
-            </EgLinkButton>
+            <span :class="styles.serviceProviderFeeLine">
+              <span :class="styles.serviceProviderFeePrimaryCluster">
+                <span :class="styles.serviceProviderFeeAmount">
+                  {{ AML_MANUAL_QUERY_CHAINALYSIS_UNIT_FEE_DISPLAY }}
+                </span>
+                <span :class="styles.serviceProviderFeeSuffix">
+                  {{ ui('Auto rule service provider per query sep')
+                  }}{{ ui('Auto rule service provider per query unit') }}
+                </span>
+              </span>
+              <EgDivider
+                type="navigator"
+                direction="vertical"
+                :class="styles.serviceProviderFeeDivider"
+              />
+              <EgLinkButton
+                :class="styles.serviceProviderLearnMore"
+                tone="brand"
+                size="sm"
+                href="#"
+                @click.stop
+              >
+                {{ ui('Learn more') }}
+              </EgLinkButton>
+            </span>
           </template>
           <template #trailing>
             <ChainalysisProviderLogo :class="styles.serviceProviderLogo" />
@@ -348,8 +400,14 @@ defineExpose({
       <span :class="styles.fieldLabel">{{ ui('AML Query Fee') }}</span>
       <div :class="styles.feeSectionContent">
         <p :class="styles.queryFeeLine">
-          <span :class="styles.queryFeeAmount">{{ selectedQueryFeeDisplay }}</span>
-          {{ ui('Auto rule service provider per query') }}
+          <template v-if="showsManualQueryUnitFeeOnForm">
+            <span :class="styles.queryFeeAmount">{{ selectedQueryFeeDisplay }}</span
+            >{{ ui('Auto rule service provider per query sep')
+            }}{{ ui('Auto rule service provider per query unit') }}
+          </template>
+          <span v-else :class="styles.queryFeeNoPayment">
+            {{ ui('AML manual query fee no payment required') }}
+          </span>
         </p>
       </div>
     </section>

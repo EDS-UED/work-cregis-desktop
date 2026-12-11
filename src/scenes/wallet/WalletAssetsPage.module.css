@@ -344,10 +344,9 @@
 
 .networkCopy {
   display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--spacing-2);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-05);
   flex: 1 1 auto;
   min-width: 0;
 }
@@ -363,9 +362,12 @@
 }
 
 .networkCopy .balanceMetaRow {
-  flex: 1 1 auto;
+  align-self: stretch;
+  width: 100%;
   min-width: 0;
   overflow: hidden;
+  row-gap: var(--spacing-05);
+  column-gap: var(--spacing-2);
 }
 
 .networkCopy .balanceLine {

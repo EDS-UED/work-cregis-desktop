@@ -29,21 +29,13 @@ import type {
   AmlRiskTraceExposureIconTone,
   AmlRiskTraceTableRow,
 } from './riskControlAmlRiskTraceTableRows';
-import { resolveAmlServiceProviderKind } from './resolveAmlServiceProviderKind';
 import styles from './RiskControlAmlRecordDetailRiskTraceDataList.module.css';
 
 const props = defineProps<{
   rows: readonly AmlRiskTraceTableRow[];
-  serviceProvider?: string;
 }>();
 
 const { ui } = useAppI18n();
-
-const entityLabelColumnHeader = computed(() =>
-  resolveAmlServiceProviderKind(props.serviceProvider ?? '') === 'chainalysis'
-    ? ui('Entity')
-    : ui('Entity of Target Address'),
-);
 
 const contributionSortOrder = ref<TasksDataListSortOrder | ''>('');
 
@@ -105,16 +97,24 @@ function resolveExposureTypeIconToneClass(
     >
       <EgDataListColumn
         prop="entityLabel"
-        :label="entityLabelColumnHeader"
+        :label="ui('Entity')"
         :min-width="AML_RISK_TRACE_ENTITY_TAGS_MIN_WIDTH"
         align="left"
         :sortable="false"
       >
         <template #header>
           <div :class="pageStyles.comboHeader">
-            <span>{{ entityLabelColumnHeader }}</span>
+            <div :class="pageStyles.comboHeaderSegment">
+              <div :class="pageStyles.comboHeaderSegmentTextWrap">
+                <span :class="pageStyles.comboHeaderSegmentText">{{ ui('Entity') }}</span>
+              </div>
+            </div>
             <EgDivider type="navigator" direction="vertical" />
-            <span>{{ ui('Label') }}</span>
+            <div :class="pageStyles.comboHeaderSegment">
+              <div :class="pageStyles.comboHeaderSegmentTextWrap">
+                <span :class="pageStyles.comboHeaderSegmentText">{{ ui('Label') }}</span>
+              </div>
+            </div>
           </div>
         </template>
         <template #default="{ data }">

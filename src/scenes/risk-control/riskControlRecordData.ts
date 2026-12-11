@@ -1,11 +1,8 @@
 import { PAYMENT_ENGINE_RECORD_ROW_COUNT } from '@/scenes/payment-engine/paymentEngineOrderRecordData';
 import { EG_DATA_LIST_RISK_CONTROL_LOGS_ROW_COUNT } from '@/scenes/shared/egDataListMockData';
 import type { PaymentEngineRecordRow } from '@/scenes/payment-engine/paymentEngineRecordConfigs';
-import {
-  CHAINALYSIS_RISK_LEVEL_OPTIONS,
-  validateAutoRuleChainalysisRiskLevel,
-  type ChainalysisRiskLevelOption,
-} from './auto-rule/riskControlAutoRuleFormValidation';
+import { CHAINALYSIS_RISK_LEVEL_OPTIONS } from './auto-rule/riskControlAutoRuleFormValidation';
+import { mapAmlRiskLabelToChainalysisLevel } from './riskControlAmlManualQueryRiskScore';
 import {
   resolveCurrencyRowPreset,
   resolveDemoWalletAddress,
@@ -455,26 +452,6 @@ function resolveDemoAmlServiceProvider(rowIndex: number): string {
 
 function buildAmlRecordId(rowIndex: number): string {
   return `AML-${String(rowIndex + 1).padStart(5, '0')}`;
-}
-
-function mapAmlRiskLabelToChainalysisLevel(
-  labelKey: string,
-  score: string,
-): ChainalysisRiskLevelOption {
-  const trimmed = score.trim();
-  if (validateAutoRuleChainalysisRiskLevel(trimmed)) {
-    return trimmed as ChainalysisRiskLevelOption;
-  }
-
-  switch (labelKey) {
-    case 'Danger':
-      return 'SEVERE';
-    case 'Suspicious':
-    case 'AML Exception':
-      return 'HIGH';
-    default:
-      return 'LOW';
-  }
 }
 
 function resolveDemoAmlRiskScoreForProvider(
