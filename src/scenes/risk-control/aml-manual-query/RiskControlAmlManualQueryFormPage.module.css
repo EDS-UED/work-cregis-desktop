@@ -48,7 +48,6 @@
   align-items: stretch;
   width: 100%;
   min-width: 0;
-  margin-top: var(--spacing-1);
   gap: var(--spacing-1-5);
 }
 
@@ -162,9 +161,12 @@
 }
 
 .queryFeeAmount {
-  font-size: var(--eds-title-size);
-  font-weight: var(--eds-title-weight);
-  line-height: var(--eds-title-line-height);
+  composes: typography-title from global;
+  color: var(--text-base-primary);
+}
+
+.queryFeeNoPayment {
+  composes: typography-body-medium from global;
   color: var(--text-base-primary);
 }
 

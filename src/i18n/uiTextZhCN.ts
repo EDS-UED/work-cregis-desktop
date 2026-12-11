@@ -364,6 +364,7 @@ export const UI_TEXT_ZH_CN: Record<string, string> = {
   'Transaction Hash Query': '交易哈希查询',
   'Transaction Query': '交易查询',
   'AML Query Fee': 'AML查询费用',
+  'AML manual query fee no payment required': '本次查询无需支付费用',
   'Please enter address': '请输入地址',
   'Please enter transaction hash': '请输入交易哈希',
   'Learn more': '了解更多',

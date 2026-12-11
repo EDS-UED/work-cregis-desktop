@@ -432,6 +432,7 @@ export const I18N_DOC_EN_LABELS: Record<string, string> = {
   'AML Error': 'AML Error',
   'AML Querying': 'AML Querying',
   'AML Query Fee': 'AML Query Fee',
+  'AML manual query fee no payment required': 'No payment is required for this query',
   'AML manual query submit confirm message':
     'Each AML query requires a payment of {fee}. Continue?',
   'AML manual query submit confirm free lead': 'You have ',

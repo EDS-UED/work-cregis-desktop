@@ -404,6 +404,7 @@ export const I18N_DOC_ALIGNED_KEYS = new Set<string>([
   'AML Error',
   'AML Querying',
   'AML Query Fee',
+  'AML manual query fee no payment required',
   'AML manual query submit confirm message',
   'AML manual query submit confirm free lead',
   'AML manual query submit confirm free trail',

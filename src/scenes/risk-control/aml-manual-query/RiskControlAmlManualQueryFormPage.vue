@@ -22,6 +22,7 @@ import {
 } from '@/scenes/risk-control/riskControlAmlQueryOptions';
 import RiskControlAmlManualQueryCurrencyNetworkField from './RiskControlAmlManualQueryCurrencyNetworkField.vue';
 import RiskControlAmlManualQueryNetworkField from './RiskControlAmlManualQueryNetworkField.vue';
+import { teamAmlFreeRemainingQueries } from './teamAmlFreeQueryQuota';
 import styles from './RiskControlAmlManualQueryFormPage.module.css';
 
 const { ui } = useAppI18n();
@@ -82,6 +83,8 @@ const selectedQueryFeeDisplay = computed(() => {
   }
   return AML_MANUAL_QUERY_ELLIPTIC_UNIT_FEE_DISPLAY;
 });
+
+const showsManualQueryUnitFeeOnForm = computed(() => teamAmlFreeRemainingQueries.value > 0);
 
 function selectDirection(nextDirectionId: AmlQueryDirectionId, close: () => void) {
   directionId.value = nextDirectionId;
@@ -397,9 +400,14 @@ defineExpose({
       <span :class="styles.fieldLabel">{{ ui('AML Query Fee') }}</span>
       <div :class="styles.feeSectionContent">
         <p :class="styles.queryFeeLine">
-          <span :class="styles.queryFeeAmount">{{ selectedQueryFeeDisplay }}</span
-          >{{ ui('Auto rule service provider per query sep')
-          }}{{ ui('Auto rule service provider per query unit') }}
+          <template v-if="showsManualQueryUnitFeeOnForm">
+            <span :class="styles.queryFeeAmount">{{ selectedQueryFeeDisplay }}</span
+            >{{ ui('Auto rule service provider per query sep')
+            }}{{ ui('Auto rule service provider per query unit') }}
+          </template>
+          <span v-else :class="styles.queryFeeNoPayment">
+            {{ ui('AML manual query fee no payment required') }}
+          </span>
         </p>
       </div>
     </section>
