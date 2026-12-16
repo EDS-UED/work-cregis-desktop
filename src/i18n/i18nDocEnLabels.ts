@@ -461,6 +461,9 @@ export const I18N_DOC_EN_LABELS: Record<string, string> = {
   'AML manual query still in progress title': 'Query still in progress',
   'AML manual query still in progress message':
     'The system is waiting for the query result. Once complete, the result will appear in Query Records automatically. You may leave this page; the query will not be affected.',
+  'AML manual query failed title': 'Query failed',
+  'AML manual query failed message':
+    'Unable to obtain a query result. Check that the currency, transaction hash, receiving address, and other fields match.',
   'AML manual query insufficient balance message':
     'Insufficient team balance. Please top up.',
   'AML query exception summary': 'Results unavailable due to a query exception',

@@ -42,10 +42,13 @@ export function useRiskControlAmlManualQueryFlow() {
   const resultQueryType = ref<AmlQueryTypeId>('address');
   const resultQueryNetwork = ref('');
   const exceptionDialogOpen = ref(false);
-  const exceptionOutcome = ref<Exclude<AmlManualQueryOutcome, { kind: 'result' }>>({
+  const exceptionOutcome = ref<
+    Exclude<AmlManualQueryOutcome, { kind: 'result' } | { kind: 'query-failed' }>
+  >({
     kind: 'timeout',
   });
   const stillInProgressDialogOpen = ref(false);
+  const queryFailedDialogOpen = ref(false);
   const submitConfirmPreviewPulse = ref(0);
 
   function pulseSubmitConfirmPreview() {
@@ -80,6 +83,7 @@ export function useRiskControlAmlManualQueryFlow() {
     resultDialogOpen.value = false;
     exceptionDialogOpen.value = false;
     stillInProgressDialogOpen.value = false;
+    queryFailedDialogOpen.value = false;
   }
 
   function openForm() {
@@ -130,7 +134,8 @@ export function useRiskControlAmlManualQueryFlow() {
     if (
       resultDialogOpen.value ||
       exceptionDialogOpen.value ||
-      stillInProgressDialogOpen.value
+      stillInProgressDialogOpen.value ||
+      queryFailedDialogOpen.value
     ) {
       return;
     }
@@ -174,6 +179,11 @@ export function useRiskControlAmlManualQueryFlow() {
     const outcome = outcomeMock.value;
 
     if (outcome.kind === 'awaiting-background') {
+      return;
+    }
+
+    if (outcome.kind === 'query-failed') {
+      queryFailedDialogOpen.value = true;
       return;
     }
 
@@ -227,6 +237,14 @@ export function useRiskControlAmlManualQueryFlow() {
     stillInProgressDialogOpen.value = false;
   }
 
+  function onQueryFailedDialogClosed() {
+    queryFailedDialogOpen.value = false;
+  }
+
+  function onQueryFailedConfirm() {
+    queryFailedDialogOpen.value = false;
+  }
+
   function onResultDialogClosed() {
     resultDialogOpen.value = false;
     closeForm();
@@ -256,6 +274,24 @@ export function useRiskControlAmlManualQueryFlow() {
     stillInProgressDialogOpen.value = true;
   }
 
+  /** Shell Debug QA：创建页 + 查询失败 EgDialog（提交后会话仍停在创建页）。 */
+  function applyShellDebugQueryFailedPreview(payload: AmlManualQuerySubmitPayload) {
+    closeAllAnchoredTooltips();
+    setOutcomeMock({ kind: 'query-failed' });
+    pendingQueryTarget.value = payload.queryTarget.trim();
+    pendingQueryType.value = payload.queryType;
+    pendingQueryNetwork.value = payload.network.trim();
+    dismissOverlayPopups();
+    pendingOutcomeAfterProgress = false;
+    querySessionActive = false;
+    persistManualQueryResultOnOutcome = false;
+    clearQueryProgressTimer();
+    clearQueryResultWaitTimer();
+    queryProgressOpen.value = false;
+    formOpen.value = true;
+    queryFailedDialogOpen.value = true;
+  }
+
   /** Shell Debug QA：仅预览「查询中」EgDialog，不自动接结果 / 异常。 */
   function applyShellDebugQueryProgressPreview(payload: AmlManualQuerySubmitPayload) {
     closeAllAnchoredTooltips();
@@ -275,6 +311,10 @@ export function useRiskControlAmlManualQueryFlow() {
     outcome: AmlManualQueryOutcome,
     payload: AmlManualQuerySubmitPayload,
   ) {
+    if (outcome.kind === 'query-failed') {
+      applyShellDebugQueryFailedPreview(payload);
+      return;
+    }
     closeAllAnchoredTooltips();
     setOutcomeMock(outcome);
     pendingQueryTarget.value = payload.queryTarget.trim();
@@ -304,11 +344,13 @@ export function useRiskControlAmlManualQueryFlow() {
     exceptionDialogOpen,
     exceptionOutcome,
     stillInProgressDialogOpen,
+    queryFailedDialogOpen,
     openForm,
     closeForm,
     dismissOverlayPopups,
     applyShellDebugQueryProgressPreview,
     applyShellDebugStillInProgressPreview,
+    applyShellDebugQueryFailedPreview,
     applyShellDebugOutcomePreview,
     onConfigFormPageSettled,
     setOutcomeMock,
@@ -321,6 +363,8 @@ export function useRiskControlAmlManualQueryFlow() {
     onExceptionConfirm,
     onStillInProgressDialogClosed,
     onStillInProgressConfirm,
+    onQueryFailedDialogClosed,
+    onQueryFailedConfirm,
     submitConfirmPreviewPulse,
     pulseSubmitConfirmPreview,
   };

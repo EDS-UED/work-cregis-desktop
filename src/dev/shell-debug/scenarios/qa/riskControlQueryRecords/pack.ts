@@ -6,6 +6,7 @@ import {
   applyAmlManualReviewDangerHeadlineQa,
   applyAmlManualQueryOutcomeMockQa,
   applyAmlManualQueryProgressPreviewQa,
+  applyAmlManualQueryQueryFailedPreviewQa,
   applyAmlManualQueryStillInProgressPreviewQa,
   applyAmlManualQuerySubmitConfirmNoFreeQuotaQa,
   applyAmlManualQuerySubmitConfirmWithFreeQuotaQa,
@@ -17,6 +18,8 @@ import {
 
 const AML_MANUAL_QUERY_PROGRESS_QA_DESC =
   '创建页 + 查询中 EgDialog（样例地址 · Arbitrum）。';
+const AML_MANUAL_QUERY_FAILED_QA_DESC =
+  '创建页 + 查询失败 EgDialog（样例地址 · Arbitrum）。';
 const AML_MANUAL_QUERY_STILL_IN_PROGRESS_QA_DESC =
   '创建页 + 仍在进行 EgDialog（样例地址 · Arbitrum）。';
 const AML_MANUAL_QUERY_DIRECT_FEEDBACK_QA_DESC =
@@ -156,6 +159,15 @@ export const RISK_CONTROL_QUERY_RECORDS_QA_SCENARIOS: ShellDebugScenario[] = [
     description: AML_MANUAL_QUERY_RESULT_QA_DESC,
     apply: () => {
       void applyAmlManualQueryOutcomeMockQa({ kind: 'result', tier: 'dangerous' });
+    },
+  },
+  {
+    id: 'risk-control-aml-manual-query-result-failed',
+    pageKey: RISK_CONTROL_QUERY_RECORDS_PAGE_KEY,
+    label: '查询结果（失败）',
+    description: AML_MANUAL_QUERY_FAILED_QA_DESC,
+    apply: () => {
+      void applyAmlManualQueryQueryFailedPreviewQa();
     },
   },
   {

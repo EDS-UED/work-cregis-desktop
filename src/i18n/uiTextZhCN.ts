@@ -405,6 +405,9 @@ export const UI_TEXT_ZH_CN: Record<string, string> = {
   'AML manual query still in progress title': '查询进行中',
   'AML manual query still in progress message':
     '系统正在等待查询结果，查询完成后，结果将自动显示在查询记录中。您可以离开当前页面，查询不会受到影响。',
+  'AML manual query failed title': '查询失败',
+  'AML manual query failed message':
+    '无法获得查询结果，请确认币种、交易哈希、收款地址等信息是否匹配',
   'Query Records': '查询记录',
   'Auto Rules': '自动规则',
   Inflow: '收款',

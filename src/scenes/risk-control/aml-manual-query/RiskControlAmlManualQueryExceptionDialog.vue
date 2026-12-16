@@ -13,7 +13,7 @@ import type { AmlManualQueryOutcome } from './riskControlAmlManualQueryOutcome';
 
 const props = defineProps<{
   open: boolean;
-  outcome: Exclude<AmlManualQueryOutcome, { kind: 'result' }>;
+  outcome: Exclude<AmlManualQueryOutcome, { kind: 'result' } | { kind: 'query-failed' }>;
 }>();
 
 const emit = defineEmits<{

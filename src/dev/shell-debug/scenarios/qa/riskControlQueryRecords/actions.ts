@@ -189,6 +189,22 @@ export async function applyAmlManualQueryStillInProgressPreviewQa() {
   overlay.applyShellDebugStillInProgressPreview(AML_MANUAL_QUERY_QA_SUBMIT);
 }
 
+export async function applyAmlManualQueryQueryFailedPreviewQa() {
+  resetRiskControlQueryRecordsQaBaseline();
+  await navigateToRiskControlAmlSubmenu('Query Records');
+  await waitForPaymentEngineDetailFlow();
+
+  const overlay = await waitForShellDebugRegistry(riskControlAmlManualQueryOverlayRegistry);
+  if (!overlay) return;
+
+  closeAllAnchoredTooltipsForShellDebugScenarioReset();
+  overlay.applyQaAddressQueryPreset?.();
+  await new Promise<void>((resolve) => {
+    requestAnimationFrame(() => resolve());
+  });
+  overlay.applyShellDebugQueryFailedPreview(AML_MANUAL_QUERY_QA_SUBMIT);
+}
+
 export async function applyAmlManualQueryProgressPreviewQa() {
   resetRiskControlQueryRecordsQaBaseline();
   await navigateToRiskControlAmlSubmenu('Query Records');

@@ -425,6 +425,8 @@ export const I18N_DOC_ALIGNED_KEYS = new Set<string>([
   'AML manual query insufficient balance message',
   'AML manual query still in progress title',
   'AML manual query still in progress message',
+  'AML manual query failed title',
+  'AML manual query failed message',
   'AML query exception summary',
   'AML notify dangerous address control',
   'AML notify auto query balance insufficient',

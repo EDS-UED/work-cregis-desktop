@@ -5,6 +5,7 @@ import RiskControlAmlManualQueryExceptionDialog from './RiskControlAmlManualQuer
 import RiskControlAmlManualQueryProgressDialog from './RiskControlAmlManualQueryProgressDialog.vue';
 import RiskControlAmlManualQueryResultDialog from './RiskControlAmlManualQueryResultDialog.vue';
 import RiskControlAmlManualQueryStillInProgressDialog from './RiskControlAmlManualQueryStillInProgressDialog.vue';
+import RiskControlAmlManualQueryFailedDialog from './RiskControlAmlManualQueryFailedDialog.vue';
 import { riskControlAmlManualQueryOverlayRegistry } from './riskControlAmlManualQueryOverlayContext';
 
 const surface = computed(() => riskControlAmlManualQueryOverlayRegistry.value);
@@ -65,6 +66,13 @@ const stillInProgressDialogOpen = computed({
   },
 });
 
+const queryFailedDialogOpen = computed({
+  get: () => surface.value?.queryFailedDialogOpen.value ?? false,
+  set: (value: boolean) => {
+    if (surface.value) surface.value.queryFailedDialogOpen.value = value;
+  },
+});
+
 function onVerifyClosed(accepted: boolean) {
   surface.value?.onVerifyClosed(accepted);
 }
@@ -91,6 +99,14 @@ function onStillInProgressDialogClosed() {
 
 function onStillInProgressConfirm() {
   surface.value?.onStillInProgressConfirm();
+}
+
+function onQueryFailedDialogClosed() {
+  surface.value?.onQueryFailedDialogClosed();
+}
+
+function onQueryFailedConfirm() {
+  surface.value?.onQueryFailedConfirm();
 }
 </script>
 
@@ -128,5 +144,11 @@ function onStillInProgressConfirm() {
     v-model:open="stillInProgressDialogOpen"
     @closed="onStillInProgressDialogClosed"
     @confirm="onStillInProgressConfirm"
+  />
+  <RiskControlAmlManualQueryFailedDialog
+    v-if="surface"
+    v-model:open="queryFailedDialogOpen"
+    @closed="onQueryFailedDialogClosed"
+    @confirm="onQueryFailedConfirm"
   />
 </template>

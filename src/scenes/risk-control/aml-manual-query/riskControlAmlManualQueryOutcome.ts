@@ -2,6 +2,7 @@ export type AmlManualQueryResultTier = 'safe' | 'suspicious' | 'dangerous';
 
 export type AmlManualQueryOutcomeKind =
   | 'result'
+  | 'query-failed'
   | 'awaiting-background'
   | 'timeout'
   | 'subscription-required'
@@ -12,6 +13,9 @@ export type AmlManualQueryOutcome =
   | {
       kind: 'result';
       tier: AmlManualQueryResultTier;
+    }
+  | {
+      kind: 'query-failed';
     }
   | {
       kind: 'awaiting-background';
