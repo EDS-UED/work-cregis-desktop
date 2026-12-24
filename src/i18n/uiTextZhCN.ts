@@ -562,6 +562,11 @@ export const UI_TEXT_ZH_CN: Record<string, string> = {
     '{ruleName}：收款地址风险达到或超过{level}时，Cregis AML将执行风险控制措施',
   'AML query risk classification provider footnote':
     '使用风控服务供应商的风险分级标准，参见帮助文档',
+  'AML query api risk classification footnote lead':
+    '使用风控服务供应商的风险分级标准，参见',
+  'AML help documentation link': '帮助文档',
+  'AML query api risk classification footnote end': '。',
+  'AML query record number': '查询编号',
   'AML query result disclaimer':
     '本查询结果基于筛查时可获得的第三方数据生成，不构成对未来资金风险状态的保证，也不能代替客户自身应履行的合规义务。',
   'AML risk profile title': '风险画像',
@@ -738,6 +743,10 @@ export const UI_TEXT_ZH_CN: Record<string, string> = {
   Permission: '权限',
   'Team API wallet permission description':
     '允许访问钱包相关查询 API，用于获取资产、地址和交易数据。',
+  'Team API permission aml query label': 'AML 查询',
+  'Team API permission wallet and aml query label': '钱包、AML 查询',
+  'Team API aml query permission description':
+    '允许调用AML查询接口进行交易和地址查询，以及获得历史查询结果。',
   'Team API permission tasks label': 'Tasks',
   'Team API permission billing label': 'Billing',
   'Team API permission team account label': 'Team Account',

@@ -8,7 +8,6 @@ import {
   riskControlAmlQueryRecordPatchesRef,
 } from './riskControlAmlQueryRecordStore';
 import { buildRiskControlRecordRows } from './riskControlRecordData';
-
 export function buildRiskControlAmlQueryListRows(
   rowCount: number,
 ): PaymentEngineRecordRow[] {

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { EgDivider } from '@eds/desktop-components';
+import { EgDivider, EgLinkButton } from '@eds/desktop-components';
 import ChainalysisProviderLogo from './ChainalysisProviderLogo.vue';
 import EllipticProviderLogo from './EllipticProviderLogo.vue';
 import { resolveAmlServiceProviderKind } from './resolveAmlServiceProviderKind';
@@ -13,6 +13,7 @@ import eyebrowStyles from './RiskControlAmlRecordDetailRiskScoreEyebrow.module.c
 import styles from './RiskControlAmlRecordDetailTopCard.module.css';
 import { AML_EXCEPTION_HANDLED_RISK_LABEL_KEY } from './riskControlAmlQueryRecordStore';
 import { resolveAmlProviderRatingDisplayTone } from './resolveAmlProviderRiskRatingDisplay';
+import { RISK_CONTROL_AML_HELP_DOCUMENTATION_HREF } from './riskControlAmlHelpDocumentation';
 
 const props = defineProps<{
   detail: RiskControlAmlQueryRecordDetail;
@@ -102,7 +103,10 @@ const riskClassificationSegments = computed((): RiskClassificationSegments | nul
   };
 });
 
-const showRiskClassificationLine = computed(() => riskClassificationSegments.value !== null);
+const showRiskClassificationLine = computed(
+  () => !props.detail.isTeamApiQuery && riskClassificationSegments.value !== null,
+);
+const showTeamApiFootnote = computed(() => props.detail.isTeamApiQuery && showRiskScoreMeta.value);
 </script>
 
 <template>
@@ -183,6 +187,22 @@ const showRiskClassificationLine = computed(() => riskClassificationSegments.val
             {{ riskClassificationSegments.threshold }}
           </span>
           <span>{{ riskClassificationSegments.afterThreshold }}</span>
+        </p>
+        <p
+          v-else-if="showTeamApiFootnote"
+          :class="['typography-footnote', styles.scoreMetaSubtext]"
+        >
+          <span>{{ ui('AML query api risk classification footnote lead') }}</span>
+          <EgLinkButton
+            tone="brand"
+            size="sm"
+            :href="RISK_CONTROL_AML_HELP_DOCUMENTATION_HREF"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {{ ui('AML help documentation link') }}
+          </EgLinkButton>
+          <span>{{ ui('AML query api risk classification footnote end') }}</span>
         </p>
       </div>
     </div>

@@ -761,6 +761,13 @@ export const EDS_INSPECT_CATALOG: EdsInspectCatalogEntry[] = [
     props: [],
   },
   {
+    displayName: 'NavBarBrandFooter',
+    priority: 62,
+    vueNames: ['NavBarBrandFooter', 'EgNavBarBrandFooter'],
+    domClass: 'eds-nav-bar-brand-footer',
+    props: [],
+  },
+  {
     displayName: 'NavBarBottomIcon',
     priority: 62,
     vueNames: ['NavBarBottomIcon', 'EgNavBarBottomIcon'],

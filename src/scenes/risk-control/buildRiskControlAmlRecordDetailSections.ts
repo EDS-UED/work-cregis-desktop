@@ -4,6 +4,7 @@ import {
   type DetailSectionData,
 } from '@eds/desktop-components';
 import type { PaymentEngineRecordRow } from '@/scenes/payment-engine/paymentEngineRecordConfigs';
+import { isAmlTeamApiQueryRow } from './riskControlAmlTriggerMode';
 import { resolveRiskControlAmlQueryRecordDetail } from './riskControlAmlQueryRecordDetailData';
 
 export const AML_QUERY_DETAIL_ADDRESS_ITEM_KEY = 'aml-query-detail-address';
@@ -150,6 +151,17 @@ function buildAmlQueryRequesterItem(
   translate: (key: string) => string,
   isOutflowAuto: boolean,
 ): DetailItemData {
+  if (detail.isTeamApiQuery) {
+    return createDetailApplyItemRow('initiated-by', {
+      key: AML_QUERY_DETAIL_REQUESTER_ITEM_KEY,
+      title: translate('Query Initiator'),
+      value: detail.requesterName,
+      valueSymbolAvatarName: detail.requesterAvatarName,
+      // Apply_Item `initiated-by` 预设带脱敏邮箱，团队查询仅展示头像 + 团队名。
+      valueSecondary: '',
+      valueDeviceInfo: undefined,
+    });
+  }
   if (isOutflowAuto) {
     return {
       ...createDetailApplyItemRow('text', {
@@ -169,10 +181,68 @@ function buildAmlQueryRequesterItem(
   });
 }
 
+function resolveAmlQueryTargetTitleKey(
+  queryObjectKey: string,
+  translate: (key: string) => string,
+): string {
+  if (queryObjectKey === 'Transaction Hash') {
+    return translate('Transaction Hash');
+  }
+  return translate('Address');
+}
+
+function buildTeamApiQueryDetailTabItems(
+  row: PaymentEngineRecordRow,
+  translate: (key: string) => string,
+): DetailItemData[] {
+  const detail = resolveRiskControlAmlQueryRecordDetail(row, translate);
+  const targetTitle = resolveAmlQueryTargetTitleKey(detail.queryObjectKey, translate);
+
+  return [
+    buildAmlQueryAddressApplyItem('receiver', {
+      key: AML_QUERY_DETAIL_ADDRESS_ITEM_KEY,
+      title: targetTitle,
+      value: detail.targetValue,
+      networkLabel: detail.networkLabel,
+    }),
+    {
+      ...createDetailApplyItemRow('text', {
+        key: AML_QUERY_DETAIL_NETWORK_ITEM_KEY,
+        title: translate('Query Network'),
+        value: detail.networkLabel,
+        valueSymbolCrypto: detail.networkCryptoName,
+        valueIcon: detail.networkCryptoName,
+      }),
+      titleIcon: 'eds-blockchain',
+      showValueSymbol: true,
+      valueSymbolKind: 'crypto',
+    },
+    {
+      ...createDetailApplyItemRow('brand-number', {
+        key: AML_QUERY_DETAIL_COLLABORATION_ITEM_KEY,
+        title: translate('AML query record number'),
+        value: detail.queryNumber,
+      }),
+      titleIcon: 'eds-steps-number',
+    },
+    buildAmlQueryRequesterItem(detail, translate, false),
+    buildAmlQueryServiceProviderItem(detail, translate),
+    createDetailApplyItemRow('time', {
+      key: 'aml-query-detail-time',
+      title: translate('Query Time'),
+      value: detail.queryTime,
+    }),
+  ];
+}
+
 function buildQueryDetailTabItems(
   row: PaymentEngineRecordRow,
   translate: (key: string) => string,
 ): DetailItemData[] {
+  if (isAmlTeamApiQueryRow(row)) {
+    return buildTeamApiQueryDetailTabItems(row, translate);
+  }
+
   const detail = resolveRiskControlAmlQueryRecordDetail(row, translate);
   const isOutflowAuto = detail.isOutflowAutoQuery || detail.isQueryException;
 
@@ -293,17 +363,22 @@ export function buildRiskControlAmlRecordDetailSections(
     return [];
   }
 
-  return [
+  const sections: DetailSectionData[] = [
     {
       key: 'aml-query-log',
       title: translate('AML query log section title'),
       showDivider: true,
       items: buildQueryDetailTabItems(row, translate),
     },
-    {
+  ];
+
+  if (!isAmlTeamApiQueryRow(row)) {
+    sections.push({
       key: 'aml-review-log',
       title: translate('AML review log section title'),
       items: buildReviewLogTabItems(row, translate),
-    },
-  ];
+    });
+  }
+
+  return sections;
 }

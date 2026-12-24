@@ -6,6 +6,10 @@ import LayoutChromeConfigFormPageChrome from '@/scenes/project/LayoutChromeConfi
 import ProjectCreateModeCard from '@/scenes/project/components/ProjectCreateModeCard.vue';
 import type { TeamApiConfigRecord } from './teamApiMockData';
 import {
+  resolveTeamApiPermissionsKey,
+  teamApiPermissionsKeyToSelection,
+} from './teamApiPermissionKeys';
+import {
   teamApiIpWhitelistIsValid,
   teamApiNameAllowsEditSave,
   teamApiNameHasInvalidCharacters,
@@ -40,6 +44,7 @@ const optionCardGroupedSurface = {
 const name = ref('');
 const nameBlurred = ref(false);
 const walletPermission = ref(true);
+const amlQueryPermission = ref(true);
 const ipWhitelist = ref('');
 const ipBlurred = ref(false);
 
@@ -47,7 +52,9 @@ const contentRevision = ref('0');
 
 function syncFromInitial(record: TeamApiConfigRecord | null | undefined) {
   name.value = record?.name ?? '';
-  walletPermission.value = true;
+  const selection = teamApiPermissionsKeyToSelection(record?.permissionsKey);
+  walletPermission.value = selection.wallet;
+  amlQueryPermission.value = selection.amlQuery;
   ipWhitelist.value = record?.ipWhitelist ?? '';
   nameBlurred.value = false;
   ipBlurred.value = false;
@@ -60,6 +67,7 @@ watch(
     if (mode === 'create' && !initial) {
       name.value = '';
       walletPermission.value = true;
+      amlQueryPermission.value = true;
       ipWhitelist.value = '';
       nameBlurred.value = false;
       ipBlurred.value = false;
@@ -71,7 +79,7 @@ watch(
   { immediate: true },
 );
 
-watch([name, ipWhitelist, walletPermission], () => {
+watch([name, ipWhitelist, walletPermission, amlQueryPermission], () => {
   contentRevision.value = String(Number(contentRevision.value) + 1);
 });
 
@@ -108,9 +116,14 @@ const ipSubmissionText = computed(() => {
 const isEditFormDirty = computed(() => {
   if (props.mode !== 'edit' || !props.initial) return true;
   const initial = props.initial;
+  const permissionsKey = resolveTeamApiPermissionsKey({
+    wallet: walletPermission.value,
+    amlQuery: amlQueryPermission.value,
+  });
   return (
     name.value.trim() !== initial.name.trim()
     || ipWhitelist.value.trim() !== initial.ipWhitelist.trim()
+    || permissionsKey !== initial.permissionsKey
   );
 });
 
@@ -119,8 +132,9 @@ const canSubmit = computed(() => {
     props.mode === 'edit'
       ? teamApiNameAllowsEditSave(name.value)
       : teamApiNameIsValid(name.value);
+  const hasPermission = walletPermission.value || amlQueryPermission.value;
   const formValid =
-    nameReady && walletPermission.value && teamApiIpWhitelistIsValid(ipWhitelist.value);
+    nameReady && hasPermission && teamApiIpWhitelistIsValid(ipWhitelist.value);
   if (props.mode === 'edit') {
     return formValid && isEditFormDirty.value;
   }
@@ -139,6 +153,10 @@ function onWalletPermissionSelect() {
   walletPermission.value = !walletPermission.value;
 }
 
+function onAmlQueryPermissionSelect() {
+  amlQueryPermission.value = !amlQueryPermission.value;
+}
+
 function buildDraft(): TeamApiConfigRecord {
   const base = props.initial;
   return {
@@ -149,7 +167,10 @@ function buildDraft(): TeamApiConfigRecord {
     apiKeyFull: base?.apiKeyFull ?? '',
     secretKey: base?.secretKey ?? '',
     baseUrl: base?.baseUrl ?? 'https://api.cregis.com',
-    permissionsKey: 'Wallet',
+    permissionsKey: resolveTeamApiPermissionsKey({
+      wallet: walletPermission.value,
+      amlQuery: amlQueryPermission.value,
+    }),
     ipWhitelist: ipWhitelist.value.trim(),
     creatorName: base?.creatorName ?? 'Alex Chen',
     creatorEmail: base?.creatorEmail ?? 'a******n@cregis.com',
@@ -211,6 +232,14 @@ defineExpose({
               :description="ui('Team API wallet permission description')"
               :selected="walletPermission"
               @select="onWalletPermissionSelect"
+            />
+            <ProjectCreateModeCard
+              v-bind="optionCardGroupedSurface"
+              selection-control="checkbox"
+              :title="ui('Team API permission aml query label')"
+              :description="ui('Team API aml query permission description')"
+              :selected="amlQueryPermission"
+              @select="onAmlQueryPermissionSelect"
             />
             <ProjectCreateModeCard
               v-bind="optionCardGroupedSurface"

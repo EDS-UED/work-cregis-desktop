@@ -5,4 +5,4 @@ export const QUERY_RECORDS_PROVIDER_KEYS = ['Elliptic', 'Chainalysis'] as const;
 
 export const QUERY_RECORDS_OBJECT_KEYS = ['Address', 'Transaction Hash'] as const;
 
-export const QUERY_RECORDS_TYPE_KEYS = ['Automatic', 'Manual'] as const;
+export const QUERY_RECORDS_TYPE_KEYS = ['Automatic', 'Manual', 'API'] as const;

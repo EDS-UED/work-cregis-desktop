@@ -293,6 +293,16 @@ export type PaymentEngineRecordRow = {
   amlTriggerModeKey?: string;
   /** AML · 查询人展示名。 */
   amlRequesterName?: string;
+  /** AML · 团队 API 查询（查询人展示团队、角标 API）。 */
+  amlTeamApiQuery?: boolean;
+  /** AML · 查询人为团队（详情无成员邮箱）。 */
+  amlRequesterIsTeam?: boolean;
+  /** AML · 团队 API 查询编号（审计日志）。 */
+  amlQueryNumber?: string;
+  /** AML · 触发查询的团队 API 名称。 */
+  amlTeamApiKeyName?: string;
+  /** AML · 触发查询的团队 API id。 */
+  amlTeamApiKeyId?: string;
   /** AML · 服务商展示名。 */
   amlServiceProvider?: string;
   /** AML · 风险评级 i18n key（Danger / Suspicious / Safe）。 */

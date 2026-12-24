@@ -7,6 +7,10 @@ import {
   buildAmlManualQueryPublishedRow,
   type BuildAmlManualQueryPublishedRowInput,
 } from './buildAmlManualQueryPublishedRow';
+import {
+  buildAmlTeamApiQueryPublishedRow,
+  type BuildAmlTeamApiQueryPublishedRowInput,
+} from './buildAmlTeamApiQueryPublishedRow';
 import type { AmlManualQueryResultTier } from './riskControlAmlManualQueryOutcome';
 import {
   resolveAmlManualQueryUsesFreeQuota,
@@ -49,6 +53,29 @@ export type PublishAmlManualQueryResultInput = {
   tier: AmlManualQueryResultTier;
 };
 
+export type PublishAmlTeamApiQueryResultInput = {
+  teamName: string;
+  teamApiKeyName?: string;
+  teamApiKeyId?: string;
+  queryTarget: string;
+  queryType: AmlQueryTypeId;
+  network: string;
+  serviceProvider: string;
+  tier: AmlManualQueryResultTier;
+};
+
+export function publishAmlTeamApiQueryResult(input: PublishAmlTeamApiQueryResultInput) {
+  const listRowIndex = allocateAmlManualQueryListRowIndex();
+  const row = buildAmlTeamApiQueryPublishedRow({
+    listRowIndex,
+    ...input,
+  } satisfies BuildAmlTeamApiQueryPublishedRowInput);
+  indexRecord(row);
+  touchRevision();
+  flushUserCreatedDataSync();
+  return row;
+}
+
 export function publishAmlManualQueryResult(input: PublishAmlManualQueryResultInput) {
   const listRowIndex = allocateAmlManualQueryListRowIndex();
   const row = buildAmlManualQueryPublishedRow({
@@ -83,11 +110,15 @@ export function mergeAmlManualQueryPublishedRows(
   seedRows: PaymentEngineRecordRow[],
 ): PaymentEngineRecordRow[] {
   void amlManualQueryPublishedRowsRevision.value;
+  const maxRows = seedRows.length;
+  if (maxRows <= 0) return [];
   const published = listAmlManualQueryPublishedRows();
-  if (!published.length) return seedRows;
+  if (!published.length) return seedRows.slice(0, maxRows);
   const publishedIds = new Set(published.map((row) => row.id));
   const seeds = seedRows.filter((row) => !publishedIds.has(row.id));
-  return [...published, ...seeds];
+  return [...published, ...seeds]
+    .sort((left, right) => right.createdAt.localeCompare(left.createdAt))
+    .slice(0, maxRows);
 }
 
 export function exportAmlManualQueryPublishedState(): AmlManualQueryPublishedPersistedState {

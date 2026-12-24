@@ -22,6 +22,7 @@ import {
   shouldShowAmlEllipticRiskScoreDenominator,
 } from './resolveAmlProviderRiskRatingDisplay';
 import { resolveAmlServiceProviderKind } from './resolveAmlServiceProviderKind';
+import { isAmlTeamApiQueryRow } from './riskControlAmlTriggerMode';
 import type {
   RiskControlAmlCategoryShare,
   RiskControlAmlControlMeasureKey,
@@ -77,6 +78,8 @@ export type RiskControlAmlQueryRecordDetail = {
   exceptionHandlingResolved: boolean;
   /** 人工审核后 Headline 风险评级后缀。 */
   manualReviewCompleted: boolean;
+  isTeamApiQuery: boolean;
+  queryNumber: string;
 };
 
 const AML_DEFAULT_RISK_THRESHOLD = 2;
@@ -600,7 +603,10 @@ export function resolveRiskControlAmlQueryRecordDetail(
   const showProviderRiskRatingDenominator =
     shouldShowAmlEllipticRiskScoreDenominator(serviceProvider);
   const targetValue = row.amlTargetValue?.trim() || row.id;
+  const isTeamApiQuery = isAmlTeamApiQueryRow(row);
   const requesterName = row.amlRequesterName?.trim() || row.id;
+  const queryNumber =
+    row.amlQueryNumber?.trim() || row.merchantOrderId?.trim() || row.id;
   const ruleName = row.amlTriggeredRuleName?.trim() || resolveDemoRuleName(rowIndex);
   const rowZeroSourceTotal = sumSegmentPercents(ROW_ZERO_SOURCE_EXPOSURE_DEFS);
   const rowZeroDestinationTotal = sumSegmentPercents(ROW_ZERO_DESTINATION_EXPOSURE_DEFS);
@@ -658,8 +664,9 @@ export function resolveRiskControlAmlQueryRecordDetail(
     networkCryptoName: resolveAmlQueryNetworkCryptoName(currencyNetworkLabel),
     requesterName,
     requesterAvatarName: row.amlRequesterAvatarName?.trim() || requesterName,
-    requesterEmailMasked:
-      row.amlRequesterEmailMasked?.trim() || resolveDemoRequesterEmailMasked(rowIndex),
+    requesterEmailMasked: isTeamApiQuery
+      ? ''
+      : row.amlRequesterEmailMasked?.trim() || resolveDemoRequesterEmailMasked(rowIndex),
     queryObjectKey: row.amlQueryObjectKey ?? (rowIndex % 2 === 0 ? 'Address' : 'Transaction Hash'),
     triggerModeKey: row.amlTriggerModeKey ?? 'Automatic',
     queryTime: row.amlQueryTimeDisplay?.trim() || row.createdAt,
@@ -719,6 +726,8 @@ export function resolveRiskControlAmlQueryRecordDetail(
       ),
     exceptionHandlingResolved,
     manualReviewCompleted,
+    isTeamApiQuery,
+    queryNumber,
     reviewLog: buildDemoReviewLog(
       rowIndex,
       isFailed,

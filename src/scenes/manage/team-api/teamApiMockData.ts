@@ -1,6 +1,10 @@
 import { formatWebhookCreatorDisplay } from '@/scenes/manage/webhook/webhookMockData';
 import { maskDisplayEmail } from '@/utils/maskDisplayEmail';
 
+import {
+  TEAM_API_PERMISSION_AML_QUERY_KEY,
+  TEAM_API_PERMISSION_WALLET_KEY,
+} from '@/scenes/manage/team-api/teamApiPermissionKeys';
 import { EG_DATA_LIST_DEFAULT_ROW_COUNT } from '@/scenes/shared/egDataListMockData';
 
 export const TEAM_API_MOCK_ROW_COUNT = EG_DATA_LIST_DEFAULT_ROW_COUNT;
@@ -37,7 +41,12 @@ const CREATOR_POOL = [
   { name: 'Ethan Davis', email: 'ethan.davis@cregis.com' },
 ] as const;
 
-const PERMISSION_KEYS = ['Wallet', 'Wallet', 'Wallet', 'Team API'] as const;
+function resolveTeamApiSeedPermissionsKey(index: number): string {
+  if (index === 2) {
+    return TEAM_API_PERMISSION_AML_QUERY_KEY;
+  }
+  return TEAM_API_PERMISSION_WALLET_KEY;
+}
 
 const IP_WHITELIST_DEMO = '192.168.1.230、192.168.1.2304';
 
@@ -129,7 +138,7 @@ export function buildInitialTeamApiConfigs(): TeamApiConfigRecord[] {
       apiKeyFull: buildApiKeyFull(index),
       secretKey: `sk_${String(index).padStart(2, '0')}_hmac_${seededFraction(index, 11).toString(36).slice(2, 14)}`,
       baseUrl: 'https://api.cregis.com',
-      permissionsKey: PERMISSION_KEYS[index % PERMISSION_KEYS.length]!,
+      permissionsKey: resolveTeamApiSeedPermissionsKey(index),
       ipWhitelist: IP_WHITELIST_DEMO,
       creatorName: creator.name,
       creatorEmail: maskDisplayEmail(creator.email),

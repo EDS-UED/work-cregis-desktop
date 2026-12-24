@@ -4,6 +4,10 @@ import type { PaymentEngineRecordRow } from '@/scenes/payment-engine/paymentEngi
 import { CHAINALYSIS_RISK_LEVEL_OPTIONS } from './auto-rule/riskControlAutoRuleFormValidation';
 import { mapAmlRiskLabelToChainalysisLevel } from './riskControlAmlManualQueryRiskScore';
 import {
+  AML_QUERY_TRIGGER_MODE_API,
+  AML_TEAM_API_DEMO_TEAM_NAME,
+} from './riskControlAmlTriggerMode';
+import {
   resolveCurrencyRowPreset,
   resolveDemoWalletAddress,
   resolveVerifiedTxHashForRow,
@@ -469,6 +473,8 @@ function resolveDemoAmlRiskScoreForProvider(
 const AML_QUERY_SUSPICIOUS_ROW_INDEX = 1;
 const AML_QUERY_EXCEPTION_ROW_INDEX = 2;
 const AML_QUERY_FAILED_ROW_INDEX = 3;
+/** 团队 API 查询 · 列表种子演示行（与默认 8 条内其它 showcase 共存）。 */
+const AML_TEAM_API_SHOWCASE_ROW_INDEX = 4;
 const AML_OUTFLOW_AUTO_RULE_NAMES = [
   'Outflow Guard Alpha',
   'API Payout AML Scan',
@@ -484,9 +490,11 @@ function buildAmlRow(rowIndex: number): PaymentEngineRecordRow {
   const isFailed = rowIndex === AML_QUERY_FAILED_ROW_INDEX;
   const isException = rowIndex === AML_QUERY_EXCEPTION_ROW_INDEX;
   const isSuspiciousShowcase = rowIndex === AML_QUERY_SUSPICIOUS_ROW_INDEX;
+  const isTeamApiShowcase = rowIndex === AML_TEAM_API_SHOWCASE_ROW_INDEX;
   const isDangerShowcase = rowIndex === 0;
-  const isOutflowAuto = isDangerShowcase
-    || (!isFailed && !isException && !isSuspiciousShowcase && rowIndex % 4 === 3);
+  const isOutflowAuto = !isTeamApiShowcase
+    && (isDangerShowcase
+      || (!isFailed && !isException && !isSuspiciousShowcase && rowIndex % 4 === 3));
   const risk = isFailed
     ? { labelKey: 'NA', customStyle: 'aml-safe' as const, score: 'NA' }
     : isException
@@ -502,12 +510,21 @@ function buildAmlRow(rowIndex: number): PaymentEngineRecordRow {
   const exceptionRuleName = AML_OUTFLOW_AUTO_RULE_NAMES[
     rowIndex % AML_OUTFLOW_AUTO_RULE_NAMES.length
   ]!;
-  const requesterName = isException
-    ? exceptionRuleName
-    : isOutflowAuto
-      ? outflowRuleName
-      : resolveDemoAmlRequesterName(rowIndex);
+  const requesterName = isTeamApiShowcase
+    ? AML_TEAM_API_DEMO_TEAM_NAME
+    : isException
+      ? exceptionRuleName
+      : isOutflowAuto
+        ? outflowRuleName
+        : resolveDemoAmlRequesterName(rowIndex);
   const serviceProvider = resolveDemoAmlServiceProvider(rowIndex);
+  const recordId = id;
+  const teamApiNetworkLabel = isTeamApiShowcase
+    ? (preset.networkLabel?.trim() || 'Solana')
+    : '';
+  const teamApiTargetValue = isTeamApiShowcase
+    ? resolveDemoWalletAddress(rowIndex, preset, 'to')
+    : '';
 
   return {
     id,
@@ -518,11 +535,16 @@ function buildAmlRow(rowIndex: number): PaymentEngineRecordRow {
     orderAmount: '0',
     orderSymbol: 'USDT',
     receivedSymbol: 'USDT',
-    amlTargetValue: resolveDemoAmlTargetValue(rowIndex),
-    amlNetworkLabel,
-    amlTriggerModeKey: (isOutflowAuto || isException)
-      ? 'Automatic'
-      : AML_TRIGGER_MODE_KEYS[rowIndex % AML_TRIGGER_MODE_KEYS.length],
+    amlTargetValue: isTeamApiShowcase ? teamApiTargetValue : resolveDemoAmlTargetValue(rowIndex),
+    amlNetworkLabel: isTeamApiShowcase ? teamApiNetworkLabel : amlNetworkLabel,
+    amlTriggerModeKey: isTeamApiShowcase
+      ? AML_QUERY_TRIGGER_MODE_API
+      : (isOutflowAuto || isException)
+        ? 'Automatic'
+        : AML_TRIGGER_MODE_KEYS[rowIndex % AML_TRIGGER_MODE_KEYS.length],
+    amlTeamApiQuery: isTeamApiShowcase ? true : undefined,
+    amlRequesterIsTeam: isTeamApiShowcase ? true : undefined,
+    amlQueryNumber: isTeamApiShowcase ? recordId : undefined,
     amlRequesterName: requesterName,
     amlRequesterAvatarName: (isOutflowAuto || isException) ? undefined : requesterName,
     amlServiceProvider: serviceProvider,
@@ -532,16 +554,18 @@ function buildAmlRow(rowIndex: number): PaymentEngineRecordRow {
     amlWaasProject: AML_WAAS_PROJECT_SHOWCASE[rowIndex % AML_WAAS_PROJECT_SHOWCASE.length],
     amlCollaborationNumber:
       isOutflowAuto || isException ? buildTaskCollaborationNumber(rowIndex) : undefined,
-    amlQueryObjectKey: AML_QUERY_OBJECT_KEYS[rowIndex % AML_QUERY_OBJECT_KEYS.length],
+    amlQueryObjectKey: isTeamApiShowcase
+      ? 'Address'
+      : AML_QUERY_OBJECT_KEYS[rowIndex % AML_QUERY_OBJECT_KEYS.length],
     amlCurrencySymbol: preset.symbol,
     amlCurrencyCryptoName: preset.cryptoName,
-    amlCurrencyNetworkLabel: amlNetworkLabel,
+    amlCurrencyNetworkLabel: isTeamApiShowcase ? teamApiNetworkLabel : amlNetworkLabel,
     amlQueryFailed: isFailed,
     amlQueryException: isException,
     amlQueryExceptionKind: isException ? 'designated-handler' : undefined,
-    amlOutflowAutoQuery: isOutflowAuto || isException,
+    amlOutflowAutoQuery: isTeamApiShowcase ? false : isOutflowAuto || isException,
     amlTriggeredRuleName: resolveRiskControlDemoPolicyName(rowIndex),
-    amlQueryTimeDisplay: undefined,
+    amlQueryTimeDisplay: isTeamApiShowcase ? '2027-12-23 10:23:00' : undefined,
     amlBelongingEntity: isFailed
       ? '--'
       : isDangerShowcase

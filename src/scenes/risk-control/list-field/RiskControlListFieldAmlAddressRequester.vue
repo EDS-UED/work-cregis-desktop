@@ -8,6 +8,7 @@ import {
 } from '@eds/desktop-components';
 import { useAppI18n } from '@/composables/useAppI18n';
 import type { PaymentEngineRecordRow } from '@/scenes/payment-engine/paymentEngineRecordConfigs';
+import { isAmlTeamApiQueryRow } from '@/scenes/risk-control/riskControlAmlTriggerMode';
 import generalStyles from '@/scenes/tasks/list-field/TasksListFieldGeneralStructure.module.css';
 import styles from './RiskControlListFieldAmlAddressRequester.module.css';
 
@@ -21,12 +22,21 @@ const targetValue = computed(
   () => props.row.amlTargetValue ?? props.row.walletToAddress ?? props.row.id,
 );
 const networkLabel = computed(() => props.row.amlNetworkLabel?.trim() ?? '');
+const isTeamApiQuery = computed(() => isAmlTeamApiQueryRow(props.row));
 const triggerModeLabel = computed(() => ui(props.row.amlTriggerModeKey ?? 'Manual'));
-const isAutoOutflow = computed(() => Boolean(props.row.amlOutflowAutoQuery));
+const typeBadgeLabel = computed(() => {
+  if (isTeamApiQuery.value) return ui('API');
+  if (props.row.amlOutflowAutoQuery) return ui('Automatic');
+  return triggerModeLabel.value;
+});
+const isAutoOutflow = computed(
+  () => Boolean(props.row.amlOutflowAutoQuery) && !isTeamApiQuery.value,
+);
 const requesterName = computed(
   () => props.row.amlRequesterName?.trim() || props.row.id,
 );
 const avatarColorSeed = computed(() => `risk-aml-${requesterName.value}`);
+const showRequesterAvatar = computed(() => !isAutoOutflow.value);
 </script>
 
 <template>
@@ -57,12 +67,12 @@ const avatarColorSeed = computed(() => `risk-aml-${requesterName.value}`);
           size="sm"
           truncate
         >
-          {{ isAutoOutflow ? ui('Automatic') : triggerModeLabel }}
+          {{ typeBadgeLabel }}
         </EgTag>
       </div>
       <div :class="styles.requesterRow">
         <EgAvatar
-          v-if="!isAutoOutflow"
+          v-if="showRequesterAvatar"
           size="xs"
           :name="requesterName"
           :color-seed="avatarColorSeed"

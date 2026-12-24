@@ -12,10 +12,12 @@ import {
   findTeamApiConfigById,
   removeTeamApiConfig,
   teamApiConfigs,
+  updateTeamApiConfig,
   updateTeamApiConfigEnabled,
 } from './teamApiStore';
 import { registerManageTeamApiOverlay } from './manageTeamApiOverlayContext';
 import type { TeamApiConfigRecord } from './teamApiMockData';
+import { publishMockTeamApiAmlQueryForConfig } from './teamApiAmlQueryPublish';
 import TeamApiCreateEditPage from './TeamApiCreateEditPage.vue';
 import styles from '../webhook/WebhookModuleHost.module.css';
 
@@ -135,6 +137,7 @@ function onStatusToggleCancel() {
 
 function onFormSubmit(draft: TeamApiConfigRecord) {
   if (editDraft.value) {
+    updateTeamApiConfig(draft);
     closeForm();
     return;
   }
@@ -150,6 +153,7 @@ function onVerifySucceeded() {
       permissionsKey: pendingCreateDraft.value.permissionsKey,
       ipWhitelist: pendingCreateDraft.value.ipWhitelist,
     });
+    publishMockTeamApiAmlQueryForConfig(created);
     pendingCreateDraft.value = null;
     keyDialogRecord.value = created;
     keyDialogOpen.value = true;

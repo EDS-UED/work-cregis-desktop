@@ -19,6 +19,18 @@ export function updateTeamApiConfigEnabled(id: string, enabled: boolean) {
   flushUserCreatedDataSync();
 }
 
+export function updateTeamApiConfig(record: TeamApiConfigRecord) {
+  const index = teamApiConfigs.value.findIndex((config) => config.id === record.id);
+  if (index < 0) return;
+  teamApiConfigs.value[index] = {
+    ...teamApiConfigs.value[index],
+    name: record.name.trim(),
+    permissionsKey: record.permissionsKey,
+    ipWhitelist: record.ipWhitelist.trim(),
+  };
+  flushUserCreatedDataSync();
+}
+
 export function removeTeamApiConfig(id: string) {
   teamApiConfigs.value = teamApiConfigs.value.filter((config) => config.id !== id);
   flushUserCreatedDataSync();
